@@ -2,6 +2,7 @@ import { z } from "zod";
 import { diyNext, type DiyNext } from "./diy-next.js";
 import { EDIT_ISSUE_CODES } from "./edit-validate.js";
 import { workflowCommandError } from "./contracts/v1/workflow-execution.js";
+import { PUBLIC_BILLING_URL } from "./public-endpoints.js";
 
 import { actorCreationLimitedError, rateLimitedError } from "./rate-limit.js";
 
@@ -79,18 +80,23 @@ export function insufficientCreditsBody(args: {
       code: "insufficient_credits",
       message:
         `${creditsNeededSentence(args)} ` +
-        "Top up the balance and retry; nothing was charged and no run was created." + (args.note === undefined ? "" : ` ${args.note}`),
+        `Buy credits at ${PUBLIC_BILLING_URL} and retry; nothing was charged and no run was created.` +
+        (args.note === undefined ? "" : ` ${args.note}`),
       balance_credits: args.balanceCredits,
       required_credits: args.requiredCredits,
     },
   });
 }
 
+export function creditsShort(args: { balanceCredits: number; requiredCredits: number }): number {
+  return Math.max(0, args.requiredCredits - args.balanceCredits);
+}
+
 export function creditsNeededSentence(args: {
   balanceCredits: number;
   requiredCredits: number;
 }): string {
-  const short = args.requiredCredits - args.balanceCredits;
+  const short = creditsShort(args);
   return (
     `This run needs ${args.requiredCredits} credits, the account has ${args.balanceCredits}` +
     (short > 0 ? ` (${short} short).` : ".")
@@ -102,7 +108,7 @@ export function insufficientCreditsWarning(args: {
   requiredCredits: number;
 }): string {
   return (
-    `${creditsNeededSentence(args)} make_ugc will be refused with insufficient_credits ` +
+    `${creditsNeededSentence(args)} Starting it will be refused with insufficient_credits ` +
     "until the account buys credits."
   );
 }

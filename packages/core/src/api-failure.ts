@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   accountNotAdmittedError,
   apiError,
+  creditsShort,
   debtOutstandingError,
   editCeilingReachedError,
   editConflictError,
@@ -14,7 +15,7 @@ import {
   type BareApiErrorCode,
 } from "./errors.js";
 import type { DiyNext } from "./diy-next.js";
-import { PUBLIC_APP_BASE_URL } from "./public-endpoints.js";
+import { PUBLIC_APP_BASE_URL, PUBLIC_BILLING_URL } from "./public-endpoints.js";
 import { rateLimitedError } from "./rate-limit.js";
 import { workflowCommandErrorRead } from "./contracts/v1/workflow-execution.js";
 
@@ -499,7 +500,10 @@ export const UNAUTHORIZED_NEXT_ACTION =
 
 export const PURCHASE_NEEDED_NEXT_ACTION =
   "STOP. Do NOT retry: this call needs bought credits, and repeating it gives the same answer. Tell the user to buy a " +
-  `credit pack or pick a plan at ${PUBLIC_APP_BASE_URL}/billing, then call again. Nothing was charged and no run was created.`;
+  `credit pack or pick a plan at ${PUBLIC_BILLING_URL}, then call again. Nothing was charged and no run was created.`;
+
+const shortBy = (need: { balanceCredits: number; requiredCredits: number }): string =>
+  creditsShort(need) > 0 ? ` (${creditsShort(need)} short)` : "";
 
 export function refusalNextAction(next: DiyNext): string {
   const fields = next.add.length ? ` Change ${next.add.join(", ")} first.` : "";
@@ -538,8 +542,8 @@ export function agentFailureReport(failure: ApiFailure): AgentFailureReport {
         retryable: false,
         next_action:
           `STOP. Do NOT retry: this account has ${failure.balanceCredits} credits and the call ` +
-          `needs ${failure.requiredCredits}. Retrying cannot change that. Tell the user to top up ` +
-          "the balance, then call again. Nothing was charged and no run was created.",
+          `needs ${failure.requiredCredits}${shortBy(failure)}. Retrying cannot change that. Tell the user to buy a credit ` +
+          `pack or pick a plan at ${PUBLIC_BILLING_URL}, then call again. Nothing was charged and no run was created.`,
         balance_credits: failure.balanceCredits,
         required_credits: failure.requiredCredits,
       };

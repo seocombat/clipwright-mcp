@@ -2,6 +2,8 @@ export const PUBLIC_API_BASE_URL = "https://api.clipwright.io";
 
 export const PUBLIC_APP_BASE_URL = "https://app.clipwright.io";
 
+export const PUBLIC_BILLING_URL = `${PUBLIC_APP_BASE_URL}/billing`;
+
 export const PUBLIC_SITE_BASE_URL = "https://clipwright.io";
 
 export const PUBLIC_MCP_URL = "https://mcp.clipwright.io/mcp";

@@ -16,7 +16,16 @@ a customer reading it should not miss what appeared in the product. Like *Server
 they are live from the day the web app was deployed, not from the package release they are
 listed under.
 
-## [Unreleased]
+## [0.86.0] - 2026-11-29
+
+### Changed
+
+- *Server-side:* an `insufficient_credits` refusal names how many credits are missing and links
+  https://app.clipwright.io/billing, where credits are bought; its `next_action` says the same. In ChatGPT the
+  refusal names the missing credits without the link.
+- *Server-side:* a failed run's `error` in `get_run` and `get_film_run` is a short sentence: what happened, what was
+  charged and what to change. A run that has not finished answers that it has not finished yet.
+- `@clipwright/mcp-server`: a failed run's report states the charge once, next to the reason.
 
 ## [0.85.0] - 2026-11-28
 

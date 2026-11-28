@@ -149,8 +149,10 @@ export function terminalRunMarkdown(run: WorkflowRunRead): string {
   const money = ["", "| Credits charged | Reserved | Balance after |", "|---:|---:|---:|",
     `| ${credits(run.credits_charged)} | ${credits(run.credits_reserved)} | ${credits(run.balance_after_credits)} |`];
   if (run.state === FAILED_STATE) {
+    const said = Boolean(run.error) && run.credits_charged !== null;
     return [`**Run failed** · \`${run.run_id}\` · ${run.skill}`, "", `- What failed: ${run.error ? quoted(run.error) : "no reason given"}`,
-      ...money, ...warningLines(run.warnings)].join("\n");
+      ...(said ? ["", "| Reserved | Balance after |", "|---:|---:|", `| ${credits(run.credits_reserved)} | ${credits(run.balance_after_credits)} |`]
+        : money), ...warningLines(run.warnings)].join("\n");
   }
   const out = delivered(run);
   return [`**${out.title}** · \`${run.run_id}\` · ${run.skill}`, "", "| File | Length |", "|---|---:|",

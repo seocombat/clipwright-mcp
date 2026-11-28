@@ -279,7 +279,8 @@ export const OPENAPI_ROUTES: Readonly<Record<string, OpenApiRoute>> = {
   "POST /v1/trend-searches/quote": { exposure: "public", operationId: "quoteTrends", tag: "Trend searches",
     body: named("FindTrendsRequest", findTrendsInput), responses: { 200: named("TrendSearchQuote", trendSearchQuote) } },
   "POST /v1/trend-searches": { exposure: "public", operationId: "findTrends", tag: "Trend searches",
-    billedWithoutKey: `a resend within ${TREND_SEARCH_REPLAY_SECONDS / 3600} hours answers the same search, and only a succeeded one is charged`,
+    billedWithoutKey: `a resend within ${TREND_SEARCH_REPLAY_SECONDS / 3600} hours, with the same fresh_of if any, answers the same search, ` +
+      "and only a succeeded one is charged",
     body: named("FindTrendsRequest", findTrendsInput),
     responses: { 202: named("TrendSearch", trendSearchAnswer), 200: named("TrendSearch", trendSearchAnswer) } },
   "GET /v1/trend-searches/{id}": { exposure: "public", operationId: "getTrendSearch", tag: "Trend searches", params: { id: trendSearchId },

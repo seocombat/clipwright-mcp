@@ -118,14 +118,19 @@ export const ENDPOINT_NOTES: Readonly<Record<string, string>> = {
     "Deletes a finished creator profile at once; the run that made it and its charge stay. Refused with run_not_finished while it is being made. Free.",
   "POST /v1/trend-searches/quote":
     `Prices a topic search: ${TREND_SEARCH_CREDITS} credits, or 0 when a search of the same query from the last ${TREND_SEARCH_REPLAY_SECONDS / 3600} hours would answer or one of the ` +
-    `account's ${TREND_FREE_SEARCHES_PER_MONTH} free searches this month applies; free_searches_left says how many remain. With search_id ` +
+    `account's ${TREND_FREE_SEARCHES_PER_MONTH} free searches this month applies; free_searches_left says how many remain. With fresh_of, ` +
+    `the search_id of a search of the same query, it prices searching again: ${TREND_SEARCH_CREDITS} credits, never a free search, or 0 ` +
+    "when a newer search of the query answers; a fresh_of whose search failed or finished over " +
+    `${TREND_SEARCH_REPLAY_SECONDS / 3600} hours ago prices the call without it. With search_id ` +
     `and page it prices a next page: 0, free for ${TREND_PAGE_WINDOW_SECONDS / 3600} hours after the search, up to ` +
     `${TREND_FREE_PAGES_PER_DAY} pages a day per account; past them, or while free pages are at capacity, ${TREND_PAGE_PAID_CREDITS} ` +
     "credits, and warnings[] says why. Charges nothing.",
   "POST /v1/trend-searches":
     `Starts a search for reels on a topic, TikTok and Instagram ranked together unless platform names one: up to ${TREND_SEARCH_REELS} ` +
     "reels per platform, one per creator, each with its views against its creator's median. Answers at once; the same query within " +
-    `${TREND_SEARCH_REPLAY_SECONDS / 3600} hours answers the same search for free. Holds ${TREND_SEARCH_CREDITS} credits, charged once it succeeds, a mix that reaches only one ` +
+    `${TREND_SEARCH_REPLAY_SECONDS / 3600} hours answers the same search for free; with fresh_of (that search's id) and max_credits it ` +
+    `searches again for ${TREND_SEARCH_CREDITS} credits, never a free search, and the same call again answers that new search. ` +
+    `Holds ${TREND_SEARCH_CREDITS} credits, charged once it succeeds, a mix that reaches only one ` +
     "platform included (warnings[] names the other); no reel found, or any failure, costs nothing. " +
     `The first ${TREND_FREE_SEARCHES_PER_MONTH} searches each calendar month hold and charge nothing; a failed one does not count. ` +
     `${TREND_SEARCH_PER_HOUR} new searches per hour. With search_id and page alone it starts a next page of a finished search ` +

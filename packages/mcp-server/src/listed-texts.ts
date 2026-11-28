@@ -1,6 +1,6 @@
 import {
   ANALYSIS_VIDEO_MAX_SECONDS, ASSET_LIST_MAX_LIMIT, ASSET_VIDEO_MAX_SECONDS, REFERENCE_ANALYSIS_MAX_SECONDS, ASSET_TOOL_PAGE, CANDIDATE_CHARGE_TEXT, CREATOR_PROFILE_CREDITS, MAX_OVERLAYS_AT_ONCE, MUSIC_BED_CREDITS, referenceAnalysisPriceRange, REFERENCE_DATA_CREDITS,
-  REVISION_CHARGE_TEXT, SCENE_CREDITS, SCRIPT_LENGTH_DESCRIPTION, offeredTemplateKinds, thirdPartyData, TREND_FREE_PAGES_PER_DAY, TREND_GALLERY_DAYS, TREND_PAGE_PAID_CREDITS, TREND_PAGE_WINDOW_SECONDS,TREND_SEARCH_MAX_PAGES, TREND_SEARCH_PER_HOUR, TREND_SEARCH_REELS,
+  REVISION_CHARGE_TEXT, SCENE_CREDITS, SCRIPT_LENGTH_DESCRIPTION, offeredTemplateKinds, thirdPartyData, TREND_FREE_PAGES_PER_DAY, TREND_GALLERY_DAYS, TREND_PAGE_PAID_CREDITS, TREND_PAGE_WINDOW_SECONDS,TREND_SEARCH_CREDITS, TREND_SEARCH_MAX_PAGES, TREND_SEARCH_PER_HOUR, TREND_SEARCH_REELS,
   YOUTUBE_LINK_MAX_SECONDS,
 } from "@clipwright/core";
 
@@ -66,6 +66,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     "get_creator_profile when it says so.",
   find_trends: `What is taking off in a niche or on a topic, and what to make next. ${thirdPartyData("the reels")} Reels that took off, ` +
     `up to ${TREND_SEARCH_REELS} per platform, one per creator, TikTok and Instagram ranked by x_median. Charged only on success, a one-platform mix too; ${TREND_SEARCH_PER_HOUR} per hour. poll names get_trend_search, free; sort reorders it free. ` +
+    `An identical repeat answers the same search; fresh_of (its search_id) and max_credits search again for ${TREND_SEARCH_CREDITS} credits. ` +
+    "Pass fresh_of only when the user asks for a fresh search. " +
     `No keywords: the primary saved niche (trend_niches). gallery_url: a page to share for ${TREND_GALLERY_DAYS} days. ` +
     `next_page: more places, free for ${TREND_PAGE_WINDOW_SECONDS / 3600} hours after the search, ${TREND_FREE_PAGES_PER_DAY} a day, ` +
     `then ${TREND_PAGE_PAID_CREDITS} credits; up to ${TREND_SEARCH_MAX_PAGES} pages, search_id and page alone.`,

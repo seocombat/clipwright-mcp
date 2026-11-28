@@ -272,7 +272,8 @@ function buildPriceList(offer: ServiceOffer, diy: DiyModesSold): PriceEntry[] {
       quote_tool: "quote_trends", notes: `Up to ${TREND_SEARCH_REELS} reels per platform on a topic, TikTok and Instagram together by ` +
         "default, each with its x to its creator's median views. The same price for one platform or both. " +
         "Held at the start and charged once it succeeds, a mix that reaches only one platform included; no reel found, or a failed search, costs nothing. " +
-        `The same query again within ${TREND_SEARCH_REPLAY_SECONDS / 3600} hours answers the same search for free. ` +
+        `The same query again within ${TREND_SEARCH_REPLAY_SECONDS / 3600} hours answers the same search for free; ` +
+        `fresh_of searches it again for ${TREND_SEARCH_CREDITS} credits, never a free search. ` +
         `Every account gets ${TREND_FREE_SEARCHES_PER_MONTH} free searches each calendar month; a failed one does not count. ` +
         `A finished search's next pages are free for ${TREND_PAGE_WINDOW_SECONDS / 3600} hours after the search: up to ` +
         `${TREND_SEARCH_REELS} more creators per platform each, up to ${TREND_SEARCH_MAX_PAGES} pages with the first, ` +

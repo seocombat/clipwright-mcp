@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { CREATOR_PLATFORMS, type CreatorPlatform } from "./creator-profile.js";
 import {
-  findTrendsRequest, TREND_FREE_PAGES_PER_DAY, TREND_LANGUAGE_DESCRIPTION, TREND_PAGE_PAID_CREDITS, TREND_PAGE_WINDOW_SECONDS,TREND_PLATFORMS, TREND_SEARCH_DEFAULT_DAYS,
+  findTrendsRequest, TREND_FREE_PAGES_PER_DAY, TREND_FRESH_OF_DESCRIPTION, TREND_LANGUAGE_DESCRIPTION, TREND_PAGE_PAID_CREDITS, TREND_PAGE_WINDOW_SECONDS,TREND_PLATFORMS, TREND_SEARCH_DEFAULT_DAYS,
   TREND_SEARCH_MAX_DAYS, TREND_SEARCH_MAX_PAGES, TREND_SEARCH_MIN_DAYS, trendPage, trendSearchId, type FindTrendsRequest, type TrendReel,
 } from "./trend-search.js";
 import { maxCreditsField } from "./max-credits.js";
@@ -124,6 +124,7 @@ export const findTrendsInput = z.strictObject({
   page: trendPage.optional().describe(`With search_id: the page to make, from 2 to ${TREND_SEARCH_MAX_PAGES}; free for ` +
     `${TREND_PAGE_WINDOW_SECONDS / 3600} hours after the search, up to ${TREND_FREE_PAGES_PER_DAY} a day per account, ` +
     `then ${TREND_PAGE_PAID_CREDITS} credits each.`),
+  fresh_of: trendSearchId.optional().describe(TREND_FRESH_OF_DESCRIPTION),
   max_credits: maxCreditsField,
 });
 export type FindTrendsInput = z.input<typeof findTrendsInput>;
@@ -145,7 +146,7 @@ export const TREND_NICHE_REQUIRED_MESSAGE = "keywords is required: pass the topi
 export function resolveFindTrends(input: z.infer<typeof findTrendsInput>, primary: Pick<TrendNiche, "keywords" | "platform" | "language"> | null):
   { ok: true; request: FindTrendsRequest; fromNiche: boolean } | { ok: false; message: string } {
   if (input.search_id !== undefined || input.page !== undefined) return { ok: false, message: TREND_PAGE_FIELDS_MESSAGE };
-  const named = Object.fromEntries(Object.entries(input).filter(([key, value]) => key !== "max_credits" && value !== undefined));
+  const named = Object.fromEntries(Object.entries(input).filter(([key, value]) => key !== "max_credits" && key !== "fresh_of" && value !== undefined));
   const fromNiche = input.keywords === undefined;
   if (fromNiche && primary === null) return { ok: false, message: TREND_NICHE_REQUIRED_MESSAGE };
   const language = fromNiche ? input.language ?? primary!.language ?? undefined : input.language;

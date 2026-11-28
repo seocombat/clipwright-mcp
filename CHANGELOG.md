@@ -18,6 +18,16 @@ listed under.
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-11-28
+
+### Added
+
+- *Server-side:* `find_trends` and `quote_trends` take `fresh_of`, the id of a search you already have, to run the same
+  query again within the 24-hour window. A fresh search costs 20 credits, never a free search of the month, and needs
+  `max_credits`. Sending the same call again returns the new search at no charge. A `fresh_of` that names a search
+  that failed or finished more than 24 hours ago is priced as the call without it. A finished search carries `refresh`,
+  ready arguments for `quote_trends`, and the quote of a repeat names when the saved search finished.
+
 ## [0.84.0] - 2026-11-28
 
 ### Added

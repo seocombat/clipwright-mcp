@@ -198,8 +198,8 @@ const ONE_TAKE = "name the take by run_id or by asset_id, one of them";
 
 export const takeFramesInput = z.strictObject({
   ...takeSource,
-  run_id: runId.optional().describe("The take: a delivered generate_video run of this account, or a delivered render_edit run to read the " +
-    "finished edit"),
+  run_id: runId.optional().describe("The take: any delivered video run of this account (generate_video, make_ugc, make_faceless, " +
+    "render_film, render_edit, render_cut)"),
   fps: z.number().int().min(TAKE_FRAMES_MIN_FPS).max(TAKE_FRAMES_MAX_FPS).default(TAKE_FRAMES_DEFAULT_FPS)
     .describe("Frames a second: 8 to read the whole take, 12 to 24 on a contact"),
   from: takeSecond.optional().describe("The second of the take the frames start at; omitted, its start"),
@@ -349,6 +349,7 @@ export const ownAgentQuote = z.strictObject({
       `${OWN_FREE_STILLS_WINDOW_HOURS} h are`),
   free_left: z.number().int().nonnegative().optional().describe("Free stills the draft, or the account's previews, have left in the rolling day after this call"),
   frames: z.number().int().positive().optional(),
+  voice: z.string().min(1).optional().describe("A voice: the narrator that reads the text; the named one, else one for the text's language"),
   min_credits: z.number().int().nonnegative().optional()
     .describe("A voice: the least this take is charged, by its script's length, however short it plays"),
   items: z.array(z.strictObject({ item: z.enum(["cut", "extra_seconds", "bed", "take_sound", "music"]), units: z.number().int().nonnegative(),

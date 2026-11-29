@@ -1,5 +1,7 @@
 import type { Gender } from "./default-actor.js";
 import { scriptLanguageOf } from "./caption-language.js";
+import { namingLanguageOf } from "./naming.js";
+import { SCRIPT_VOICE_NOTE_HEAD } from "./script-voice.js";
 import { countWords, estimateWordsPerSecond } from "./pacing.js";
 import type { CatalogLanguage } from "./voice-catalog.js";
 import { detectScriptFamily, scriptLetterCounts } from "./voices.js";
@@ -55,16 +57,42 @@ export const FACELESS_MEASURED_CHARACTERS_PER_SECOND: Partial<Record<FacelessVoi
   narrator_tr_confident_woman: 16.05, narrator_tr_mature_man: 15.118,
 };
 
-export function facelessDefaultVoiceName(input: { format?: string | undefined; script?: string | undefined } | undefined): FacelessVoiceName {
-  if (input?.format !== "explainer" || input.script === undefined) return DEFAULT_FACELESS_VOICE;
-  const language = scriptLanguageOf(input.script);
+type FacelessVoiceLanguage = (typeof FACELESS_VOICES)[FacelessVoiceName]["language"];
+
+export const FACELESS_LANGUAGE_VOICES = {
+  en: DEFAULT_FACELESS_VOICE, ru: "narrator_ru_ambitious_woman", es: "narrator_es_serene_woman", pt: "narrator_pt_wise_lady",
+  fr: "narrator_fr_classic_man", it: "narrator_it_calm_woman", tr: "narrator_tr_confident_woman",
+} as const satisfies Record<FacelessVoiceLanguage, FacelessVoiceName>;
+
+const isVoiceLanguage = (language: string): language is FacelessVoiceLanguage => Object.hasOwn(FACELESS_LANGUAGE_VOICES, language);
+
+function textLanguageOf(text: string): string {
+  const letters = scriptLanguageOf(text), language = namingLanguageOf(text, letters);
+  return language === "und" ? letters : language;
+}
+function spokenLanguageOf(input: { script?: string | undefined; brief?: string | undefined }): string | undefined {
+  const text = input.script ?? input.brief?.split(`\n\n${SCRIPT_VOICE_NOTE_HEAD}`)[0];
+  return text === undefined ? undefined : textLanguageOf(text);
+}
+
+export function facelessDefaultVoiceName(input: { format?: string | undefined; script?: string | undefined; brief?: string | undefined } | undefined):
+  FacelessVoiceName {
+  const { name } = facelessVoiceChoice({ ...input, voice: undefined });
+  return isFacelessVoiceName(name) ? name : DEFAULT_FACELESS_VOICE;
+}
+
+export function facelessVoiceChoice(input: { voice?: string | undefined; format?: string | undefined; script?: string | undefined; brief?: string | undefined }):
+  { name: string; source: "asked" | "language" | "default" } {
+  if (input.voice !== undefined) return { name: input.voice, source: "asked" };
+  const language = spokenLanguageOf(input);
+  if (language === undefined || !isVoiceLanguage(language)) return { name: DEFAULT_FACELESS_VOICE, source: "default" };
   let fastest: FacelessVoiceName | undefined;
-  for (const name of FACELESS_VOICE_NAMES) {
+  for (const name of input.format === "explainer" && input.script !== undefined ? FACELESS_VOICE_NAMES : []) {
     const pace = FACELESS_MEASURED_WORDS_PER_SECOND[name];
     if (FACELESS_VOICES[name].language !== language || pace === undefined) continue;
     if (fastest === undefined || pace > FACELESS_MEASURED_WORDS_PER_SECOND[fastest]!) fastest = name;
   }
-  return fastest ?? DEFAULT_FACELESS_VOICE;
+  return { name: fastest ?? FACELESS_LANGUAGE_VOICES[language], source: "language" };
 }
 
 export function facelessSpeechWordsPerSecond(input: { voice?: string | undefined; format?: string | undefined; script: string }): number {
@@ -84,8 +112,6 @@ export function facelessEstimatedSeconds(input: { voice?: string | undefined; fo
   return Math.max(1, Math.round(seconds));
 }
 
-type FacelessVoiceLanguage = (typeof FACELESS_VOICES)[FacelessVoiceName]["language"];
-
 const VOICE_LANGUAGE = {
   en: { voice: "an English voice", alphabet: "latin" },
   ru: { voice: "a Russian voice", alphabet: "cyrillic" },
@@ -100,11 +126,20 @@ const ALPHABET_LETTERS = { cyrillic: "Cyrillic letters", latin: "Latin letters" 
 
 const LIST_HINT = "list_voices with skill=make_faceless names the voices of each language";
 
+const UNVOICED_LANGUAGES: Readonly<Record<string, string>> = { el: "Greek", ja: "Japanese", zh: "Chinese", ko: "Korean", ar: "Arabic", hi: "Hindi", ta: "Tamil" };
+
 export function buildFacelessVoiceWarnings(input: {
   voice?: string | undefined;
   script?: string | undefined;
   brief?: string | undefined;
 }): string[] {
+  const spoken = spokenLanguageOf(input), text = input.script === undefined ? "brief" : "script";
+  if (input.voice === undefined && spoken !== undefined && !isVoiceLanguage(spoken)) {
+    const unvoiced = UNVOICED_LANGUAGES[spoken];
+    return [`${unvoiced === undefined ? `the language of the ${text} could not be told as one we have a narration voice for`
+      : `no narration voice of ours speaks ${unvoiced}, the language of the ${text}`}: ${DEFAULT_FACELESS_VOICE} reads it with its own ` +
+      `accent; pass voice to pick another; ${LIST_HINT}`];
+  }
   if (input.voice === undefined || !isFacelessVoiceName(input.voice)) return [];
   const language = VOICE_LANGUAGE[FACELESS_VOICES[input.voice].language];
   const named = `voice "${input.voice}" is ${language.voice}, but`;

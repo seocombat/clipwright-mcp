@@ -16,6 +16,49 @@ a customer reading it should not miss what appeared in the product. Like *Server
 they are live from the day the web app was deployed, not from the package release they are
 listed under.
 
+## [Unreleased]
+
+## [0.87.0] - 2026-11-30
+
+### Added
+
+- `@clipwright/mcp-server`: four MCP prompts, `make_ad`, `make_faceless_video`, `remake_reel` and `edit_video`, start
+  the four main ways to make a video. Each prompt waits for the user's go-ahead before every paid step.
+- `list_runs` in MCP and `listRuns()` in `@clipwright/sdk` list the account's runs, newest first: the tool that
+  started each run, its state, credits, length and file link while the file lives. Filter by tool and state; free.
+- *Server-side:* `take_frames` reads frames of any delivered video on the account, not only `generate_video` clips.
+- `@clipwright/cli`: commands for trends, reference and creator analysis, single images and clips, voice takes, edits,
+  cuts, films, take checks and frames, assets and uploads. Each is named after its MCP tool (`find_trends` is
+  `clipwright find-trends`) and takes its request from `--file <json>`; `--set field=text` and `--set field:=<json>`
+  override single fields. `clipwright template <command>` prints the request a command takes, and `--dry-run` on a paid start prints
+  its quote instead of starting it.
+- `@clipwright/cli`: `--wait`, `--timeout` and `--output` on long commands, and on `runs`, `get-run` and
+  `get-film-run`. When the wait runs out, the work goes on, and the error names the command that keeps waiting.
+- `@clipwright/cli`: `guided --goal <text>` picks the way to make what the goal describes and prints the quote and start
+  command of each step. When the goal does not say, it asks with the choices.
+- `@clipwright/cli`: `get-run`, `quote-ugc` and `make-ugc` answer JSON under their MCP names. `runs`, `quote` and `make`
+  print what they printed before.
+- `@clipwright/cli`: `--attempt <n>` is the new name of `--retry`: the same number returns the run already started, another
+  number starts a new paid run. When the answer to a paid start is lost, the CLI sends it again, up to two times, with the same idempotency key, so the run it started comes back
+  instead of a second one.
+
+### Changed
+
+- **Breaking:** `@clipwright/cli`: when stdout or stderr is not a terminal, each stderr line is one JSON object. A failure
+  is `{"ok":false,"error":{…}}` with `code`, `message`, `retryable` and `fix` steps, plus `choices`, `resume`,
+  `issues` and `warnings` when there are any. `CLIPWRIGHT_OUTPUT=text` keeps the prose, and `CLIPWRIGHT_OUTPUT=json`
+  turns JSON on at a terminal. Success output does not change.
+- **Breaking:** `@clipwright/cli`: `delete-actor` and the new deletions ask first at a terminal. Anywhere else they
+  delete nothing without `--yes` and exit 1, so a script that ran `delete-actor <id>` needs `--yes` now.
+- `@clipwright/cli`: a `CLIPWRIGHT_API_KEY` that does not start with `cw_`, or holds a space, a line break or another
+  character a key never has, is refused before any request, and no error message repeats a key.
+- `@clipwright/cli`: a failed `make` ends with the run's error instead of a stack trace, and `--timeout` sets how long it
+  waits.
+- `@clipwright/mcp-server`: runs on version 2 of the MCP SDK (`@modelcontextprotocol/server` 2.4.0). Tools and answers
+  stay the same.
+- *Server-side:* a quote names the frame size of its format, the default resolution, and the voice it takes when none
+  is named.
+
 ## [0.86.0] - 2026-11-29
 
 ### Changed

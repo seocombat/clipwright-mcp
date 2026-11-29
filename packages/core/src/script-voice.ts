@@ -123,6 +123,8 @@ export const bannedPhrasesIn = (value: string, voice: Pick<ScriptVoice, "banned_
 export const secondLanguageLine = (language: string) => `the saved script voice asks for a second language (${language}): write the ` +
   `${language} version of this script for the user beside it, free; a video of it is its own plan or run, quoted on its own`;
 
+export const SCRIPT_VOICE_NOTE_HEAD = "Script voice of this account: ";
+
 export function voiceBriefNote(voice: ScriptVoice): string | undefined {
   const parts = [
     voice.about === undefined ? undefined : `Speaker and audience: ${voice.about}.`,
@@ -130,5 +132,5 @@ export function voiceBriefNote(voice: ScriptVoice): string | undefined {
     voice.sign_off === undefined ? undefined : `End the narration with exactly: "${voice.sign_off}".`,
     voice.banned_phrases?.length ? `Never use these words or phrases: ${voice.banned_phrases.map(phrase => `"${phrase}"`).join(", ")}.` : undefined,
   ].filter((part): part is string => part !== undefined);
-  return parts.length ? `Script voice of this account: ${parts.join(" ")}` : undefined;
+  return parts.length ? `${SCRIPT_VOICE_NOTE_HEAD}${parts.join(" ")}` : undefined;
 }

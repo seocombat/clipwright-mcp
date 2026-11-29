@@ -36,6 +36,7 @@ import { analyzeCreatorRequest, creatorProfileAnswer, creatorProfileId, creatorP
 import { TREND_SEARCH_REPLAY_SECONDS, trendSearchAnswer, trendSearchId, trendSearchQuery, trendSearchQuote } from "./trend-search.js";
 import { findTrendsInput, trendNiches, trendNichesInput } from "./trend-niches.js";
 import { runId, runQuery } from "./runs.js";
+import { runList, runListQuery } from "./run-list.js";
 import { quoteResponse } from "./skills.js";
 import { templateSoundsList } from "./templates/sounds.js";
 import { motionMovesList, motionMovesQuery } from "./moves.js";
@@ -121,6 +122,7 @@ export const OPENAPI_ROUTES: Readonly<Record<string, OpenApiRoute>> = {
   "GET /v1/account": { exposure: "public", operationId: "getAccount", tag: "Account", responses: { 200: named("Account", account) } },
   "POST /v1/skills/make_ugc/quote": { exposure: "public", operationId: "quoteMakeUgc", tag: "Skills",
     body: MakeUgcInput, responses: { 200: named("UgcQuote", quoteResponse) } },
+  "GET /v1/runs": { exposure: "public", operationId: "listRuns", tag: "Runs", query: runListQuery, responses: { 200: named("RunList", runList) } },
   "GET /v1/runs/{id}": { exposure: "public", operationId: "getRun", tag: "Runs", params: RUN, query: runQuery, responses: { 200: Run } },
   "GET /v1/runs/{id}/shots": { exposure: "public", operationId: "getRunShots", tag: "Runs", params: RUN,
     responses: { 200: named("RunShots", runShots) } },

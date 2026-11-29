@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AGENT_RULES } from "./agent-rules.js";
 import { ACTOR_PORTRAIT_ASPECT, ACTOR_UNIT_CREDITS, ACTOR_VIEW_PORTRAIT_CREDITS, type ActorQualityAccepted } from "./account-actors.js";
 import { CANDIDATE_CHARGE_TEXT } from "./edit-candidate.js";
 import { EDIT_RENDER_PRICE, EDIT_UNIT_PRICES, EDIT_ZERO_UNIT_PRICE } from "./edit-billing.js";
@@ -98,6 +99,7 @@ const FREE_TOOLS: Readonly<Record<string, string>> = {
   quote_revision: "POST /v1/runs/{id}/revisions/quote",
   quote_candidate: "POST /v1/runs/{id}/candidates/quote",
   quote_workflow_plan: "POST /v1/workflow-plans/{id}/quote",
+  list_runs: "GET /v1/runs",
   get_run: "GET /v1/runs/{id}",
   get_run_shots: "GET /v1/runs/{id}/shots",
   delete_run_media: "DELETE /v1/runs/{id}/media",
@@ -400,7 +402,7 @@ export function priceLine(tool: string, list: readonly PriceEntry[]): string | n
       ? `${entries.map((entry) => `${entry.variant === null ? "" : `${entry.variant}: `}${lineText(entry.lines[0]!)}`).join("; ")}; each plus ` +
         `${first.lines.slice(1).map(lineText).join(" plus ")}${first.minimum_credits === null ? "" : `, at least ${first.minimum_credits}`}`
       : entries.map((entry) => `${entry.variant === null ? "" : `${entry.variant}: `}${priceText(entry)}`).join("; ");
-  return `Price: ${text}. Quote first with ${first.quote_tool}.`;
+  return `Price: ${text}. Quote first with ${first.quote_tool} and ${AGENT_RULES.goAhead}.`;
 }
 
 export const withPriceLine = (tool: string, description: string, list: readonly PriceEntry[]): string => {

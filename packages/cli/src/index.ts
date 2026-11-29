@@ -53,50 +53,74 @@ import {
   formatDraftNotes,
   formatRun,
   formatRunShots,
-  formatSchemaError,
   formatVoices,
 } from "./format.js";
+import { guidedPlan, GUIDE_PATHS } from "./guided.js";
+import { attemptOf, confirmDestructive, registerNativeCommands, sameCommand, withAttemptOption } from "./native.js";
+import {
+  apiFailure as apiFailureOf, commandLine, commanderFailure, emitFailure, fail, failureOf, note, outputMode, scrubKeys, unverifiedFailure, warn,
+} from "./output.js";
+import type { RequestSchema } from "./payload.js";
+import { startWithResend } from "./retry.js";
+import { failIfFailed, saveFile, waitUntilDone, type WaitOptions, withWaitOptions } from "./wait.js";
 import { registerWorkflowCommands, WorkflowFileError } from './workflows.js';
 
 const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
 
 const program = new Command();
 program.name("clipwright").description("UGC video platform CLI").version(version);
+program
+  .configureOutput({
+    outputError: (text, write) => { if (outputMode() === "text") write(text); },
+    writeErr: (text) => { if (outputMode() === "text") process.stderr.write(text); },
+  })
+  .exitOverride((error) => {
+    if (error.exitCode !== 0 && outputMode() === "json") emitFailure(commanderFailure(error));
+  });
 
 function client(): ClipwrightClient {
   const apiKey = process.env.CLIPWRIGHT_API_KEY;
   if (!apiKey) {
-    console.error(
-      `CLIPWRIGHT_API_KEY is not set. Create a key at ${PUBLIC_APP_BASE_URL}/api-keys, ` +
+    fail({ code: "api_key_missing", message: `CLIPWRIGHT_API_KEY is not set. Create a key at ${PUBLIC_APP_BASE_URL}/api-keys, ` +
         "then export it: export CLIPWRIGHT_API_KEY=cw_...",
-    );
-    process.exit(1);
+      fix: [`Create a key at ${PUBLIC_APP_BASE_URL}/api-keys.`, "Export it: export CLIPWRIGHT_API_KEY=cw_...",
+        "Then run clipwright account, which is free, to confirm."] });
+  }
+  if (!/^cw_[\x21-\x7e]+$/.test(apiKey)) {
+    fail({ code: "api_key_invalid", message: "CLIPWRIGHT_API_KEY is not a cw_ key on one line: it does not start with cw_, " +
+        "or it holds a space, a line break or another character a key never has. Nothing was sent.",
+      fix: [`Copy the key again at ${PUBLIC_APP_BASE_URL}/api-keys and export it on one line: export CLIPWRIGHT_API_KEY=cw_...`,
+        "Then run clipwright account, which is free, to confirm."] });
   }
   let baseUrl: string | undefined;
   try {
     baseUrl = apiBaseUrlFromEnv(process.env.CLIPWRIGHT_API_URL);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exit(1);
+    fail({ code: "invalid_api_url", message: error instanceof Error ? error.message : String(error),
+      fix: ["Unset CLIPWRIGHT_API_URL to use the public API, or set it to an https address."] });
   }
   return new ClipwrightClient({ apiKey, baseUrl });
 }
 
 async function uploadFile(path: string): Promise<UploadResponse> {
-  const bytes = new Uint8Array(readFileSync(path));
+  let bytes: Uint8Array<ArrayBuffer>;
+  try {
+    bytes = new Uint8Array(readFileSync(path));
+  } catch (error) {
+    fail({ code: "file_unreadable", message: `${path} cannot be read: ${error instanceof Error ? error.message : String(error)}`,
+      fix: ["Pass a readable PNG or JPEG file."] });
+  }
   const mediaType = sniffUploadMediaType(bytes);
   if (mediaType === null) {
-    console.error(`${path} is not a PNG or JPEG file (checked by signature, not by extension)`);
-    process.exit(1);
+    fail({ code: "invalid_value", message: `${path} is not a PNG or JPEG file (checked by signature, not by extension)`,
+      fix: ["Pass a PNG or JPEG file."] });
   }
   if (bytes.byteLength > UPLOAD_MAX_BYTES) {
-    console.error(`${path} is ${bytes.byteLength} bytes; the ceiling is ${UPLOAD_MAX_BYTES}`);
-    process.exit(1);
+    fail({ code: "invalid_value", message: `${path} is ${bytes.byteLength} bytes; the ceiling is ${UPLOAD_MAX_BYTES}`,
+      fix: [`Pass a picture of at most ${UPLOAD_MAX_BYTES} bytes.`] });
   }
   const upload = await client().uploadImage(bytes, mediaType);
-  console.error(
-    `uploaded ${upload.width}x${upload.height} ${upload.media_type}; url expires ${upload.expires_at}`,
-  );
+  note(`uploaded ${upload.width}x${upload.height} ${upload.media_type}; url expires ${upload.expires_at}`);
   return upload;
 }
 
@@ -138,22 +162,39 @@ function withSourceOptions(command: Command): Command {
 const parseWholeNumber = (flag: string) => (raw: string): number => {
   const parsed = Number.parseInt(raw, 10);
   if (!/^[1-9]\d*$/.test(raw) || !Number.isSafeInteger(parsed)) {
-    console.error(`${flag} expects a whole number of 1 or more, got ${raw}`);
-    process.exit(1);
+    fail({ code: "invalid_value", message: `${flag} expects a whole number of 1 or more, got ${raw}`,
+      fix: [`Pass ${flag} a whole number of 1 or more.`] });
   }
   return parsed;
 };
-const parseRetry = parseWholeNumber("--retry");
 
-const maxCreditsOption = (): Option => new Option("--max-credits <n>",
-  "the most credits this call may cost; a call that reserves more is refused and nothing is charged").argParser((raw: string): number => {
+const parseMaxCredits = (raw: string): number => {
   const parsed = Number.parseInt(raw, 10);
   if (!/^(0|[1-9]\d*)$/.test(raw) || !Number.isSafeInteger(parsed)) {
-    console.error(`--max-credits expects a whole number of 0 or more, got ${raw}`);
-    process.exit(1);
+    fail({ code: "invalid_value", message: `--max-credits expects a whole number of 0 or more, got ${raw}`,
+      fix: ["Pass --max-credits the credits the quote shows, a whole number of 0 or more."] });
   }
   return parsed;
-});
+};
+const maxCreditsOption = (): Option => new Option("--max-credits <n>",
+  "the most credits this call may cost; a call that reserves more is refused and nothing is charged").argParser(parseMaxCredits);
+
+async function startKeyed<T>(start: () => Promise<T>, resume = sameCommand()): Promise<T> {
+  try {
+    return await startWithResend(start);
+  } catch (error) {
+    if (!(error instanceof ClipwrightResponseError)) throw error;
+    fail(unverifiedFailure(error, resume, true), [`error: ${error.message}`]);
+  }
+}
+
+function resumeWithImage(url: string | undefined): string {
+  const words = process.argv.slice(2);
+  if (url === undefined) return commandLine(words);
+  const at = words.findIndex((word) => word === "--image-file" || word.startsWith("--image-file="));
+  if (at >= 0) words.splice(at, words[at] === "--image-file" ? 2 : 1, "--image", url);
+  return commandLine(words);
+}
 const ceilingOf = (opts: { maxCredits?: number }): { max_credits?: number } =>
   opts.maxCredits === undefined ? {} : { max_credits: opts.maxCredits };
 
@@ -202,11 +243,9 @@ withSourceOptions(
     `voice name from "clipwright voices" (presets: ${VOICE_PRESET_NAMES.join(", ")})`,
     (raw) => {
       if (!VOICE_NAME_PATTERN.test(raw)) {
-        console.error(
-          `--voice expects a voice name (letters, digits, "_" or "-"), got ${JSON.stringify(raw)}; ` +
+        fail({ code: "invalid_value", message: `--voice expects a voice name (letters, digits, "_" or "-"), got ${JSON.stringify(raw)}; ` +
             'run "clipwright voices" for the catalog',
-        );
-        process.exit(1);
+        fix: ["Run clipwright voices for the catalog, then pass one of its names to --voice."] });
       }
       return raw;
     },
@@ -222,8 +261,10 @@ withSourceOptions(
       TTS_MODELS,
     ),
   )
-  .option("--retry <n>", "retry attempt number (forces a fresh run)", parseRetry)
   .addOption(maxCreditsOption())
+  .addOption(new Option("--timeout <seconds>", "how long to wait for the video (default 600); the run goes on after it")
+    .argParser(parseWholeNumber("--timeout")));
+withAttemptOption(program.commands.at(-1)!, parseWholeNumber)
   .action(
     async (
       opts: {
@@ -233,41 +274,52 @@ withSourceOptions(
         voice?: string;
         voiceId?: string;
         ttsModel?: TtsModelId;
+        attempt?: number;
         retry?: number;
         maxCredits?: number;
+        timeout?: number;
       } & SourceOptions,
     ) => {
-      const run = await client().makeUgc(
-        {
-          script: opts.script,
-          actor_id: opts.actorId,
-          actor_gender: opts.actorGender,
-          person: opts.person,
-          image: await resolveImage(opts),
-          aspect_ratio: opts.aspectRatio,
-          resolution: opts.resolution,
-          captions: opts.captions ?? false,
-          voice: opts.voice,
-          voice_id: opts.voiceId,
-          tts_model: opts.ttsModel,
-          ...ceilingOf(opts),
-        },
-        { attempt: opts.retry },
-        (r) => console.error(`state: ${r.state}`),
-      );
-      for (const warning of run.warnings) {
-        console.error(`warning: ${warning}`);
-      }
+      const image = await resolveImage(opts);
+      const sdk = client();
+      const input = {
+        script: opts.script,
+        actor_id: opts.actorId,
+        actor_gender: opts.actorGender,
+        person: opts.person,
+        image,
+        aspect_ratio: opts.aspectRatio,
+        resolution: opts.resolution,
+        captions: opts.captions ?? false,
+        voice: opts.voice,
+        voice_id: opts.voiceId,
+        tts_model: opts.ttsModel,
+        ...ceilingOf(opts),
+      };
+      const attempt = attemptOf(opts);
+      const started = await startKeyed(() => sdk.startUgc(input, { attempt }), resumeWithImage(opts.imageFile === undefined ? undefined : image));
+      note(`state: ${started.state}`);
+      const run = await waitUntilDone(sdk, "run", started.run_id, started as RunRead, opts.timeout);
+      for (const warning of run.warnings) warn(warning);
+      failIfFailed(run.run_id, run, `To try again, ask the user, then run the same command with --attempt ${(attempt ?? 1) + 1}: that is a new paid run.`);
       console.log(run.final_output?.video_url);
     },
   );
 
-program
+withWaitOptions(program
   .command("runs <id>")
-  .description("check the status of a run")
-  .action(async (id: string) => {
-    const run = await client().getRun(id);
+  .description("check the status of a run; --wait waits until it succeeds or fails"), true)
+  .action(async (id: string, opts: WaitOptions) => {
+    const sdk = client();
+    let run = await sdk.getRun(id);
+    if (opts.wait === true || opts.output !== undefined) run = await waitUntilDone(sdk, "run", id, run, opts.timeout);
     console.log(formatRun(run));
+    if (opts.wait === true || opts.output !== undefined) failIfFailed(id, run, "Read the error above; to try again, start it anew after the user agrees.");
+    if (opts.output !== undefined) {
+      const url = run.final_output?.video_url ?? (run as RunRead).generation?.url;
+      if (url === undefined) fail({ code: "no_file", message: `${id} succeeded without a file to save`, fix: [`Read it with ${commandLine(["get-run", id])}.`] });
+      await saveFile(url, opts.output, commandLine(["runs", id, "--output", opts.output]));
+    }
   });
 
 program
@@ -278,7 +330,7 @@ program
   });
 
 function printDraft(draft: RunEditRead): void {
-  for (const line of formatDraftNotes(draft)) console.error(line);
+  for (const line of formatDraftNotes(draft)) note(line);
   console.log(JSON.stringify(draft, null, 2));
 }
 
@@ -293,14 +345,16 @@ type DraftFile = { version: number; document: SaveRunEditArgs["document"] };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+const readFailure = (error: unknown): string =>
+  error instanceof SyntaxError ? "it is not JSON" : error instanceof Error ? error.message : String(error);
 
 function readDraftFile(path: string): DraftFile {
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(path, "utf8"));
   } catch (error) {
-    console.error(`${path} cannot be read as JSON: ${error instanceof Error ? error.message : String(error)}`);
-    process.exit(1);
+    fail({ code: "file_unreadable", message: `${path} cannot be read as JSON: ${readFailure(error)}`,
+      fix: [`Write the draft with clipwright edit-show <run> > ${path}, edit it, then save it.`] });
   }
   const file = isRecord(parsed) ? parsed : {};
   const { version, document } = file;
@@ -311,11 +365,8 @@ function readDraftFile(path: string): DraftFile {
     ...(isRecord(document) ? [] : ["document (an object)"]),
   ];
   if (missing.length > 0) {
-    console.error(
-      `${path} is not a draft as "clipwright edit-show" prints it: it lacks ${missing.join(" and ")}. ` +
-        "Nothing was sent.",
-    );
-    process.exit(1);
+    fail({ code: "file_unreadable", message: `${path} is not a draft as "clipwright edit-show" prints it: it lacks ${missing.join(" and ")}. ` +
+        "Nothing was sent.", fix: ["Save what clipwright edit-show <run> prints, edit its document, then pass that file."] });
   }
   return { version: version as number, document: document as DraftFile["document"] };
 }
@@ -335,27 +386,24 @@ async function settleConflict(
   try {
     stored = await sdk.getRunEdit(run);
   } catch (error) {
-    console.error(
+    fail({ code: "edit_conflict", message:
       `conflict: the draft is at version ${storedVersion}, and the file was written against version ` +
         `${sent.version}. Whether the draft already holds this document could not be checked: ` +
         `${error instanceof Error ? error.message : String(error)}. ` +
-        `Run "clipwright edit-show ${run}" and compare.`,
-    );
-    process.exit(1);
+        `Run "clipwright edit-show ${run}" and compare.`, fix: [`Run clipwright edit-show ${run} and compare it with the file.`] });
   }
   if (stored.version === sent.version + 1 && sameDocument(stored.document, sent.document)) {
-    console.error(
+    note(
       `saved: the draft already holds this document at version ${stored.version}; ` +
         "an earlier save of it went through.",
     );
     return stored;
   }
-  console.error(
+  fail({ code: "edit_conflict", details: { version: stored.version }, message:
     `conflict: the draft is at version ${stored.version}, and the file was written against version ` +
       `${sent.version}. Nothing was stored. Run "clipwright edit-show ${run}" again, apply your change ` +
       "to that draft and save it.",
-  );
-  process.exit(1);
+  fix: [`Run clipwright edit-show ${run} again, apply your change to that draft and save it.`] });
 }
 
 program
@@ -401,21 +449,20 @@ function revisionInput(opts: ReviseOptions): RevisionRequest {
     try {
       parsed = JSON.parse(readFileSync(opts.document, "utf8"));
     } catch (error) {
-      console.error(`${opts.document} cannot be read as JSON: ${error instanceof Error ? error.message : String(error)}`);
-      process.exit(1);
+      fail({ code: "file_unreadable", message: `${opts.document} cannot be read as JSON: ${readFailure(error)}`,
+        fix: ["Pass --document the file clipwright edit-show <run> prints, edited."] });
     }
     const document = isRecord(parsed) ? parsed.document : undefined;
     if (!isRecord(document)) {
-      console.error(`${opts.document} is not a draft as "clipwright edit-show" prints it: it lacks document (an object). ` +
-        "Nothing was sent.");
-      process.exit(1);
+      fail({ code: "file_unreadable", message: `${opts.document} is not a draft as "clipwright edit-show" prints it: it lacks document (an object). ` +
+        "Nothing was sent.", fix: ["Pass --document the file clipwright edit-show <run> prints, edited."] });
     }
     return { document } as RevisionRequest;
   }
   const chosen = GENERATE_FLAGS.filter((flag) => opts[flag] !== undefined);
   if (opts.shot === undefined || chosen.length !== 1) {
-    console.error("pass --shot <id> with one of --retake, --new-picture or --animate, or --document <path>. Nothing was sent.");
-    process.exit(1);
+    fail({ code: "missing_input", message: "pass --shot <id> with one of --retake, --new-picture or --animate, or --document <path>. Nothing was sent.",
+      fix: ["Pass --shot <id> with one of --retake, --new-picture or --animate, or --document <path>; clipwright shots <run> lists the shots."] });
   }
   const operation = opts.retake === true ? { mode: "retake" as const }
     : opts.newPicture !== undefined ? { mode: "new_picture" as const, description: opts.newPicture }
@@ -434,38 +481,38 @@ withReviseOptions(
   program.command("revise <run>")
     .description(`start a revision of a run (paid): a new run, editable in its turn; prints the run. ${REVISION_CHARGE_TEXT}`),
 )
-  .option("--retry <n>", "attempt number: the same request with another number starts another revision", parseRetry)
-  .addOption(maxCreditsOption())
-  .action(async (run: string, opts: ReviseOptions & { retry?: number; maxCredits?: number }) => {
+  .addOption(maxCreditsOption());
+withAttemptOption(program.commands.at(-1)!, parseWholeNumber)
+  .action(async (run: string, opts: ReviseOptions & { attempt?: number; retry?: number; maxCredits?: number }) => {
     const request: RevisionRequest = { ...revisionInput(opts), ...ceilingOf(opts) };
+    const attempt = attemptOf(opts);
+    const sdk = client();
     let started: RunRead;
     try {
-      started = await client().startRevision(run, request, { attempt: opts.retry });
+      started = await startKeyed(() => sdk.startRevision(run, request, { attempt }));
     } catch (error) {
       if (!(error instanceof ClipwrightApiError)) throw error;
       const failure = error.failure;
+      const commands = commandNames();
       if (failure.kind === "edit_ceiling_reached") {
-        console.error(formatApiError(error));
-        if (failure.limit === "in_flight") {
-          for (const id of failure.runIds) console.error(`running: ${id}; follow it with "clipwright runs ${id}"`);
-        } else {
-          console.error(`${failure.counted} of ${failure.allowed} revisions of ${failure.rootRunId} are counted; ask support to raise the limit.`);
-        }
-        process.exit(1);
+        const lines = failure.limit === "in_flight"
+          ? failure.runIds.map((id) => `running: ${id}; follow it with "clipwright runs ${id}"`)
+          : [`${failure.counted} of ${failure.allowed} revisions of ${failure.rootRunId} are counted; ask support to raise the limit.`];
+        fail({ ...apiFailureOf(error, commands), fix: lines }, [formatApiError(error), ...lines]);
       }
       if (failure.kind === "run_not_editable" && "changes" in request) {
-        console.error(formatApiError(error));
-        console.error('if you started this revision before, find it with "clipwright runs"');
-        process.exit(1);
+        const line = 'if you started this revision before, find it with "clipwright runs"';
+        fail({ ...apiFailureOf(error, commands), fix: [line] }, [formatApiError(error), line]);
       }
       throw error;
     }
     console.log(JSON.stringify(started, null, 2));
     if (started.state === FAILED_STATE) {
-      console.error(`run ${started.run_id} is ${started.state}; to try again, pass --retry ${(opts.retry ?? 1) + 1}`);
-      process.exit(1);
+      fail({ code: "run_failed", message: `run ${started.run_id} is ${started.state}; to try again, pass --attempt ${(attempt ?? 1) + 1}`,
+        run: started, details: { id: started.run_id, credits_charged: started.credits_charged },
+        fix: [`To try again, ask the user, then pass --attempt ${(attempt ?? 1) + 1}: that is a new paid revision.`] });
     }
-    console.error(`follow it with "clipwright runs ${started.run_id}"`);
+    note(`follow it with "clipwright runs ${started.run_id}"`);
   });
 
 interface CandidateOptions {
@@ -488,8 +535,8 @@ const withCandidateOptions = (command: Command): Command =>
 function candidateInput(opts: CandidateOptions): CandidateRequest {
   const chosen = GENERATE_FLAGS.filter((flag) => opts[flag] !== undefined);
   if (opts.shot === undefined || chosen.length !== 1) {
-    console.error("pass --shot <id> with one of --retake, --new-picture or --animate. Nothing was sent.");
-    process.exit(1);
+    fail({ code: "missing_input", message: "pass --shot <id> with one of --retake, --new-picture or --animate. Nothing was sent.",
+      fix: ["Pass --shot <id> with one of --retake, --new-picture or --animate; clipwright shots <run> lists the shots."] });
   }
   const operation = opts.retake === true ? { mode: "retake" as const }
     : opts.newPicture !== undefined ? { mode: "new_picture" as const, description: opts.newPicture }
@@ -513,43 +560,43 @@ withCandidateOptions(
   .addOption(maxCreditsOption())
   .action(async (run: string, opts: CandidateOptions & { yes?: boolean; maxCredits?: number }) => {
     const request = candidateInput(opts);
-    const quote = await client().quoteCandidate(run, request);
-    console.error(`candidate of shot ${quote.shot_id} (${quote.unit}, take ${request.take}): ${quote.credits} credits; ` +
+    const sdk = client();
+    const quote = await sdk.quoteCandidate(run, request);
+    note(`candidate of shot ${quote.shot_id} (${quote.unit}, take ${request.take}): ${quote.credits} credits; ` +
       `usable in a revision until ${quote.usable_until}`);
-    for (const warning of quote.warnings) console.error(`warning: ${warning}`);
+    for (const warning of quote.warnings) warn(warning);
     if (opts.yes !== true) {
-      console.error("Nothing was started; pass --yes to start it.");
-      process.exit(1);
+      fail({ code: "confirmation_required", message: "Nothing was started; pass --yes to start it.", details: { credits: quote.credits },
+        resume: `${sameCommand()} --yes`,
+        fix: [`Show the user the ${quote.credits} credits; with their go-ahead, run the same command with --yes.`] });
     }
     let created: RunRead;
     try {
-      created = await client().createCandidate(run, { ...request, ...ceilingOf(opts) });
+      created = await startKeyed(() => sdk.createCandidate(run, { ...request, ...ceilingOf(opts) }));
     } catch (error) {
       if (!(error instanceof ClipwrightApiError)) throw error;
       const failure = error.failure;
+      const commands = commandNames();
       if (failure.kind === "edit_ceiling_reached") {
-        console.error(formatApiError(error));
-        if (failure.limit === "in_flight") {
-          for (const id of failure.runIds) console.error(`running: ${id}; follow it with "clipwright runs ${id}"`);
-        } else {
-          console.error(`${failure.counted} of ${failure.allowed} candidates of ${failure.rootRunId} are counted; ` +
-            "no candidate of it can start, and support cannot raise this limit yet.");
-        }
-        process.exit(1);
+        const lines = failure.limit === "in_flight"
+          ? failure.runIds.map((id) => `running: ${id}; follow it with "clipwright runs ${id}"`)
+          : [`${failure.counted} of ${failure.allowed} candidates of ${failure.rootRunId} are counted; ` +
+            "no candidate of it can start, and support cannot raise this limit yet."];
+        fail({ ...apiFailureOf(error, commands), fix: lines }, [formatApiError(error), ...lines]);
       }
       if (failure.kind === "run_not_editable") {
-        console.error(formatApiError(error));
-        console.error(`if you made this candidate before, find it with "clipwright candidates ${run}"`);
-        process.exit(1);
+        const line = `if you made this candidate before, find it with "clipwright candidates ${run}"`;
+        fail({ ...apiFailureOf(error, commands), fix: [line] }, [formatApiError(error), line]);
       }
       throw error;
     }
     console.log(JSON.stringify(created, null, 2));
     if (created.state === FAILED_STATE) {
-      console.error(`run ${created.run_id} is ${created.state}; to try again, pass --take ${request.take + 1}`);
-      process.exit(1);
+      fail({ code: "run_failed", message: `run ${created.run_id} is ${created.state}; to try again, pass --take ${request.take + 1}`,
+        run: created, details: { id: created.run_id, credits_charged: created.credits_charged },
+        fix: [`To try again, ask the user, then pass --take ${request.take + 1}: that is a new paid candidate.`] });
     }
-    console.error(`follow it with "clipwright runs ${created.run_id}"; once it succeeded, "clipwright candidates ${run}" shows its preview`);
+    note(`follow it with "clipwright runs ${created.run_id}"; once it succeeded, "clipwright candidates ${run}" shows its preview`);
   });
 
 program.command("candidates <run>")
@@ -608,7 +655,9 @@ withActorOptions(
 withActorOptions(
   program.command("create-actor").description("create a personal actor from a description (paid)"),
 ).addOption(maxCreditsOption()).action(async (opts: ActorOptions & { maxCredits?: number }) => {
-  console.log(JSON.stringify(await client().createActor({ ...actorInput(opts), ...ceilingOf(opts) }), null, 2));
+  const sdk = client();
+  const input = { ...actorInput(opts), ...ceilingOf(opts) };
+  console.log(JSON.stringify(await startKeyed(() => sdk.createActor(input)), null, 2));
 });
 
 interface FacelessOptions {
@@ -630,7 +679,7 @@ const withFacelessOptions = (command: Command): Command =>
     .requiredOption("--duration <seconds>", "target length, 30 to 90 seconds")
     .option("--no-captions", "turn off burned-in captions (on by default)")
     .option("--voice <name>",
-      `narration voice from "clipwright voices --skill make_faceless"; omitted = ${DEFAULT_FACELESS_VOICE}`)
+      `narration voice from "clipwright voices --skill make_faceless"; omitted = a voice of the script's language, else ${DEFAULT_FACELESS_VOICE}`)
     .option("--style-reference <url>", "public https image whose visual style the scenes follow")
     .option("--character-reference <url>", "public https image of a person or figure to keep across scenes");
 
@@ -643,10 +692,18 @@ function facelessInput(opts: FacelessOptions): MakeFacelessInputArgs {
     ...(opts.characterReference === undefined ? {} : { character_reference: opts.characterReference }),
   };
   if (opts.brief !== undefined) return { ...common, input_mode: "brief", brief: opts.brief };
-  const script = opts.scriptFile === undefined ? opts.script : readFileSync(opts.scriptFile, "utf8");
+  let script = opts.script;
+  if (opts.scriptFile !== undefined) {
+    try {
+      script = readFileSync(opts.scriptFile, "utf8");
+    } catch (error) {
+      fail({ code: "file_unreadable", message: `${opts.scriptFile} cannot be read: ${error instanceof Error ? error.message : String(error)}`,
+        fix: ["Pass --script-file a readable text file."] });
+    }
+  }
   if (script === undefined) {
-    console.error("pass one of --script, --script-file or --brief");
-    process.exit(1);
+    fail({ code: "missing_input", message: "pass one of --script, --script-file or --brief",
+      fix: ["Pass the narration with --script or --script-file, or what the video is about with --brief."] });
   }
   return { ...common, input_mode: "script", script };
 }
@@ -660,17 +717,33 @@ withFacelessOptions(
 withFacelessOptions(
   program.command("make-faceless").description("start a faceless video (paid); ends with its narration, 25 s to duration + 25%; prints the run"),
 )
-  .option("--retry <n>", "retry attempt number (forces a fresh run)", parseRetry)
-  .addOption(maxCreditsOption())
-  .action(async (opts: FacelessOptions & { retry?: number; maxCredits?: number }) => {
-    const run = await client().startFaceless({ ...facelessInput(opts), ...ceilingOf(opts) }, { attempt: opts.retry });
+  .addOption(maxCreditsOption());
+withWaitOptions(withAttemptOption(program.commands.at(-1)!, parseWholeNumber), true)
+  .action(async (opts: FacelessOptions & WaitOptions & { attempt?: number; retry?: number; maxCredits?: number }) => {
+    const sdk = client();
+    const input = { ...facelessInput(opts), ...ceilingOf(opts) };
+    const attempt = attemptOf(opts);
+    const started = await startKeyed(() => sdk.startFaceless(input, { attempt }));
+    if (opts.wait !== true && opts.output === undefined) {
+      console.log(JSON.stringify(started, null, 2));
+      return;
+    }
+    const run = await waitUntilDone(sdk, "run", started.run_id, started as RunRead, opts.timeout);
     console.log(JSON.stringify(run, null, 2));
+    failIfFailed(run.run_id, run, `To try again, ask the user, then run the same command with --attempt ${(attempt ?? 1) + 1}: that is a new paid run.`);
+    if (opts.output !== undefined) {
+      const url = run.final_output?.video_url;
+      if (url === undefined) fail({ code: "no_file", message: `${run.run_id} succeeded without a file to save`, fix: [`Read it with clipwright get-run ${run.run_id}.`] });
+      await saveFile(url, opts.output, commandLine(["get-run", run.run_id, "--output", opts.output]));
+    }
   });
 
 program
   .command("delete-actor <id>")
-  .description("delete a personal actor of this account")
-  .action(async (id: string) => {
+  .description("delete a personal actor of this account; asks first at a terminal, needs --yes anywhere else")
+  .option("--yes", "confirm the deletion; it cannot be undone")
+  .action(async (id: string, opts: { yes?: boolean }) => {
+    await confirmDestructive(opts, `Delete the actor ${id}?`, ["delete-actor", id]);
     await client().deleteActor(id);
     console.log(JSON.stringify({ deleted: id }, null, 2));
   });
@@ -740,6 +813,18 @@ program
   });
 
 registerWorkflowCommands(program, client);
+const templates = new Map<string, RequestSchema>();
+registerNativeCommands(program, { client, parse: parseWholeNumber, parseCredits: parseMaxCredits, templates });
+
+program.command("guided")
+  .description("pick the way to make what the goal describes and print its quote and start commands (free, offline, no key)")
+  .requiredOption("--goal <text>", "what to make, in the user's words")
+  .addOption(new Option("--path <path>", "take this way instead of picking one from the goal").choices(GUIDE_PATHS))
+  .action((opts: { goal: string; path?: (typeof GUIDE_PATHS)[number] }) => {
+    console.log(scrubKeys(JSON.stringify(guidedPlan(opts.goal, opts.path), null, 2)));
+  });
+
+const commandNames = (): ReadonlySet<string> => new Set(program.commands.map((command) => command.name()));
 export { program };
 
 const isDirectRun = (): boolean => {
@@ -755,31 +840,21 @@ const isDirectRun = (): boolean => {
 if (isDirectRun()) run();
 
 function run(): void {
-  program.parseAsync().catch((error: unknown) => {
-  if (error instanceof WorkflowFileError) {
-    console.error(`error: ${error.message}`);
-    process.exitCode = 1;
-    return;
-  }
-  if (error instanceof ClipwrightApiError) {
-    console.error(formatApiError(error));
-    process.exitCode = 1;
-    return;
-  }
+  void main(process.argv);
+}
 
-  if (error instanceof ClipwrightResponseError) {
-    console.error(`error: ${error.message}`);
+export async function main(argv: string[]): Promise<void> {
+  try {
+    await program.parseAsync(argv);
+  } catch (error) {
+    if (error instanceof WorkflowFileError) {
+      emitFailure({ code: "file_unreadable", message: error.message, retryable: false, fix: [error.message] }, [`error: ${error.message}`]);
+      process.exitCode = 1;
+      return;
+    }
+    const known = failureOf(error, commandNames());
+    if (known === undefined) throw error;
+    emitFailure(known.failure, known.prose);
     process.exitCode = 1;
-    return;
   }
-
-  const schema = formatSchemaError(error);
-  if (schema !== undefined) {
-    console.error(schema);
-    process.exitCode = 1;
-    return;
-  }
-
-  throw error;
-});
 }

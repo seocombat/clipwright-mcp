@@ -1,7 +1,6 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import { Client } from "@modelcontextprotocol/client";
+import { CLIENT_INFO_META_KEY, createMcpHandler, InMemoryTransport, isLegacyRequest, JSONRPC_VERSION, PROTOCOL_VERSION_META_KEY,
+  ProtocolErrorCode, type Tool, WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";
 import { ClipwrightClient } from "@clipwright/sdk";
 
 import { createServer, type CreateServerOptions } from "./server.js";
@@ -48,4 +47,108 @@ export async function handleRemoteRequest(client: ClipwrightClient, request: Req
   } finally {
     await server.close();
   }
+}
+
+export const MODERN_CLIENT_NAME = /^[a-z0-9][a-z0-9.-]{0,39}$/;
+
+export interface ModernRequest { client: string | undefined; protocolVersion: string }
+
+export async function modernRequestOf(request: Request, parsedBody: unknown): Promise<ModernRequest | undefined> {
+  const message = parsedBody as { method?: unknown; params?: { _meta?: Record<string, unknown> } } | null | undefined;
+  if (request.method !== "POST" || typeof message?.method !== "string" || Array.isArray(parsedBody)) return undefined;
+  if (await isLegacyRequest(request, parsedBody)) return undefined;
+  const meta = message.params?._meta;
+  const info = meta?.[CLIENT_INFO_META_KEY] as { name?: unknown } | undefined;
+  const claimed = meta?.[PROTOCOL_VERSION_META_KEY] ?? request.headers.get("mcp-protocol-version");
+  return { client: typeof info?.name === "string" ? info.name : undefined, protocolVersion: typeof claimed === "string" ? claimed : "unknown" };
+}
+
+export const LISTENS_PER_ACCOUNT = 4;
+export const LISTEN_LIFETIME_MS = 10 * 60 * 1000;
+const LISTEN_LIMIT = { code: ProtocolErrorCode.InternalError, message: "Subscription limit reached" } as const;
+
+function heldFor(body: ReadableStream<Uint8Array>, lifetimeMs: number, release: () => void): ReadableStream<Uint8Array> {
+  const reader = body.getReader();
+  let ended = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const end = (): void => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(timer);
+    release();
+  };
+  const settle = (controller: ReadableStreamDefaultController<Uint8Array>, error?: unknown): void => {
+    end();
+    try {
+      if (error === undefined) controller.close();
+      else controller.error(error);
+    } catch {
+    }
+  };
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      timer = setTimeout(() => {
+        settle(controller);
+        void reader.cancel().catch(() => undefined);
+      }, lifetimeMs);
+      timer.unref?.();
+      void (async () => {
+        try {
+          for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+            if (!ended) controller.enqueue(chunk.value);
+          }
+          settle(controller);
+        } catch (error) {
+          settle(controller, error);
+        }
+      })();
+    },
+    async cancel(reason) {
+      end();
+      await reader.cancel(reason);
+    },
+  });
+}
+
+export function createModernHandler(onerror: (error: Error) => void,
+  limits: { listensPerAccount?: number; listenLifetimeMs?: number } = {}):
+  (client: ClipwrightClient, request: Request, parsedBody: unknown, offered: Omit<CreateServerOptions, "fileAccess">, account: string) =>
+    Promise<Response> {
+  const perAccount = limits.listensPerAccount ?? LISTENS_PER_ACCOUNT;
+  const lifetimeMs = limits.listenLifetimeMs ?? LISTEN_LIFETIME_MS;
+  const listens = new Map<string, number>();
+  const contexts = new WeakMap<Request, { client: ClipwrightClient; offered: Omit<CreateServerOptions, "fileAccess"> }>();
+  const handler = createMcpHandler(({ requestInfo }) => {
+    const context = requestInfo === undefined ? undefined : contexts.get(requestInfo);
+    if (context === undefined) throw new Error("a 2026 MCP request reached the handler without its client");
+    return createServer(context.client, { fileAccess: "refuse", ...context.offered });
+  }, { legacy: "reject", responseMode: "json", onerror });
+  return async (client, request, parsedBody, offered, account) => {
+    contexts.set(request, { client, offered });
+    const message = parsedBody as { id?: unknown; method?: unknown } | null | undefined;
+    if (message?.method !== "subscriptions/listen") return await handler.fetch(request, { parsedBody });
+    const open = listens.get(account) ?? 0;
+    if (open >= perAccount) return Response.json({ jsonrpc: JSONRPC_VERSION, error: LISTEN_LIMIT, id: message.id ?? null });
+    listens.set(account, open + 1);
+    let released = false;
+    const release = (): void => {
+      if (released) return;
+      released = true;
+      const left = (listens.get(account) ?? 1) - 1;
+      if (left > 0) listens.set(account, left);
+      else listens.delete(account);
+    };
+    let response: Response;
+    try {
+      response = await handler.fetch(request, { parsedBody });
+    } catch (error) {
+      release();
+      throw error;
+    }
+    if (response.body === null || !(response.headers.get("content-type") ?? "").includes("text/event-stream")) {
+      release();
+      return response;
+    }
+    return new Response(heldFor(response.body, lifetimeMs, release), { status: response.status, statusText: response.statusText, headers: response.headers });
+  };
 }

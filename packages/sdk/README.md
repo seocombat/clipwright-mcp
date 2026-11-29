@@ -124,8 +124,9 @@ never costs more than the quote), and
 short description. Captions are on unless `captions: false`. Both methods
 refuse a mismatched `script`/`brief` before sending anything. `voice` picks the
 narration voice: a name from `listVoices({ skill: "make_faceless" })`, in English,
-Russian, Spanish, Portuguese, French or Italian. Without it the narration is
-read by `narrator_en_wise_lady`. The API refuses an unknown name and a
+Russian, Spanish, Portuguese, French, Italian or Turkish. Without it the
+narration is read by a voice of the script's or brief's language, which the
+quote names in `voice`; `narrator_en_wise_lady` where we have none. The API refuses an unknown name and a
 `make_ugc` voice before any charge; `voice_id` is refused before sending.
 
 `listVoices({ language, gender, age, use_case, model, skill })` returns the voices for

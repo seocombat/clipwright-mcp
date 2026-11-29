@@ -20,6 +20,7 @@ import { UPSCALE_QUOTE_PATH, UPSCALE_RUN_PATH } from "./upscale.js";
 import { PRICES_PATH } from "./prices.js";
 import { REFERENCE_ANALYSES_PATH, REFERENCE_ANALYSIS_PATH, REFERENCE_ANALYSIS_QUOTE_PATH } from "./reference-analysis.js";
 import { RUN_MEDIA_PATH } from "./run-media.js";
+import { RUNS_PATH } from "./run-list.js";
 import { TEMPLATE_SOUNDS_PATH } from "./templates/sounds.js";
 import { MOVES_PATH } from "./moves.js";
 
@@ -56,6 +57,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
   { method: "GET", path: MOVES_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
   { method: "GET", path: "/v1/account", billed: false, onQuickstart: true, jsonBody: false, cabinet: false, mcp: true },
   { method: "POST", path: "/v1/skills/make_ugc/quote", billed: false, onQuickstart: true, jsonBody: true, cabinet: false, mcp: true },
+  { method: "GET", path: RUNS_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
   { method: "GET", path: "/v1/runs/:id", billed: false, onQuickstart: true, jsonBody: false, cabinet: true, mcp: true },
   { method: "GET", path: "/v1/runs/:id/shots", billed: false, onQuickstart: false, jsonBody: false, cabinet: true, mcp: true },
   { method: "GET", path: "/v1/runs/:id/edit", billed: false, onQuickstart: false, jsonBody: false, cabinet: true, mcp: false },

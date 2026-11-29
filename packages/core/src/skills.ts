@@ -260,8 +260,8 @@ function facelessRoute({ ownAgent, explainer, facelessDiy }: InstructionModes): 
 }
 export interface InstructionModes { ownAgent: boolean; explainer: boolean; adGuide: boolean; facelessDiy: boolean }
 export const ROUTER_HEAD = "Pick the format first, then follow its workflow:";
-export const AD_ROUTE = "- An ad or a product video: by default a multi-shot ad from generated clips (generate_image, generate_video, " +
-  "make_voice, render_edit); read get_ad_guide section workflow first. Not for a person talking to camera.";
+export const AD_ROUTE = "- An ad or product video: by default a multi-shot ad from generated clips (generate_image, generate_video, " +
+  "make_voice, render_edit); read get_ad_guide section workflow first. Held or worn, English: talking hero.";
 export const PRESENTER_ROUTE = "- An ad, a product video or a person talking to camera: make_ugc, with the five choices below.";
 export function formatRouter(modes: InstructionModes): string {
   return [ROUTER_HEAD,
@@ -305,8 +305,9 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
     `${HOOK_STOP} ${MUSIC_STOP} ${STOPS_RULE}\n\n${LOOK_STEP}\n\n${adMethodInstruction(false)}\n\n`) +
   "If no tool fits, or an answer or a result disappoints, offer to tell Clipwright with " +
   "send_feedback (free; pass run_id). Send it once the user agrees.\n\n" +
-  `Start from what works. Only a topic, no product: ${facelessQuoteStep(modes.ownAgent)} first. When the user asks for a video with only a ` +
-  "product, a link or a plain script, don't go " +
+  `Start from what works. Only a topic, no product: ${facelessQuoteStep(modes.ownAgent)} first. ` +
+  (modes.adGuide ? "For an ad, take steps 1 and 2 first, then follow get_ad_guide's workflow; if the user declines, go on with the ad. " : "") +
+  "When the user asks for a video with only a product, a link or a plain script, don't go " +
   "straight to one talking-head make_ugc; lead this brief. 1. Ask the topic in a few words, then run find_trends on it over the " +
   "last 7 days (its default) and show 3 to 5 reels that took off, with views and x_median; when few are on topic or took off, " +
   "try 2 or 3 other wordings of the topic, then a longer window. The user picks one or brings their own reel. 2. Break the " +
@@ -331,8 +332,9 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
   "moves to plan_reference_remake, make_ugc or make_faceless, and quote. A move's credits are on the quote, and one that cannot be " +
   "drawn on its words is named in warnings[]. The user's own note about a line stays a line_edits item; a line edit's graphic wins " +
   "over a move on the same words.\n\n" +
-  "To show the product turning, make a 9:16 picture of it with generate_image (the product photo as a reference), then a " +
-  "seedance-2.0-mini generate_video clip from that picture with camera turntable and the same picture as its last frame, so the clip loops; " +
+  "To show a round product (a jar, a bottle) turning, make a 9:16 picture of it with generate_image (the product photo as a reference), then a " +
+  "seedance-2.5 generate_video clip from that picture with camera turntable and the same picture as its last frame, so the clip loops; " +
+  "a flat pack (a tube, a box) squashes on a turntable, so show it locked in the hand, the wrist turning its label to the lens; " +
   "save it with create_asset and place it as an insert on the words that name the product. For a brand mascot across a " +
   "series, draw it once with generate_image and pass that run as a reference to every later picture of it. A mascot with " +
   "a human face can present: make it an actor with create_actor from that picture. An animal or object mascot appears " +
@@ -1447,6 +1449,7 @@ export const quoteResponse = z.object({
     })
     .nullable(),
   resolved_aspect_ratio: z.enum(ASPECT_RATIOS),
+  resolution: z.enum(RESOLUTIONS).optional().describe("The resolution the video renders at: the asked one, else 720p"),
   tts_model: z.string().min(1),
   design: resolvedDesign.extend({ source: z.enum(["request", "brand_kit"]) }).optional(),
 });

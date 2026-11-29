@@ -6,7 +6,7 @@
     {
       "name": "clipwright",
       "source": "./plugin",
-      "description": "Short videos, faceless explainers, single images and clips from your agent, through the hosted Clipwright MCP server."
+      "description": "Short videos, faceless explainers, single images and clips from your agent, through the hosted Clipwright MCP server. Recipe skills start from an article, the news, a product page, a post, a topic or a reel."
     }
   ]
 }

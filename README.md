@@ -28,14 +28,44 @@ in a session, choose `clipwright` and sign in with your Clipwright account: no
 key goes into a config file. Install checked live on 2026-11-24. The same repository is a Cursor plugin
 (`.cursor-plugin/plugin.json`, `mcp.json`).
 
+Recipe skills start from what you have:
+
+| Skill | You bring | You get |
+|---|---|---|
+| `article-to-video` | an article, blog post, newsletter or PDF | a faceless video of it, or a presenter saying it |
+| `news-to-video` | a topic, for today's news on it | a faceless video from two or three fresh articles |
+| `product-page-to-ad` | a product page or the product's details | a multi-shot ad, or a presenter when you ask for one |
+| `post-to-video` | a post or thread from X, Threads or LinkedIn | a presenter saying the take, or narration over pictures |
+| `topic-to-video` | a topic, an idea or your own script | a faceless story, list, cartoon or explainer, on your own pictures if you have them |
+| `reel-remake` | a reel you liked | a new video on its hook and beats, in your own words |
+| `content-factory` | a niche | reels that took off in it, then your first video |
+
+Every recipe quotes for free before it spends credits and returns the MP4.
+
+## Other agents
+
+The same repository installs in two more agents. Each connects the hosted
+server at `https://mcp.clipwright.io/mcp`.
+
+### Codex plugin
+
+```bash
+codex plugin marketplace add seocombat/clipwright-mcp
+codex plugin add clipwright@clipwright
+```
+
+### Gemini CLI extension
+
+```bash
+gemini extensions install https://github.com/seocombat/clipwright-mcp
+```
+
 ## n8n
 
 n8n's built-in MCP Client node reaches the hosted server with a key; no community
 node is needed. [`n8n/clipwright-ugc.json`](n8n/clipwright-ugc.json) is a workflow
 to import: it quotes a script, stops if the quote is above `max_credits`, starts
-the render and polls `get_run` every 15 seconds until the run ends. The whole
-workflow ran on n8n Cloud on 2026-10-20 and returned the MP4; n8n's OAuth
-credential has not been tried with Clipwright yet. Setup:
+the render and polls `get_run` every 15 seconds until the run ends. Setup:
 [`packages/mcp-server/README.md`](packages/mcp-server/README.md#n8n).
 
 ## MCP server in one line

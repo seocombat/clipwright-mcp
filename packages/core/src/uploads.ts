@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { AGENT_RULES } from "./agent-rules.js";
+
 export const UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 
 export const UPLOAD_DAILY_CAP = 200;
@@ -138,10 +140,10 @@ export const UPLOAD_IMAGE_DESCRIPTION =
   `${UPLOAD_OBJECT_RETENTION_DAYS} days. For ` +
   "workflow assets the upload_id is both asset_id and content_digest: the SHA-256 of the original " +
   "bytes. Set `aspect_ratio` to match the picture. For a file on your disk while this server is remote, " +
-  "use create_upload; for a photo attached in chat, create_upload with no arguments gives a page link to drop it on. Free; 200 uploads per day per account, at most 30 url downloads per hour.";
+  `use create_upload. ${AGENT_RULES.photo}; create_upload with no arguments gives a page link to drop it on. Free; 200 uploads per day per account, at most 30 url downloads per hour.`;
 
 export const CREATE_UPLOAD_DESCRIPTION =
-  "With no arguments it returns an upload_id and a page_url, a page where a person drops one photo in a browser (PNG or " +
+  `${AGENT_RULES.photo}. With no arguments it returns an upload_id and a page_url, a page where a person drops one photo in a browser (PNG or ` +
   "JPEG; other phone photos are converted). It suits a photo you cannot send yourself, such as one attached in chat: " +
   "the user opens the page_url, and get_upload with the upload_id answers upload_not_finished until the photo is " +
   "dropped. The link takes one photo and works for 30 minutes. " +

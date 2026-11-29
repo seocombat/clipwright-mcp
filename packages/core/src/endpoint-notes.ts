@@ -48,6 +48,7 @@ export const ENDPOINT_NOTES: Readonly<Record<string, string>> = {
     "transition and caption habits, never its logo, characters or frames. Free. Draw sample stills with its theme_overrides before you save it.",
   "POST /v1/brand-styles": "Saves a confirmed style under a name, beside the brand kit; saving a name again replaces it. A film draft names it in " +
     "brand_style. Free.",
+  "GET /v1/runs": "The account's runs, newest first: the tool that started each, its state, length and a link to its file while the file is kept. Filter by kind and state; page with cursor. Free.",
   "GET /v1/runs/{id}": "State of one run of any skill, its warnings and its video url.",
   "GET /v1/runs/{id}/shots":
     "The shots of one run: each shot's span, words, description and preview, and whether the run can be edited.",

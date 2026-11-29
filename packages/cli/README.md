@@ -24,15 +24,15 @@ the price, are in the [`@clipwright/mcp-server` README](https://www.npmjs.com/pa
 | `quote --script <text>` | Estimates the credit cost. Spends nothing. |
 | `make --script <text>` | Renders a clip and waits for it. **Costs credits.** Prints the video URL to stdout, progress and warnings to stderr. |
 | `upload <path>` | Uploads a local PNG/JPEG and prints the https url to pass as `--image`. Free. |
-| `runs <id>` | Prints the state of one run. |
+| `runs <id>` | Prints the state of one run; `--wait` waits until it ends, `--output <path>` saves its video. |
 | `feedback --kind <kind> --text <text>` | Tells us what is missing, confusing, wrong or slow; `--run <id>` names the run it is about. We read every one. Free. |
 | `voices` | Lists voices for `--voice` on `make`: the presets, the voices of `gemini-3.8-flash-tts`, then the catalog. `--skill make_faceless` lists the narration voices for `make-faceless` instead. Narrow it with `--language`, `--gender`, `--age`, `--use-case` and `--model`. Free. |
 | `actors` | Lists the actors this account can use: the Clipwright catalog and your own. Free. |
 | `quote-actor` | Estimates the cost of a personal actor. Spends nothing. |
 | `create-actor` | Creates a personal actor from a description. **Costs credits** — one charge per requested format. Prints the run; follow it with `runs <id>`. |
 | `quote-faceless` | Estimates the cost of a faceless video. Spends nothing. |
-| `make-faceless` | Starts a faceless video: narration over an opening animated clip and image scenes. **Costs credits.** Prints the run; follow it with `runs <id>`. |
-| `delete-actor <id>` | Deletes a personal actor of this account. Videos already made with it stay as they are. Free. |
+| `make-faceless` | Starts a faceless video: narration over an opening animated clip and image scenes. **Costs credits.** Prints the run; follow it with `runs <id>`, or pass `--wait` or `--output <path>`. |
+| `delete-actor <id>` | Deletes a personal actor of this account. Videos already made with it stay as they are. Asks first at a terminal; anywhere else it needs `--yes`. Free. |
 | `shots <run>` | Lists the shots of a finished video: span, kind, start of the description and preview link of each. Free. |
 | `edit-show <run>` | Prints the draft of an edit of a run as JSON. Version 0 means nothing is stored. Free. |
 | `edit-save <run> --file <path>` | Saves the draft from a file `edit-show` printed. Charges nothing and renders nothing. |
@@ -50,6 +50,64 @@ the price, are in the [`@clipwright/mcp-server` README](https://www.npmjs.com/pa
 | `plan-approve <plan> --file <path>` | Explicitly approve `{ revision, content_digest }`. Free; starts no run. |
 | `plan-quote <plan>` | Print the approved plan's quote as JSON. Free. |
 | `plan-run <plan> --file <path>` | Start one explicitly keyed paid workflow and print its receipt and native run immediately. |
+| `guided --goal <text>` | Picks the way to make what the goal describes and prints the quote and start command of each step; asks when the goal does not say. Free, offline, needs no key. |
+| `template <command>` | Prints the request a command takes: its JSON Schema, a request to fill in and the fields still to fill. Free, offline. |
+
+## Commands named after the MCP tools
+
+Each MCP tool in the table below is also a command, with dashes for underscores:
+`find_trends` is `clipwright find-trends`. They print JSON. The request comes from
+a JSON file, and `--set` overrides single fields:
+
+```bash
+clipwright template generate-image
+clipwright quote-image --set prompt="a lighthouse at dusk" --set model=<model> --set aspect_ratio=9:16
+clipwright generate-image --file image.json --set aspect_ratio=1:1 --max-credits 20 --output image.png
+```
+
+`--set a.b=text` sets a string and `--set a.b:=<json>` sets any JSON value; a
+number segment is a list index (`--set clips.0.run_id=run_…`). `--file -` reads
+the request from stdin. On a paid start, `--dry-run` prints the quote of that exact
+request and starts nothing.
+
+| Group | Commands |
+| --- | --- |
+| Runs | `get-run`, `quote-ugc`, `make-ugc` |
+| Trends | `quote-trends`, `find-trends`, `get-trend-search`, `trend-niches` |
+| Analysis | `quote-analysis`, `analyze-reference`, `get-reference-analysis`, `quote-creator-profile`, `analyze-creator`, `get-creator-profile`, `delete-creator-profile` |
+| Images and clips | `list-generation-models`, `quote-image`, `generate-image`, `quote-video`, `generate-video` |
+| Your own videos | `quote-voice`, `make-voice`, `quote-edit`, `render-edit`, `create-cut`, `get-cut`, `update-cut`, `check-cut`, `quote-cut`, `render-cut`, `quote-cut-preview`, `preview-cut`, `quote-take-check`, `check-take`, `take-frames`, `create-film-draft`, `get-film-draft`, `put-film-files`, `check-film`, `quote-render`, `render-film`, `get-film-run`, `get-film-kit`, `get-film-guide`, `get-ad-guide` |
+| Assets and uploads | `create-asset` (also `--from-file <path>`), `list-assets`, `get-asset`, `delete-asset`, `create-upload`, `get-upload`, `delete-upload`, `delete-run-media` |
+
+## Output for scripts and agents
+
+When stdout or stderr is not a terminal, each stderr line is one JSON object: a
+progress note is `{"note": …}`, a warning is `{"warning": …}`, and a failure is
+the line `{"ok":false,"error":{…}}`. The error has a `code`, a `message`,
+`retryable` and `fix`, the steps to take, written as commands of this CLI. When
+they apply, it also has `choices` (the values a flag takes), `resume` (the exact
+command to run next, quoted for a shell), `issues`, `warnings` and `next`, the
+call that fixes the refusal. `CLIPWRIGHT_OUTPUT=text` keeps the prose;
+`CLIPWRIGHT_OUTPUT=json` turns the JSON on at a terminal. What a command prints on
+success does not change.
+
+### Waiting
+
+`--wait` waits until the run succeeds or fails and prints it. `--timeout <seconds>`
+(600 by default) bounds the wait, and `--output <path>` saves the delivered file.
+When the time runs out, the work goes on and the error names the command that keeps
+waiting, such as `clipwright get-run run_… --wait`.
+
+### Lost answers
+
+When the answer to a paid start is lost, the CLI sends it again with the same
+idempotency key, up to two times, so the server returns the run it started. If the
+answer is still lost, `resume` is the same command: run it later unchanged. A new
+`--attempt` is a new paid run.
+
+### Deletions
+
+At a terminal a deletion asks first; anywhere else it needs `--yes`.
 
 ## Workflow files and explicit purchases
 
@@ -160,7 +218,8 @@ Captions are on; `--no-captions`
 turns them off. `--style-reference <url>` and `--character-reference <url>` take
 public https images. `--voice <name>` picks the narration voice: take a name
 from `voices --skill make_faceless`, where each line shows the voice's language
-and gender. Without it the narration is read by `narrator_en_wise_lady`. A
+and gender. Without it the narration is read by a voice of the script's
+language, which the quote names; `narrator_en_wise_lady` where we have none. A
 `make` voice such as `george` and an unknown name are refused before any
 charge. Quote first: both commands take the same flags, so the
 quote prices exactly the request `make-faceless` would send.
@@ -200,10 +259,10 @@ one that fails is charged nothing. The same request and take sent again return t
 makes another candidate, charged again. While shot candidates are closed on the
 server, the three commands answer `editing_disabled`.
 
-`make` retries are explicit: `--retry 2` deliberately starts a *new* run for the
+`make` retries are explicit: `--attempt 2` (or `--retry 2`) deliberately starts a *new* run for the
 same script. Without it a repeated call returns the run you already paid for,
 because every request carries an idempotency key derived from the input and from
-this installation's id. A non-numeric `--retry` is rejected rather than coerced:
+this installation's id. A non-numeric `--attempt` is rejected rather than coerced:
 the value ends up in that key, so a silent `NaN` would buy you a second render.
 
 Set `CLIPWRIGHT_CLIENT_ID` to a stable per-install value, or leave `~/.clipwright/`

@@ -22,7 +22,8 @@ function readFile(path: string): unknown {
         if (used > FILE_MAX_BYTES) throw new Error(`file exceeds ${FILE_MAX_BYTES} bytes`);
         return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, used))) as unknown;
     } catch (cause) {
-        throw new WorkflowFileError(`${path}: cannot read workflow JSON. ${cause instanceof Error ? cause.message : String(cause)} Nothing was sent.`, cause);
+        const reason = cause instanceof SyntaxError ? 'It is not JSON.' : cause instanceof Error ? cause.message : String(cause);
+        throw new WorkflowFileError(`${path}: cannot read workflow JSON. ${reason} Nothing was sent.`, cause);
     } finally { if (fd !== undefined) closeSync(fd); }
 }
 function saveInput(planId: string, raw: unknown) {

@@ -9,6 +9,20 @@ Clipwright renders video and images on its servers and returns the file. It
 does not publish anywhere. This plugin connects the hosted Clipwright MCP
 server.
 
+## Pick the right skill
+
+When the user starts from one of these, load its skill instead of this one:
+
+| The user has | Skill |
+|---|---|
+| an article, a blog post, a newsletter or a PDF | `article-to-video` |
+| a topic and wants today's news on it | `news-to-video` |
+| a product page or pasted product details | `product-page-to-ad` |
+| a post or a thread from X, Threads or LinkedIn | `post-to-video` |
+| a topic, an idea or their own script, no product | `topic-to-video` |
+| a reel they want to remake | `reel-remake` |
+| a niche and no idea yet | `content-factory` |
+
 ## Sign in
 
 The server needs a Clipwright sign-in before its tools work. In Claude Code run

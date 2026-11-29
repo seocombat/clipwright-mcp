@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { PassThrough } from "node:stream";
+
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { ClipwrightClient } from "@clipwright/sdk";
 import { apiBaseUrlFromEnv } from "@clipwright/core";
 import { createServer } from "./server.js";
@@ -21,6 +23,8 @@ const client = new ClipwrightClient({ apiKey, baseUrl });
 
 const server = createServer(client, { fileAccess: "local", ...await stdioModes(client) });
 
-const transport = new StdioServerTransport();
+const stdin = new PassThrough();
+process.stdin.pipe(stdin, { end: false });
+const transport = new StdioServerTransport(stdin, process.stdout);
 await server.connect(transport);
 console.error("clipwright mcp server running on stdio");

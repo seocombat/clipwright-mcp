@@ -204,7 +204,7 @@ For a source build, the command is `node` with the absolute path to
 | `CLIPWRIGHT_API_URL` | no | Defaults to `https://api.clipwright.io`; set it only for another environment. |
 
 After a restart, confirm that `tools/list`
-returns at least these 61 tools: `make_ugc`, `get_run`, `get_run_shots`, `delete_run_media`, `quote_revision`, `revise_run`, `quote_candidate`, `create_candidate`,
+returns at least these 62 tools: `make_ugc`, `get_run`, `list_runs`, `get_run_shots`, `delete_run_media`, `quote_revision`, `revise_run`, `quote_candidate`, `create_candidate`,
 `list_generation_models`, `quote_image`, `generate_image`, `quote_video`, `generate_video`, `quote_upscale`, `upscale`, `quote_ugc`, `list_actors`,
 `list_voices`, `list_template_sounds`, `list_moves`, `upload_image`, `create_upload`, `get_upload`, `delete_upload`, `create_asset`, `list_assets`, `get_asset`, `update_asset`,
 `delete_asset`, `quote_analysis`, `analyze_reference`, `get_reference_analysis`, `quote_creator_profile`, `analyze_creator`,
@@ -212,7 +212,7 @@ returns at least these 61 tools: `make_ugc`, `get_run`, `get_run_shots`, `delete
 `set_actor_defaults`, `extract_brand`, `brand_kit`, `quote_faceless`, `make_faceless`, `list_workflows`, `get_workflow`, `prepare_workflow_plan`,
 `plan_reference_remake`, `get_workflow_plan`, `approve_workflow_plan`, `quote_workflow_plan`, `run_workflow_plan`, `send_feedback`,
 `describe_tool`. An account offered the tools for making a film, an ad or a
-faceless cut yourself sees those as well, up to 93 tools in all. A tool missing
+faceless cut yourself sees those as well, up to 94 tools in all. A tool missing
 from this list means the client keeps an old copy of the list (section 0, step 1). Then call `get_account` (free) and read its outcome as in
 section 0, step 5.
 

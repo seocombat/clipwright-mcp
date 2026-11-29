@@ -1,5 +1,5 @@
-import { EXPLAINER_FILM_INCLUDED_SECONDS, EXPLAINER_TIER_TARIFFS, FACELESS_MIN_BASE_CREDITS, FACELESS_ROUTE_ESTIMATE_TEXT, FACELESS_ROUTES, FAILED_STATE, SHOT_ENGINE_LABELS, SKILL_FILM_TARIFFS, videoResolutionLabel,
-  type FacelessQuoteResponse, type PartsLine, type QuoteResponse } from "@clipwright/core";
+import { EXPLAINER_FILM_INCLUDED_SECONDS, EXPLAINER_TIER_TARIFFS, FACELESS_MIN_BASE_CREDITS, FACELESS_ROUTE_ESTIMATE_TEXT, FACELESS_ROUTES, FAILED_STATE, outputFrame, SHOT_ENGINE_LABELS, SKILL_FILM_TARIFFS, videoResolutionLabel,
+  type AspectRatio, type FacelessQuoteResponse, type PartsLine, type QuoteResponse, type Resolution } from "@clipwright/core";
 import type { WorkflowRunRead } from "@clipwright/core/workflows";
 
 export const RUN_DISPLAY_HINT = "Show display_markdown to the user as is, then your own notes. The structured fields are the source " +
@@ -25,6 +25,12 @@ const quoted = (text: string) => {
 };
 const warningLines = (warnings: readonly string[]) =>
   warnings.length ? ["", "Warnings:", ...warnings.map((warning) => `- ${warning.split("\n").join("\n  ")}`)] : ["", "Warnings: none."];
+const frame = (resolution: Resolution | undefined, aspectRatio: AspectRatio = "9:16") => {
+  if (resolution === undefined) return "";
+  const { width, height } = outputFrame(resolution, aspectRatio);
+  return ` · ${resolution} (${width}×${height})`;
+};
+const VOICE_SOURCE = { asked: "", language: ", by the text's language", default: ", default voice" } as const;
 const table = (rows: readonly (readonly [string, string, string])[]) =>
   ["| Part | Quantity | Credits |", "|---|---:|---:|", ...rows.map(([part, quantity, value]) => `| ${part} | ${quantity} | ${value} |`)];
 
@@ -39,7 +45,8 @@ export function ugcQuoteMarkdown(quote: QuoteResponse): string {
     .map(([part, quantity, value]) => [part, quantity, credits(value)] as const);
   const minimum = quote.minimum_credits ?? long?.minimumCredits;
   return [
-    `**Quote** · ${quote.skill} · about ${seconds(quote.duration_estimate_sec)} · ${quote.resolved_aspect_ratio} · **about ${credits(quote.credits_estimate)} credits**`,
+    `**Quote** · ${quote.skill} · about ${seconds(quote.duration_estimate_sec)} · ${quote.resolved_aspect_ratio}${frame(quote.resolution, quote.resolved_aspect_ratio)} · ` +
+      `**about ${credits(quote.credits_estimate)} credits**`,
     ...(quote.actor?.preview_url ? ["", `![Presenter ${quote.actor.actor_id ?? ""}](${quote.actor.preview_url})`] : []),
     ...(rows.length ? ["", ...table(rows)] : []),
     "", `Estimate: the charge follows the finished video's measured length and can land above or below it.` +
@@ -123,7 +130,9 @@ export function facelessQuoteMarkdown(quote: FacelessQuoteResponse, asked: { sty
     ...(quote.sceneCredits === undefined ? [] : [["Scenes made for the video", String(quote.scenes ?? 0), credits(quote.sceneCredits)] as const]),
   ];
   return [
-    `**Quote** · make_faceless · ${seconds(length)} selected · captions ${quote.captions ? "on" : "off"} · **at most ${credits(quote.totalCredits)} credits**`,
+    `**Quote** · make_faceless · ${seconds(length)} selected${frame(quote.resolution)}` +
+      `${quote.voice ? ` · voice ${quote.voice.name}${VOICE_SOURCE[quote.voice.source]}` : ""} · captions ${quote.captions ? "on" : "off"} · ` +
+      `**at most ${credits(quote.totalCredits)} credits**`,
     ...routeLines(quote, asked.styleReference),
     "", ...table(rows),
     "", "The most this video can cost: the charge counts the pictures actually made and the seconds delivered.",

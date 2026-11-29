@@ -1,5 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { Tool } from "@modelcontextprotocol/sdk/types.js";
+import type { McpServer, Tool } from "@modelcontextprotocol/server";
 import { priceLine, type PriceEntry } from "@clipwright/core";
 
 import { adMethodPointer, generateVideoRoute, LISTED_DESCRIPTIONS, LISTED_FIELDS, ugcRouteLine, withRoute, type ListedGuides } from "./listed-texts.js";

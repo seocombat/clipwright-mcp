@@ -1,6 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { type AnySchema, normalizeObjectSchema, safeParseAsync } from "@modelcontextprotocol/sdk/server/zod-compat.js";
-import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
+import { type McpServer, ProtocolError, ProtocolErrorCode } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 export const INVALID_ARGUMENTS_NEXT_ACTION = "Fix the named fields and call again; this call spent nothing.";
@@ -38,10 +36,12 @@ export function invalidArgumentsReport(toolName: string, fields: ArgumentField[]
 
 type Validate = (tool: { inputSchema?: unknown }, args: unknown, toolName: string) => Promise<unknown>;
 
-async function fieldsOf(tool: { inputSchema?: unknown }, args: unknown, error: McpError): Promise<ArgumentField[]> {
-  if (tool.inputSchema !== undefined && error.message.includes("Input validation error")) {
-    const schema = tool.inputSchema as AnySchema;
-    const parsed = await safeParseAsync(normalizeObjectSchema(schema) ?? schema, args ?? {});
+type Reparse = { safeParseAsync: (value: unknown) => Promise<{ success: boolean; error?: unknown }> };
+
+async function fieldsOf(tool: { inputSchema?: unknown }, args: unknown, error: ProtocolError): Promise<ArgumentField[]> {
+  const schema = tool.inputSchema as Partial<Reparse> | null | undefined;
+  if (typeof schema?.safeParseAsync === "function" && error.message.includes("Input validation error")) {
+    const parsed = await schema.safeParseAsync(args ?? {});
     const fields = parsed.success ? [] : argumentFields((parsed.error as { issues: Issue[] }).issues);
     if (fields.length > 0) return fields;
   }
@@ -70,8 +70,26 @@ export function answerInvalidArguments(server: McpServer): void {
     try {
       return await validate(tool, args, toolName);
     } catch (error) {
-      if (!(error instanceof McpError) || error.code !== ErrorCode.InvalidParams) throw error;
+      if (!(error instanceof ProtocolError) || error.code !== ProtocolErrorCode.InvalidParams) throw error;
       throw new Error(JSON.stringify(invalidArgumentsReport(toolName, await fieldsOf(tool, args, error))));
     }
   };
+}
+
+type CallHandler = (request: { params?: { name?: unknown } }, ctx: unknown) => Promise<unknown>;
+
+export function answerUnknownTools(server: McpServer): void {
+  const handlers = (server.server as unknown as { _requestHandlers?: Map<string, CallHandler> })._requestHandlers;
+  const call = handlers?.get("tools/call");
+  if (handlers === undefined || call === undefined) throw new Error("the MCP SDK no longer keeps a tools/call handler to wrap");
+  handlers.set("tools/call", async (request, ctx) => {
+    try {
+      return await call(request, ctx);
+    } catch (error) {
+      const name = request.params?.name;
+      if (!(error instanceof ProtocolError) || error.code !== ProtocolErrorCode.InvalidParams || typeof name !== "string"
+        || (error.message !== `Tool ${name} not found` && error.message !== `Tool ${name} disabled`)) throw error;
+      return { content: [{ type: "text", text: `MCP error ${error.code}: ${error.message}` }], isError: true };
+    }
+  });
 }

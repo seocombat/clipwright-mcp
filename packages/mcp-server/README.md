@@ -31,9 +31,10 @@ tested, and neither was the phone app.
 
 - **Claude Code** (verified live): `claude mcp add --transport http clipwright https://mcp.clipwright.io/mcp`,
   then run `/mcp` in a session and sign in.
-- **Claude.ai and Claude Desktop:** Customize → Connectors → Add custom
-  connector, then paste the URL.
-- **ChatGPT**, on the web: chatgpt.com/plugins → Add → Add custom
+- **Claude.ai and Claude Desktop:** Customize → Connectors → + Add → Add custom
+  connector, paste the URL, press Add and sign in. In a chat, turn it on from
+  + → Connectors.
+- **ChatGPT**, on the web: chatgpt.com/plugins → + Add → Add custom
   MCP server, paste the URL, choose OAuth, then Create as a plugin and install
   it. In a chat, type `@` and pick it.
 - **Cursor:** in `~/.cursor/mcp.json`,
@@ -158,6 +159,21 @@ same call.
 The quote named the price before anything was spent; list_prices names every
 rate. [Watch it](https://clipwright.io/mcp#examples).
 
+## Prompts
+
+The server also lists four prompts, one for each main path.
+Claude Code shows them as slash commands such as `/mcp__clipwright__make_ad`.
+Each gives the agent a short plan: it quotes every paid step and waits
+for your yes before spending credits. All arguments are optional; the agent asks
+for what is missing.
+
+- `make_ad` — a multi-shot product ad from generated clips, a voice-over and captions. Arguments: `product`, `brief`.
+- `make_faceless_video` — a story, list, how-to, explainer or cartoon video with no presenter. Arguments: `topic`, `format`.
+- `remake_reel` — a new video on the pattern of a reel you bring. Arguments: `reel`, `product`.
+- `edit_video` — a change to a video you made with Clipwright. Arguments: `video`, `change`.
+
+A prompt is listed only when the server offers the tools it needs.
+
 ## Tools
 
 - `list_workflows` — read workflow methods and current availability. Free.
@@ -193,6 +209,8 @@ rate. [Watch it](https://clipwright.io/mcp#examples).
 - `make_ugc` — **renders a clip; this is the call that costs money.** Returns a
   `run_id` immediately instead of blocking, because a render takes minutes.
 - `get_run` — status of a run. Free; poll it every few seconds.
+- `list_runs` — the account's runs, newest first: the tool that started each, its state,
+  length and a link to its file while the file is kept. Free; finds a run from an earlier session.
 - `get_run_shots` — the shots of a finished video: the span, kind, description
   and preview link of each, with the narration words and their timing. Free and
   read-only. A run with no shots to show answers with the reason instead.

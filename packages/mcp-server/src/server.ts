@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { ClipwrightClient } from "@clipwright/sdk";
 import {
@@ -21,6 +21,7 @@ import {
   mcpDesign,
   mcpScriptVoice,
   type ScriptVoice,
+  AGENT_RULES,
   CANDIDATE_CHARGE_TEXT,
   candidateRequest,
   type CandidateRequest,
@@ -116,11 +117,14 @@ import { failedRepeatNote, formatGetRun, type McpToolResponse, RUN_WAIT_MAX_SECO
 import { facelessQuoteMarkdown, RUN_DISPLAY_HINT, ugcQuoteMarkdown } from "./run-display.js";
 import { registerWorkflowTools } from './workflow-tools.js';
 import { registerFilmDraftTools } from "./film-tools.js";
+import { registerRunListTool } from "./run-list-tool.js";
 import { BASE_PRICES } from "./offer.js";
 import { fetchImage } from "./images.js";
 import { advertiseSlimTools, describeTool } from "./advertised-schema.js";
 import { adMethodPointer, generateVideoRoute, ugcRouteLine, withRoute } from "./listed-texts.js";
-import { answerInvalidArguments } from "./invalid-arguments.js";
+import { answerInvalidArguments, answerUnknownTools } from "./invalid-arguments.js";
+import { registerPrompts } from "./prompts.js";
+import { cardMeta, registerCard, type CardOptions } from "./card.js";
 
 function ugcKeyRefusal(key: string): string {
   const rejected = rejectedFields({ [key]: true })[0]?.message;
@@ -142,6 +146,7 @@ export interface CreateServerOptions {
   prices?: readonly PriceEntry[];
   adGuide?: boolean;
   facelessDiy?: boolean;
+  cards?: CardOptions;
 }
 
 export const GET_AD_GUIDE_DESCRIPTION = "Free. Read this first for an ad, a product video, a UGC video or a testimonial: section workflow " +
@@ -306,12 +311,15 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     icons: MCP_SERVER_ICONS.map(icon => ({ ...icon, sizes: [...icon.sizes] })) }, { instructions: mcpServerInstructions({ ownAgent,
     explainer: options.explainer === true, adGuide: options.adGuide, facelessDiy: ownAgent && options.facelessDiy === true }) });
   answerInvalidArguments(server);
+  if (options.cards !== undefined) registerCard(server, options.cards);
+  const card = cardMeta(options.cards !== undefined);
   registerWorkflowTools(server, client, prices);
-  if (ownAgent) registerFilmDraftTools(server, client, {}, options.adGuide === true, options.facelessDiy === true);
+  if (ownAgent) registerFilmDraftTools(server, client, {}, options.adGuide === true, options.facelessDiy === true, card);
 
   server.registerTool(
     "make_ugc",
     {
+      ...card,
       title: "Make a talking-actor video",
       annotations: { readOnlyHint: false, destructiveHint: false },
       description: priced("make_ugc",`${ugcRoute} ${MAKE_UGC_DESCRIPTION} ${MAKE_UGC_AGENT_PROTOCOL} ${adMethodPointer(options.adGuide === true)}`),
@@ -336,18 +344,19 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
         "Pass the run_id, and wait_seconds to hold the answer until the run ends. While the run " +
         "is still working it returns status IN_PROGRESS with poll.arguments: call again with them until it reaches a " +
         "terminal state — SUCCEEDED (with video_url, or generation.url for generate_image and generate_video) or FAILED, " +
-        "with display_markdown to show.",
+        `with display_markdown to show. ${AGENT_RULES.links}`,
       inputSchema: { run_id: runId, wait_seconds: z.number().int().min(0).max(RUN_WAIT_MAX_SECONDS).optional()
         .describe(`Wait up to this many seconds (at most ${RUN_WAIT_MAX_SECONDS}) for the run to end before answering.`) },
     },
-    async ({ run_id, wait_seconds }, extra) =>
+    async ({ run_id, wait_seconds }, ctx) =>
       withFailureReport(async () => {
-        const run = await client.getRun(run_id, { ...(wait_seconds ? { wait_seconds } : {}), signal: extra.signal });
+        const run = await client.getRun(run_id, { ...(wait_seconds ? { wait_seconds } : {}), signal: ctx.mcpReq.signal });
         const answer = formatGetRun(run);
         const images = await generationThumbnails(run);
         return images.length === 0 ? answer : { ...answer, content: [...answer.content, ...images] } as unknown as McpToolResponse;
       }),
   );
+  registerRunListTool(server, client);
 
   server.registerTool(
     "get_run_shots",
@@ -603,13 +612,15 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
   server.registerTool(
     "quote_ugc",
     {
+      ...card,
       title: "Quote a video",
       annotations: { readOnlyHint: true, destructiveHint: false },
       description:
-        `${ugcRoute} Estimate the credit cost of a make_ugc call without spending credits; show the user the price before make_ugc. ` +
+        `${ugcRoute} Estimate the credit cost of a make_ugc call without spending credits; show the user the price and wait for their ` +
+        `go-ahead before make_ugc. ${AGENT_RULES.estimate} ` +
         `${adMethodPointer(options.adGuide === true)} For such a request the quote's suggestions[] name devices that fit the script's ` +
         "words, each with its words, field and why; the quote adds none of them. plan[] lists every device on the words with its credits, " +
-        "and edit_style_applied the style and the fields it set.",
+        `and edit_style_applied the style and the fields it set. ${AGENT_RULES.openings}`,
       inputSchema: ugcTool,
     },
     async (args) =>
@@ -982,7 +993,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
         "Without `skill` the list holds the make_ugc voices only. Each voice names in `skill` the one skill that speaks it; " +
         "the other refuses it before any charge. skill=make_faceless lists " +
         `the ${FACELESS_VOICE_NAMES.length} narration voices of make_faceless (kind faceless_voice, with a ` +
-        `language and a gender; default ${DEFAULT_FACELESS_VOICE}; no voice_id). ` +
+        `language and a gender; default: a voice for the script's language, else the brief's, else ${DEFAULT_FACELESS_VOICE}; no voice_id).` +
         "make_ugc voices: the presets, then the " +
         `${MODEL_VOICE_NAMES.length} voices of ${MODEL_VOICE_MODEL} (kind model_voice), then catalog voices in ` +
         `${CATALOG_LANGUAGES.length} languages. Filter by \`language\` (native; any voice speaks any supported ` +
@@ -1158,6 +1169,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
   server.registerTool(
     "make_faceless",
     {
+      ...card,
       title: "Make a faceless video",
       annotations: { readOnlyHint: false, destructiveHint: false },
       description: priced("make_faceless", `${MAKE_FACELESS_DESCRIPTION} ${MAKE_FACELESS_AGENT_PROTOCOL}`),
@@ -1177,8 +1189,9 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       title: "Quote a faceless video",
       annotations: { readOnlyHint: true, destructiveHint: false },
       description:
-        "Estimate the credit cost of make_faceless without spending credits; show the user the price before make_faceless. " +
-        "It can also name the other faceless ways this server offers, each with an estimate, not a quote.",
+        "Estimate the credit cost of make_faceless without spending credits; show the user the price and wait for their go-ahead " +
+        `before make_faceless. ${AGENT_RULES.ceiling} It names the resolution and the narration voice. It can also name the other ` +
+        `faceless ways this server offers, each with an estimate: ${AGENT_RULES.ways}. ${AGENT_RULES.openings}`,
       inputSchema: offeredFacelessInput,
     },
     async (args) =>
@@ -1277,6 +1290,8 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       : { content: [{ type: "text", text: JSON.stringify(described) }] };
   });
 
+  registerPrompts(server, listed);
+  answerUnknownTools(server);
   const fullList = advertiseSlimTools(server, prices);
   return server;
 }

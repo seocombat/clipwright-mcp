@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { ClipwrightApiError, type ClipwrightClient } from "@clipwright/sdk";
 import { adId, createAdInput, updateAdInput, agentRetryShape, checkFilmInput, createFilmDraftInput, filmCutInput, filmDraftId, filmEditInput, filmHeroInput, OWN_EDIT_MAX_SECONDS, TAKE_CHECK_PROMPT_MAX_CHARS, TAKE_FRAMES_PER_HOUR, filmGuideQuery, filmKitQuery, filmRenderInput, filmStillsInput, filmVoiceInput, OWN_FILM_MAX_SECONDS, OWN_FREE_STILLS, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_VOICE_CREDITS_PER_SECOND, OWN_VOICE_MAX_CHARS, OWN_VOICE_MAX_TEMPO, OWN_VOICE_MIN_TEMPO,
   OWN_STILLS_SINGLE_MAX, putFilmFilesInput, runId, takeCheckInput, takeFramesInput, type FilmRun, filmCutRunInput, OWN_CUT_INCLUDED_SECONDS,
@@ -68,33 +68,32 @@ export const GET_AD_DESCRIPTION = "Free. The ad record: each slot's state (no_ta
   "file passed. The check is optional: render_edit cuts any take and says a verdict in warnings. " +
   "Mistakes to avoid: guessing windows when next already has them.";
 export const QUOTE_EDIT_DESCRIPTION = "Free. What render_edit would hold for this edit list, and film_sec: how long the cut runs. Checks every " +
-  "clip, window, voice piece and caption first and names what is wrong; a check_take verdict on a clip's file, when there is one, is said in " +
-  "warnings (a failed verdict, a window across a defect or past the clean windows). With music.generate, lines show " +
+  "clip, window, voice piece and caption first and names what is wrong; warnings say a check_take verdict on a clip's file " +
+  "(a failed verdict, a window across a defect or past the clean windows). With music.generate, lines show " +
   "the cut and the music apart. Answers next: render_edit with the same arguments. Show it and wait for the go-ahead. Mistakes to avoid: " +
-  "from and to in the edit's seconds (they are the clip's own); captions in the clip's seconds " +
-  "(they are the edit's); a window that keeps an empty first frame or leaves the take's clean windows; a voice that runs past the cut; " +
-  "music.at in a clip's seconds (it is the edit's).";
+  "from and to in the edit's seconds (they are the clip's own); captions or music.at in the clip's seconds " +
+  "(they are the edit's); a window that keeps an empty first frame or leaves the take's clean windows; a voice that runs past the cut.";
 export const RENDER_EDIT_DESCRIPTION = "Paid once per delivered cut, after quote_edit. Cuts windows of your own delivered generate_video clips " +
   "(run_id) or video assets (asset_id) back to back, holds the last frame for hold seconds, lays the make_voice take (whole at voice.at, or " +
   "its sentences as voice.pieces on the seconds their pictures start), plays a clip's own sound where it has sound: true (a clip made with " +
   "audio: true, never under the voice's words), lays music if asked and burns in captions: one vertical 9:16 720p " +
   `MP4 at 25 fps, up to ${OWN_EDIT_MAX_SECONDS} s. music is a library track (free) or one made for the cut (charged only when the delivered ` +
   "cut carries it); it plays from music.at to the end, lower under the voice. A clip up to 3% off 9:16 is cropped to fill it; one further off is shown whole with bars; warnings name each. An " +
-  "edit that fails costs nothing. Returns at once; call get_film_run until it is succeeded (video_url) or failed. Read each take you made " +
-  "on take_frames (free) before you cut it; check_take is optional, worth it on a product shot or when the user asks, and a verdict on a " +
-  "clip's file is said in warnings. With ad_id every clip names its slot. Mistakes to avoid: rendering without the quote's go-ahead; cutting " +
+  "edit that fails costs nothing. Returns at once; call get_film_run until it is succeeded (video_url) or failed. Read each take " +
+  "on take_frames (free) before you cut it; check_take is optional, worth it on a product shot or when the user asks; warnings say a " +
+  "verdict on a clip's file. With ad_id every clip names its slot. Mistakes to avoid: rendering without the quote's go-ahead; cutting " +
   "a take you have not looked at; changing the arguments between quote and render; expecting a zoom (it " +
   "has none); music under a voice-led ad at volume above -6; a music-only cut without music; a caption over the product, its print, the " +
   "hands or the face.";
-export const TAKE_FRAMES_DESCRIPTION = "Free. Your generate_video clip (run_id) or video asset (asset_id) as contact sheets: frames at fps (8 to " +
-  "read the whole take, 12 to 24 on a contact), each labelled with its second, 8 to a row, at most 96 frames a call and " +
-  `${TAKE_FRAMES_PER_HOUR} calls an hour. from and to narrow the ` +
-  "seconds; crop (x, y, w, h, shares of the frame) enlarges one part, such as a hand on the product. Look at every frame: a hand that passes " +
-  "through the product, a lid that lifts before it is touched, a product that changes shape. shots: the stretches between cuts and whips in " +
-  "these seconds, each with its subject motion, camera move and camera shake (run it on a reference reel saved as a video asset to measure " +
-  "its energy shot by shot). Waits up to 45 s and returns the sheets as pictures. This is your own look before a cut; check_take, paid, " +
-  "judges a product shot or a take the user wants checked. Mistakes to avoid: calling a take clean from 8 fps alone (read each contact " +
-  "again at 12 to 24 fps with a crop); calling a moment no frame shows clean; checking the thumbnail instead of every frame.";
+export const TAKE_FRAMES_DESCRIPTION = "Free. Any delivered video of yours (run_id: a clip, make_faceless, make_ugc, film, edit or " +
+  "cut) or video asset (asset_id) as contact sheets: frames at fps (8 to read the whole take, 12 to 24 on a contact), each " +
+  `labelled with its second, 8 to a row, at most 96 frames a call and ${TAKE_FRAMES_PER_HOUR} calls an hour. from and to narrow the ` +
+  "seconds; crop (x, y, w, h, shares of the frame) enlarges one part, such as a hand on the product. Look at every frame: a hand through " +
+  "the product, a lid that lifts untouched, a product that changes shape. shots: the stretches between cuts and whips, each with its " +
+  "subject motion, camera move and shake (on a reference reel saved as an asset, its energy per shot). Waits up " +
+  "to 45 s; returns the sheets as pictures. Your own look before a cut; paid check_take judges a product shot or a take the user wants " +
+  "checked. Mistakes to avoid: calling a take clean from 8 fps alone (read each contact again at 12 to 24 fps with a crop); calling " +
+  "a moment no frame shows clean; checking the thumbnail instead of every frame.";
 export const QUOTE_TAKE_CHECK_DESCRIPTION = "Free. What check_take would hold for this clip, and next: check_take with the same arguments. " +
   "Show it and wait for the go-ahead. Mistakes to avoid: leaving out ad_id and slot when the take is for an ad record (its verdict then does " +
   "not join the record).";
@@ -102,19 +101,18 @@ export const CHECK_TAKE_DESCRIPTION = "Paid per delivered verdict, after quote_t
   "asset (asset_id) frame by frame against direction, the shot's part of the prompt you made it with (up to 1500 characters): each defect with its code, the seconds it shows, its " +
   "repair level (asset: a new first frame or reference; action: the prompt's steps; camera: the framing; roll: the same prompt again) and " +
   "whole_take when it cannot be cut out, then clean: the windows without defects, 0.5 s or longer, to cut from. A take with its own sound is " +
-  "also heard: a voice that does not fit the person on screen who speaks is VOICE_MISMATCH, a fault of its sound that leaves the clean " +
-  "windows as they are; render_edit then cuts the take only silent (no sound: true). product_image: the product as it " +
+  "also heard: a voice that does not fit the person on screen who speaks is VOICE_MISMATCH, a sound fault that leaves the clean " +
+  "windows; render_edit then cuts the take silent (no sound: true). product_image: the product as it " +
   "really is, a link or { run_id } of your generate_image picture, { upload_id } or { asset_id }; moves: the seconds a hand meets the product, looked at first. ad_id and slot: the verdict joins that slot of the ad record. " +
   "format: fashion (people and clothes in motion) or product (a product in the hands, the default); motion, free, measures the take and each " +
   "clean window as subject motion (the camera's own move taken out), camera move and camera shake, names a window too static for this format " +
-  "and names shake on its own: advice to re-shoot, not a defect, so it never fails the take; only a take in which nothing moves at all fails, " +
+  "and shake on its own: advice to re-shoot, not a defect, never failing the take; only a take where nothing moves fails, " +
   "with FROZEN_TAKE. " +
-  "With speed: true a take up to 30 s is also read for speed: something hanging or drifting in the air (a salt flake, a drop, a flame rising " +
-  "slowly) is SLOW_MOTION with its seconds in why; it neither fails the take nor narrows the clean windows, so cut it, make the take again or " +
-  "keep it where a slow beat suits the shot. " +
-  "The check is optional: render_edit and render_cut cut any take and say a verdict on its file in warnings. A " +
-  "check that delivers no verdict costs nothing. Waits up to 45 s; an unfinished run names get_film_run to call. A passed take answers next (the record, or " +
-  "the edit on its clean window); a failed one answers next: the take's own generate_video request to repair. " +
+  "speed: true also reads a take up to 30 s for speed: something hanging or drifting in the air (a salt flake, a drop, a slow flame) is " +
+  "SLOW_MOTION, its seconds in why; it neither fails the take nor narrows the clean windows: cut it, remake it or keep it where a slow beat suits. " +
+  "The check is optional: render_edit and render_cut cut any take and name a verdict in warnings. A " +
+  "check with no verdict costs nothing. Waits up to 45 s; an unfinished run names get_film_run to call. A passed take answers next (the record, or " +
+  "the edit on its clean window); a failed one answers next: its own generate_video request to repair. " +
   "Mistakes to avoid: the whole prompt with its shared prefix as direction (send the shot's action and timeline); no product_image for a " +
   "labelled product; cutting around a whole_take defect; repeating the same request for an action or asset fault.";
 export const CHECK_TAKE_PICTURE_DESCRIPTION = " For a faceless take, against picture judges it against the picture it was made from: direction is " +
@@ -124,7 +122,7 @@ export const CHECK_TAKE_PICTURE_DESCRIPTION = " For a faceless take, against pic
   "needs this take; a picture, card or footage slot takes no check. A passed take answers next: get_cut, which names what the record still " +
   "needs. The quote says what it costs.";
 export const GET_FILM_RUN_DESCRIPTION = "Free. One stills, voice, render, edit, hero, take frames or take check run: its state, credits, warnings and what it delivered. " +
-  "Waits up to 45 s for an unfinished run to end; call it again while it is still working. A delivered stills run answers its " +
+  "Waits up to 45 s for an unfinished run; call it again while it works. A delivered stills run answers its " +
   "pictures again, at no charge.";
 const FILM_GUIDE_BODY = "Read it before any other film tool: the explainer guide (each step's tool, the rules the checks refuse, a whole " +
   "example film), its method appendix, and the scene kit's files get_film_kit serves.";
@@ -147,8 +145,8 @@ export const RENDER_CUT_DESCRIPTION = "Paid once per delivered video, after quot
   "held frame or take window on its words with its camera move and punch-ins, cards, outlines and captions with their accents; the voice " +
   "centred in stereo with the bed, hits and effects under it, a take's own sound where take_sound lists it, and music when asked. One " +
   `vertical 9:16 720p MP4 at 25 fps, ${OWN_CUT_MIN_SECONDS} to ${OWN_CUT_MAX_SECONDS} s, with up to ${OWN_CUT_MAX_NEW_SOUNDS} described sounds made. A part that ` +
-  "could not be made is left out and not charged; a cut that fails costs nothing. A take's check against its picture is optional; a " +
-  "verdict on its file is said in warnings. Returns at once; " +
+  "could not be made is left out and not charged; a cut that fails costs nothing. A take's check against its picture is optional; " +
+  "warnings say a verdict on its file. Returns at once; " +
   "call get_film_run until it is succeeded (video_url) or failed; get_cut lists the render too.";
 export const CHECK_CUT_DESCRIPTION ="Free and instant. Checks a faceless cut sheet (story, list, own_pictures or cartoon) against your " +
   "make_voice words and your own pictures, held frames and generate_video takes: every source yours, delivered and within 15% of 9:16; the " +
@@ -260,7 +258,7 @@ async function guideAnswer<T>(read: () => Promise<T>, what: string, log: (line: 
 }
 
 export async function stdioModes(client: Pick<ClipwrightClient, "getFilmGuide" | "getAdGuide" | "listPrices">,
-  log: (line: string) => void = console.error): Promise<Required<Omit<CreateServerOptions, "fileAccess">>> {
+  log: (line: string) => void = console.error): Promise<Required<Omit<CreateServerOptions, "fileAccess" | "cards">>> {
   const priced = client.listPrices().then(answer => ({ explainer: sellsExplainer(answer.prices), prices: knownPrices(answer) ?? BASE_PRICES }),
     () => { log("clipwright mcp: could not read the price list; starting with the base prices, without the explainer offer"); return { explainer: false, prices: BASE_PRICES }; });
   const [film, { explainer: sold, prices }] = await Promise.all([guideAnswer(() => client.getFilmGuide(), "film", log), priced]);
@@ -283,7 +281,7 @@ export type FilmToolsTiming ={ pollMs?: number; sleep?: (ms: number) => Promise<
 export const AD_DIY_TOOLS = ["create_ad", "update_ad", "get_ad", "quote_edit", "render_edit", "take_frames", "quote_take_check", "check_take"] as const;
 
 export function registerFilmDraftTools(server: McpServer, client: ClipwrightClient, timing: FilmToolsTiming = {}, adDiy = false,
-  facelessDiy = false): void {
+  facelessDiy = false, card: { _meta?: Record<string, unknown> } = {}): void {
   const { fetchImpl, ...wait } = timing;
   const waited = async (run: FilmRun) => runAnswer(await waitForFilmRun(client, run, wait), fetchImpl);
   server.registerTool("create_film_draft", {
@@ -330,7 +328,7 @@ export function registerFilmDraftTools(server: McpServer, client: ClipwrightClie
   server.registerTool("quote_render", { title: "Quote a film render", annotations: { readOnlyHint: true, destructiveHint: false },
     description: QUOTE_RENDER_DESCRIPTION + GUIDE_FIRST, inputSchema: filmRenderInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.quoteRender(input))] })));
-  server.registerTool("render_film", { title: "Render the film", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("render_film", { ...card, title: "Render the film", annotations: { readOnlyHint: false, destructiveHint: false },
     description: RENDER_FILM_DESCRIPTION + REPEAT_RUN + GUIDE_FIRST, inputSchema: { ...filmRenderInput.shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => runAnswer(await client.renderFilm(input, { attempt }), fetchImpl)));
   server.registerTool("quote_film_hero", { title: "Quote a film hero", annotations: { readOnlyHint: true, destructiveHint: false },
@@ -339,7 +337,7 @@ export function registerFilmDraftTools(server: McpServer, client: ClipwrightClie
   server.registerTool("make_film_hero", { title: "Make a film hero", annotations: { readOnlyHint: false, destructiveHint: false },
     description: MAKE_FILM_HERO_DESCRIPTION + REPEAT_RUN + GUIDE_FIRST, inputSchema: { ...filmHeroInput.shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => runAnswer(await client.makeFilmHero(input, { attempt }), fetchImpl)));
-  if (adDiy) registerAdDiyTools(server, client, waited, fetchImpl);
+  if (adDiy) registerAdDiyTools(server, client, waited, card, fetchImpl);
   if (adDiy || facelessDiy) registerTakeTools(server, client, waited, facelessDiy);
   if (facelessDiy) {
     server.registerTool("quote_cut", { title: "Quote a faceless cut", annotations: { readOnlyHint: true, destructiveHint: false },
@@ -356,7 +354,8 @@ export function registerFilmDraftTools(server: McpServer, client: ClipwrightClie
   registerFilmGuideTools(server, client, facelessDiy);
 }
 
-function registerAdDiyTools(server: McpServer, client: ClipwrightClient, waited: (run: FilmRun) => Promise<McpToolResponse>, fetchImpl?: typeof fetch): void {
+function registerAdDiyTools(server: McpServer, client: ClipwrightClient, waited: (run: FilmRun) => Promise<McpToolResponse>,
+  card: { _meta?: Record<string, unknown> }, fetchImpl?: typeof fetch): void {
   server.registerTool("create_ad", { title: "Start an ad record", annotations: { readOnlyHint: false, destructiveHint: false },
     description: CREATE_AD_DESCRIPTION, inputSchema: createAdInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.createAd(input))] })));
@@ -369,7 +368,7 @@ function registerAdDiyTools(server: McpServer, client: ClipwrightClient, waited:
   server.registerTool("quote_edit", { title: "Quote an edit", annotations: { readOnlyHint: true, destructiveHint: false },
     description: QUOTE_EDIT_DESCRIPTION, inputSchema: filmEditInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.quoteEdit(input))] })));
-  server.registerTool("render_edit", { title: "Render an edit", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("render_edit", { ...card, title: "Render an edit", annotations: { readOnlyHint: false, destructiveHint: false },
     description: RENDER_EDIT_DESCRIPTION + REPEAT_RUN, inputSchema: { ...filmEditInput.shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => runAnswer(await client.renderEdit(input, { attempt }), fetchImpl)));
 }

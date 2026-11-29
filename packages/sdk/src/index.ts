@@ -266,6 +266,10 @@ import {
   ASSET_ITEM_PATH,
   ASSETS_PATH,
   runMediaPath,
+  RUNS_PATH,
+  runListRead,
+  type RunListQuery,
+  type RunListRead,
   assetItemRead,
   type AssetItemRead,
   assetListRead,
@@ -1139,6 +1143,14 @@ export class ClipwrightClient {
     return this.#getRun(runId, signal, runQuery.parse(query).wait_seconds);
   }
 
+  async listRuns(query: RunListQuery = {}): Promise<RunListRead> {
+    const search = new URLSearchParams(
+      Object.entries(query).flatMap(([key, value]) => (value === undefined ? [] : [[key, String(value)]])),
+    ).toString();
+    const path = search === "" ? RUNS_PATH : `${RUNS_PATH}?${search}`;
+    return parseResponse(runListRead, await this.#request(path, false), RUNS_PATH, false);
+  }
+
   async #getRun(runId: string, signal?: AbortSignal, waitSeconds?: number): Promise<WorkflowRunRead> {
     const path = `/v1/runs/${runId}`, url = waitSeconds === undefined ? path : `${path}?wait_seconds=${waitSeconds}`;
     const body = await this.#request(url, false, { signal: signal ?? null }, waitSeconds === undefined ? 0 : (waitSeconds + 15) * 1000);
@@ -1275,5 +1287,6 @@ export type { AnalyzeReferenceRequest, ReferenceAnalysisQuery, ReferenceAnalysis
 export type { AnalyzeCreatorRequest, CreatorProfileQuery, CreatorProfileQuote, CreatorProfileRead };
 export type { FindTrendsArgs, FindTrendsInput, TrendNichesInput, TrendNichesRead, TrendSearchQuery, TrendSearchQuote, TrendSearchRead };
 export type { UploadListRead };
+export type { RunListQuery, RunListRead };
 export type { CreateWorkflowPlanArgs, SaveWorkflowPlanArgs, ApproveWorkflowPlanArgs, LaunchWorkflowArgs, PlanReferenceRemakeArgs,
   WorkflowCatalogRead, WorkflowMethodRead, WorkflowPlanRead, WorkflowQuoteRead, WorkflowLaunchRead, WorkflowRunRead };

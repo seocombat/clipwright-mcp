@@ -315,7 +315,8 @@ export const offeredFacelessInputShape = {
   pause_trim: z.unknown().optional().describe("Script only: as make_ugc pause_trim, same default with templates, scenes or shots."),
   voice: common.voice
     .describe("Narration voice: a name from list_voices with skill=make_faceless (kind faceless_voice). " +
-      `Omitted means ${DEFAULT_FACELESS_VOICE}. Choose a voice in the language of the narration: a voice reads any ` +
+      "Omitted: a voice for the script's language, else the brief's; the quote names it. " +
+      `${DEFAULT_FACELESS_VOICE} where we have no voice for that language. Choose a voice in the language of the narration: a voice reads any ` +
       "language, with the accent of its own. The API refuses an unknown name and a make_ugc voice before any charge. " +
       "A raw voice_id is not accepted here."),
   resolution: common.resolution,
@@ -355,6 +356,9 @@ export const facelessQuoteResponse = facelessQuote.extend({
   explainer_tiers: z.strictObject({ tier: z.enum(EXPLAINER_TIERS), standard: z.number().int().positive(), pro: z.number().int().positive() }).optional(),
   alternatives: z.array(facelessAlternative).optional().describe("The ways to make this video, this quote first as route pictures, each " +
     `with the credits it starts from and the price of each add-on. Beside this quote, each is ${FACELESS_ROUTE_ESTIMATE_TEXT}.`),
+  resolution: offeredResolution.optional().describe("The frame the video renders at: the asked one, else 720p (720x1280)"),
+  voice: z.strictObject({ name: z.string().min(1), source: z.enum(["asked", "language", "default"]) }).optional()
+    .describe("The narration voice: asked by name, picked by the language of the script or brief, or the default voice"),
   warnings: z.array(z.string()).default([]),
   contract_version: z.string().min(1),
 }).strict();

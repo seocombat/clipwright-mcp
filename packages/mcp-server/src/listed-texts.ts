@@ -1,5 +1,5 @@
 import {
-  ANALYSIS_VIDEO_MAX_SECONDS, ASSET_LIST_MAX_LIMIT, ASSET_VIDEO_MAX_SECONDS, REFERENCE_ANALYSIS_MAX_SECONDS, ASSET_TOOL_PAGE, CANDIDATE_CHARGE_TEXT, CREATOR_PROFILE_CREDITS, MAX_OVERLAYS_AT_ONCE, MUSIC_BED_CREDITS, referenceAnalysisPriceRange, REFERENCE_DATA_CREDITS,
+  AGENT_RULES, ANALYSIS_VIDEO_MAX_SECONDS, ASSET_LIST_MAX_LIMIT, ASSET_VIDEO_MAX_SECONDS, REFERENCE_ANALYSIS_MAX_SECONDS, ASSET_TOOL_PAGE, CANDIDATE_CHARGE_TEXT, CREATOR_PROFILE_CREDITS, MAX_OVERLAYS_AT_ONCE, MUSIC_BED_CREDITS, referenceAnalysisPriceRange, REFERENCE_DATA_CREDITS,
   REVISION_CHARGE_TEXT, SCENE_CREDITS, SCRIPT_LENGTH_DESCRIPTION, offeredTemplateKinds, thirdPartyData, TREND_FREE_PAGES_PER_DAY, TREND_GALLERY_DAYS, TREND_PAGE_PAID_CREDITS, TREND_PAGE_WINDOW_SECONDS,TREND_SEARCH_CREDITS, TREND_SEARCH_MAX_PAGES, TREND_SEARCH_PER_HOUR, TREND_SEARCH_REELS,
   YOUTUBE_LINK_MAX_SECONDS,
 } from "@clipwright/core";
@@ -10,6 +10,7 @@ const GENERATION_RULES = `A generation that fails is charged nothing. ${REPEAT("
 const PAID_EDITS_CLOSED = "While paid edits are closed it answers editing_disabled and charges nothing.";
 const CANDIDATES_CLOSED = "While shot candidates are closed it answers editing_disabled and charges nothing.";
 const CLOSED_GENERATIONS ="While generations are closed it answers generations_disabled or generations_marking_pending and charges nothing.";
+const RESOLUTION = "Omit for 720p, the default; 1080p only if the user asks.";
 
 export const adMethodPointer = (guide: boolean): string => "With no templates, moves (list_moves) or live shots (shots) on its words, the " +
   `video is the presenter talking${guide ? "; get_ad_guide section ugc maps script words to these devices" : ""}.`;
@@ -99,7 +100,7 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     "kind, words and preview_url (it expires). A field named in `withheld` is null on every shot. planned=false is a normal " +
     "answer: editable.reason says why. paid_edits.enabled says whether a video can be made from an edit; while it is false, " +
     "none can. Free.",
-  create_upload: "No arguments: a page_url where a person drops a photo you cannot send yourself (attached in chat), then " +
+  create_upload: `${AGENT_RULES.photo}. No arguments: a page_url where the user drops that photo, or any photo you cannot send yourself, then ` +
     "get_upload. The link takes one photo for 30 minutes. With media_type, bytes and sha256: upload a local PNG or JPEG (up to 10 MB) to a remote server: pass media_type, bytes and sha256, then within 15 " +
     "minutes `curl -X PUT -H 'content-type: <media_type>' --data-binary @<file> '<put_url>'` and call get_upload " +
     "(upload_not_finished before the PUT). Use the " +
@@ -141,7 +142,7 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   send_feedback: "Tell Clipwright what is missing, confusing, wrong or far too slow instead of giving up; replies show in " +
     "get_account. Free. The same feedback within 24 hours answers the same feedback_id; 20 per hour.",
   get_run: `Status of any run by run_id. ${thirdPartyData("a reference reel")} wait_seconds holds the answer; while ` +
-    "IN_PROGRESS call again with poll.arguments until SUCCEEDED or FAILED.",
+    `IN_PROGRESS call again with poll.arguments until SUCCEEDED or FAILED. ${AGENT_RULES.links}`,
   quote_creator_profile: `Price analyze_creator for a source_url (${CREATOR_PROFILE_CREDITS}, charged once it succeeds): 0 when a profile from the ` +
     "last hour would answer; a reel or " +
     "short link not seen before quotes the full price. A YouTube or unknown link is refused. Free.",
@@ -171,7 +172,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     "price. Free.",
   upload_image: "An upload_id and a signed url for a PNG or JPEG up to 10 MB, from a local `path` (local server only) or a public " +
     "https `url` (up to 20 seconds and 3 redirects). The url is signed for 24 hours; the upload_id lasts 365 days. Set " +
-    "aspect_ratio to match the picture. Remote server and a file on disk, or a photo attached in chat: create_upload. Free; 200 uploads per day, at most 30 " +
+    `aspect_ratio to match the picture. Remote server and a file on disk, or a photo attached in chat (it never reaches Clipwright): ` +
+    "create_upload. Free; 200 uploads per day, at most 30 " +
     "url downloads per hour.",
   run_workflow_plan: "Start one approved paid workflow run: pass its quote's launch object unchanged; poll get_run. " +
     `${thirdPartyData("a reference reel")} Never ` +
@@ -214,6 +216,7 @@ export const LISTED_FIELDS: Record<string, Record<string, string>> = {
       "is refused (unusable_source) before any charge.",
     aspect_ratio: "Omitted: 9:16, or the supported format nearest the image. A source more than 15% off the request " +
       "is refused (aspect_conflict) before any charge.",
+    resolution: RESOLUTION,
     scenes: `${SCENE_CREDITS} credits per scene, charged only for scenes drawn in the delivered ` +
       "video. Needs script and long-form qualification.",
     music: `Music under the voice, made by AI (it may carry an invisible watermark), off unless asked: "auto" or { mood }. ` +
@@ -232,8 +235,9 @@ export const LISTED_FIELDS: Record<string, Record<string, string>> = {
   quote_faceless: {
     duration_seconds: "30 to 90 seconds; the charge never exceeds the quote. A script must estimate 21 seconds to the selection " +
       "plus 5, at most 90.",
-    voice: "A list_voices name with skill=make_faceless; omitted, narrator_en_wise_lady. " +
+    voice: "A list_voices name with skill=make_faceless; omitted, a voice for the script's or brief's language; the quote names it. " +
       "An unknown or make_ugc voice is refused before any charge.",
+    resolution: RESOLUTION,
   },
   quote_actor: {
     description: "Words describing a fictional adult; with from_actor_id, the view's look, clothing and pose. A real person or a " +

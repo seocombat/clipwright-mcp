@@ -10,6 +10,7 @@ import { actorIdScope } from '../account-actors.js';
 import { referenceHasNoPresenter, referenceProfileInput, type REFERENCE_GESTURES, type ReferenceProfileInput as ReferenceProfile, type ReferenceShotSize } from '../reference-profile.js';
 import type { LiveShotFraming } from '../live-shot-kinds.js';
 import { narrationPaceFromVoice, PAUSE_TRIM_CEILING_S, pauseTrimFromVoice } from '../reference-voice.js';
+import { callSound, voiceOverSpeakers } from '../reference-voice-over.js';
 import { AD_PAUSE_TRIM } from '../ad-pause-trim.js';
 import { countActorShots, coverWordOf, lexicalTokens, planSemanticInserts, quoteOccurrences } from '../semantic-inserts.js';
 import { negationIn, SHOT_BEAT_MAX_S, type GenerationShot } from '../generation-shot.js';
@@ -203,8 +204,31 @@ const SCENE_DEVICES: Partial<Record<NonNullable<ReferenceGraphic['device']>, str
     sticker: 'a sticker-style badge', arrow: 'a hand-drawn arrow pointing at the subject', highlight: 'a pen stroke under the key words',
     text_effect: 'an animated word effect', chart: 'a simple animated chart', map: 'a simple stylised map with a pin', other: 'a simple motion graphic' };
 const WORD_DEVICES = new Set(['sticker', 'highlight', 'text_effect']);
-const QUOTED = /"[^"]*"|(?<![\p{L}\p{N}])'[^']*'(?![\p{L}\p{N}])|‘[^’]*’|“[^”]*”|„[^“”]*[“”]|«[^»]*»|‹[^›]*›/gu;
-const COLOUR_WORDS =/#[0-9a-f]{3,8}\b|\b(red|orange|yellow|green|teal|cyan|blue|navy|indigo|purple|violet|lilac|lavender|magenta|pink|brown|beige|black|white|gr[ae]y|gold|silver|neon|pastel|dark|light|bright)\b/giu;
+const QUOTED = /"[^"]*"|“[^”]*”|„[^“”]*[“”]|«[^»]*»|‹[^›]*›|(?<![\p{L}\p{N}])['‘][\s\S]*?['’](?![\p{L}\p{N}])/gu;
+export const SCENE_FORM_WORDS: ReadonlySet<string> = new Set(('badge blob sticker stickers card cards glass frosted translucent transparent pill bubble bubbles circle circles circular oval ' +
+    'ring box frame framed bordered panel banner bar strip label tag stamp seal shield burst star stars heart hearts crown arrow arrows line lines ' +
+    'stroke strokes underline strikethrough scribble scribbles doodle doodles hand-drawn drawn sketch sketched outline outlined rounded round square ' +
+    'flat 2d 3d tilted floating bouncing spinning rotating animated glowing glow shadow gradient cutout cut-out mock-up mockup overlay text hud icon ' +
+    'icons emoji pointer callout speech chat reply counter progress tracker dot dots typewriter highlight highlighter marker pen chalk retro vhs ' +
+    'filmstrip polaroid paper torn sparkle sparkles rays radial wavy dashed dotted curved thick thin bold handwritten letters checkmark tick pin ' +
+    'gauge graph pie clock timer button buttons toggle checklist grid split collage confetti glitch zoom').split(' '));
+const SAYS = /\b(?:reading|reads|saying|says|labell?ed|titled|spelling|spells|showing the (?:words?|text|number))\b|:/iu;
+const COLOURS = 'red|orange|yellow|green|teal|cyan|blue|navy|indigo|purple|violet|lilac|lavender|magenta|pink|brown|beige|black|white|gr[ae]y|gold|' +
+    'silver|neon|pastel|dark|light|bright';
+const COLOUR_WORDS = new RegExp(`#[0-9a-f]{3,8}\\b|\\b(${COLOURS})\\b`, 'giu'), COLOUR_NAME = new RegExp(`^(?:${COLOURS})$`, 'iu');
+const LOOK_ACRONYMS = new Set(['2d', '3d', 'hud', 'vhs']);
+const REFERENCE_TOKEN = (token: string, first: boolean): boolean => !LOOK_ACRONYMS.has(token.toLowerCase()) && (/\p{N}|[@#]|\.\p{L}/u.test(token)
+    || /^\p{Lu}[\p{Lu}\p{N}+&-]+$/u.test(token) || /\p{Ll}\p{Lu}/u.test(token) || /(?=\p{L})\P{Script=Latin}/u.test(token)
+    || (!first && /^\p{Lu}/u.test(token) && !COLOUR_NAME.test(token)));
+const labelTokens = (text: string) => text.split(/[\s,;()[\]/+>|]+/u).map(token => token.replace(/^[^\p{L}\p{N}@#]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
+export function labelForm(label: string): { form: string; withheld: boolean } {
+    const unquoted = label.replace(QUOTED, ' '), cut = SAYS.exec(unquoted), look = cut ? unquoted.slice(0, cut.index) : unquoted;
+    const tokens = labelTokens(look), kept: string[] = [];
+    const theirs = tokens.map((token, at) => REFERENCE_TOKEN(token, at === 0));
+    tokens.forEach((token, at) => { const word = token.toLowerCase(); if (!theirs[at] && SCENE_FORM_WORDS.has(word) && kept.at(-1) !== word) kept.push(word); });
+    const withheld = unquoted !== label || theirs.includes(true) || (cut !== null && /\S/u.test(unquoted.slice(cut.index + cut[0].length)));
+    return { form: kept.join(' '), withheld };
+}
 export type ReferenceAssetFacts = ReadonlyMap<string, { name: string; role?: string; seconds?: number }>;
 const NAME_NOISE = new Set(['image', 'photo', 'picture', 'pic', 'shot', 'screenshot', 'video', 'clip', 'final', 'copy', 'new', 'the', 'and', 'with', 'for']);
 function sameStem(left: string, right: string): boolean {
@@ -234,8 +258,48 @@ const ENGAGEMENT = /\b(?:like|likes|follow|subscribe|comment|share|save|favou?ri
 export const sceneGapWhat = (graphic: ReferenceGraphic): string =>
     graphic.device && graphic.device !== 'other' ? graphic.device.replace(/_/g, ' ') : graphic.source_kind;
 
+export const MAX_GAP_LINES = 40;
+const undrawn = (graphic: { kind: string }) => graphic.kind === 'particles' || graphic.kind === 'unmapped';
+type GapBeat = { graphics: readonly (Pick<ReferenceGraphic, 'device' | 'source_kind'> & { kind: string })[] };
+export function namedGaps(beats: readonly GapBeat[], lines: readonly Unmapped[], first: readonly Unmapped[] = [], next: readonly Unmapped[] = []): Unmapped[] | undefined {
+    const needing = beats.flatMap((beat, index) => (beat.graphics.some(undrawn) ? [index] : []));
+    if (needing.length > MAX_GAP_LINES) return undefined;
+    const bare = needing.filter(index => !lines.some(line => line.beat_index === index)).map(index => {
+        const graphic = beats[index]!.graphics.find(undrawn)!;
+        return { what: sceneGapWhat(graphic as ReferenceGraphic), beat_index: index, suggested_substitute: graphic.kind === 'particles'
+            ? 'a stat or title_card on the same words; particles are not drawn' : 'a title_card with its label, or leave it out' };
+    });
+    const all = [...lines, ...bare];
+    if (all.length <= MAX_GAP_LINES) return all;
+    const order = [...new Set([...first, ...next, ...all])];
+    const owners = new Map(needing.map(index => [index, order.find(line => line.beat_index === index)!]));
+    const reserved = new Set([...first, ...owners.values()]), kept: Unmapped[] = [];
+    const countAt = reserved.size < MAX_GAP_LINES ? 0 : [...needing].reverse().find(index => !first.includes(owners.get(index)!));
+    if (countAt === undefined) return undefined;
+    if (reserved.size >= MAX_GAP_LINES) reserved.delete(owners.get(countAt)!);
+    if (reserved.size > MAX_GAP_LINES - 1) return undefined;
+    let free = MAX_GAP_LINES - 1 - reserved.size;
+    for (const line of order) if (reserved.has(line)) kept.push(line); else if (free > 0) { kept.push(line); free--; }
+    return [...kept, { what: `${all.length - kept.length} more items`, beat_index: countAt, suggested_substitute: 'fewer graphics in the reference, or edit the plan' }];
+}
+export const TOO_MANY_GAPS: WorkflowIssue = { kind: 'invalid_plan', path: 'reference_profile.beats', message: 'The plan names each beat whose ' +
+    `graphic it cannot draw in at most ${MAX_GAP_LINES} lines, and this reference holds more: use a reference with fewer graphics.` };
+
+export function withGapsDrawn(profile: ReferenceProfile, drawnBy: (entry: Unmapped) => string | undefined): ReferenceProfile {
+    const drawn = profile.unmapped.flatMap(entry => { const kind = drawnBy(entry); return kind ? [{ entry, kind }] : []; }), used = new Set<Unmapped>();
+    const beats = profile.beats.map((beat, index) => ({ ...beat, graphics: beat.graphics.map(graphic => {
+        const by = undrawn(graphic) ? drawn.find(({ entry }) => !used.has(entry) && entry.beat_index === index
+            && (entry.what === sceneGapWhat(graphic) || entry.what.startsWith(`${sceneGapWhat(graphic)} (`))) : undefined;
+        if (!by) return graphic;
+        used.add(by.entry);
+        return { ...graphic, kind: by.kind as ReferenceGraphic['kind'] };
+    }) }));
+    const unmapped = namedGaps(beats, profile.unmapped.filter(entry => !drawn.some(item => item.entry === entry)));
+    return unmapped ? { ...profile, beats, unmapped } : profile;
+}
+
 export function sceneBriefOf(graphic: ReferenceGraphic, asked: boolean, site: string | undefined, words: string, role?: string): { brief: string; text?: string } | undefined {
-    const label = graphic.label_hint.replace(QUOTED, ' ').replace(COLOUR_WORDS, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const label = labelForm(graphic.label_hint).form.slice(0, 120);
     const device = graphic.device ?? 'other', what = SCENE_DEVICES[device];
     if (!what || (device === 'other' && !label && !asked)) return undefined;
     const changes = [...new Set(graphic.state_changes.map(entry => entry.change.replace(/_/g, ' ')).filter(change => change !== 'other'))];
@@ -371,6 +435,7 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
     }
     const templatesOff = executor?.field_dispositions.templates === 'rejected';
     const scenesOn = longForm && executor?.field_dispositions.scenes === 'implemented', scened = new Set<string>();
+    const withheld = new Map<string, boolean>();
     const captionsPlaced = executor?.field_dispositions.caption_position === 'implemented';
     const framing: PresenterFraming = (profile.presenter_framing === 'wide' || profile.presenter_framing === 'full')
         && executor?.field_dispositions.presenter_framing === 'implemented' ? profile.presenter_framing : 'close';
@@ -643,7 +708,7 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
                 const made = scenesOn ? sceneBriefOf(graphic, kind === 'scene', request.site, beatWords.anchor.quote, beat.role) : undefined;
                 const marked = made && !layered ? markedObject(graphic.label_hint) : undefined;
                 if (marked && !marked.some(word => shownWords().some(token => sameStem(word, token)))) {
-                    note(index, `${gapOf(graphic)} marking the ${marked.join(' ')} in the reference's shot`, 'not drawn: none of your shots or assets shows it');
+                    note(index, `${gapOf(graphic)} marking something in the reference's shot`, 'not drawn: none of your shots or assets shows it');
                     continue;
                 }
                 if (!made) {
@@ -660,6 +725,7 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
                 layers.push({ field: 'scenes', beat: index, kind: 'scene', item: { id: `ref-${index + 1}-scene`, anchor: beatWords.anchor,
                     cover_words: span.end - beatWords.start, placement, ...made } });
                 scened.add(`${index}:${beat.graphics.indexOf(graphic)}`);
+                if (labelForm(graphic.label_hint).withheld) withheld.set(`${index}:${beat.graphics.indexOf(graphic)}`, made.text !== undefined);
                 placed = 'graphic made for this video'; fullFrame ||= placement === 'full';
                 continue;
             }
@@ -1421,6 +1487,13 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
         note(0, 'a video with no presenter on screen for most of its length', 'a presenter video that covers its presenter there, and a covered presenter ' +
             'is still billed; make_faceless makes narrated videos with no presenter');
     }
+    const presenterId = profile.speakers?.find(speaker => speaker.id === 'presenter')?.id ?? profile.speakers?.find(speaker => speaker.on_screen && speaker.role === 'presenter')?.id;
+    if (request.live_shots !== true && !referenceHasNoPresenter(profile) && profile.speakers?.some(speaker => speaker.id === presenterId && speaker.on_screen
+        && speaker.word_count === 0) && voiceOverSpeakers(profile.speakers, presenterId, profile.beats.some(beat => beat.sounds.some(sound => callSound(sound.kind)))).size) {
+        note(0, 'a presenter who stays silent under an off-screen narrator', `the presenter speaks your script on camera${shotsOn
+            && request.live_shots === undefined ? ' but where they gesture' : ''}${shotsOn ? '; live_shots: true makes them act without speaking on every ' +
+            'beat, each shot priced on the quote' : ''}`);
+    }
     if (layers.some(layer => (layer.item as { id?: string }).id === MARKER)) {
         note(0, 'the single-take path that bills every second as presenter time', 'the long-form path: one presenter take billed by the seconds it fills');
     }
@@ -1429,6 +1502,7 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
             || (layer.field === 'templates' && templateMediaOf([layer.item as { id: string; kind: string; data: Record<string, unknown> }]).length > 0));
         note(media?.beat ?? 0, 'a check that your media shows no people', 'your media is shown as you supplied it (broll_policy=anyone)');
     }
+    const terms = notes.length - disclosed;
     notes.unshift(...notes.splice(disclosed));
 
     let beats: WorkflowPlanDocument['beats'] = [];
@@ -1440,8 +1514,6 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
     }
     const converted = new Map([...drawnDevices].filter(([layer]) => layers.includes(layer)).map(([layer, graphic]) => [graphic, layer.kind]));
     for (const key of [...scened]) if (!layers.some(layer => layer.field === 'scenes' && `${layer.beat}` === key.split(':')[0])) scened.delete(key);
-    const needsEntry = (beat: number) => profile.beats[beat]!.graphics.some((graphic, at) => (graphic.kind === 'particles' || graphic.kind === 'unmapped')
-        && !converted.has(graphic) && !scened.has(`${beat}:${at}`));
     const heard = call ? profile.unmapped.filter(entry => entry.beat_index !== listening || !/recorded/i.test(entry.what)) : profile.unmapped;
     const shown = [...converted.keys()].map(graphic => ({ beat: profile.beats.findIndex(beat => beat.graphics.includes(graphic)), what: sceneGapWhat(graphic) }))
         .concat([...scened].map(key => {
@@ -1453,15 +1525,16 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
         if (at >= 0) shown.splice(at, 1);
         return at < 0;
     });
-    const unmapped = ((): Unmapped[] => {
-        if (analysed.length + notes.length <= 40) return [...analysed, ...notes];
-        const kept = notes.slice(0, 39), rest = analysed;
-        const covered = new Set(kept.map(entry => entry.beat_index));
-        for (const entry of rest) if (kept.length < 39 && needsEntry(entry.beat_index) && !covered.has(entry.beat_index)) { kept.push(entry); covered.add(entry.beat_index); }
-        for (const entry of rest) if (kept.length < 39 && !kept.includes(entry)) kept.push(entry);
-        return [...kept, { what: `${analysed.length + notes.length - kept.length} more items`, beat_index: 0,
-            suggested_substitute: 'fewer graphics in the reference, or edit the plan' }];
-    })();
+    const left = [true, false].flatMap(shows => {
+        const at = [...new Set([...withheld].filter(([key, worded]) => worded === shows && scened.has(key)).map(([key]) => Number(key.split(':')[0])))];
+        return at.length ? [{ what: `the reference's own text, names or numbers on the graphics of beat${at.length > 1 ? 's' : ''} ${at.map(beat => beat + 1)
+            .join(', ')}`.slice(0, 200), beat_index: at[0]!, suggested_substitute: shows ? 'each scene shows your own words in their place'
+            : 'each scene draws its graphic without words' }] : [];
+    });
+    const planBeats = profile.beats.map((beat, index) => ({ ...beat, spoken_summary: '', graphics: beat.graphics.map((graphic, at) => ({ ...graphic, label_hint: '',
+        ...(converted.has(graphic) ? { kind: converted.get(graphic)! } : scened.has(`${index}:${at}`) ? { kind: 'scene' as const } : {}) })) }));
+    const unmapped = namedGaps(planBeats, [...analysed, ...notes, ...left], [...notes.slice(0, terms), ...left], notes.slice(terms));
+    if (!unmapped) return { kind: 'invalid', issues: [TOO_MANY_GAPS] };
     const firstSentence = parts({ start: 0, end: words.length })[0]!;
     const styled = style?.(native);
     const document = workflowPlanDocument.safeParse({ v: 1,
@@ -1469,9 +1542,7 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
         brief: { audience: request.audience ?? 'Viewers of short ads in the style of the reference',
             message: request.message ?? script.slice(words[firstSentence.start]!.from, words[firstSentence.end - 1]!.to),
             script, native: { skill: 'make_ugc', input: styled?.input ?? native }, ...(styled?.pins ? { edit_style_default: styled.pins } : {}),
-            reference_profile: { ...withoutWords(profile), music: '', unmapped,
-                beats: profile.beats.map((beat, index) => ({ ...beat, spoken_summary: '', graphics: beat.graphics.map((graphic, at) => ({ ...graphic, label_hint: '',
-                    ...(converted.has(graphic) ? { kind: converted.get(graphic) } : scened.has(`${index}:${at}`) ? { kind: 'scene' as const } : {}) })) })) },
+            reference_profile: { ...withoutWords(profile), music: '', unmapped, beats: planBeats },
             ...(added.length ? { added: added.slice(0, WORKFLOW_ADDED_MAX) } : {}), ...(request.review_notes?.length ? { review_notes: request.review_notes } : {}) },
         beats, claims: [], assets: [] });
     return document.success ? { kind: 'compiled', document: document.data }

@@ -18,7 +18,7 @@ export function knownPrices(answer: { readonly prices: readonly unknown[] }): re
 export const sellsExplainer = (prices: readonly { tool: string | null; variant: string | null }[]): boolean =>
   prices.some((entry) => entry.tool === "make_faceless" && entry.variant?.startsWith("explainer") === true);
 
-export function offeredBy(prices: readonly PriceEntry[]): Required<Omit<CreateServerOptions, "fileAccess" | "cards">> {
+export function offeredBy(prices: readonly PriceEntry[]): Required<Omit<CreateServerOptions, "fileAccess" | "cards" | "surface" | "extension">> {
   const sells = (tool: string): boolean => prices.some((entry) => entry.tool === tool);
   const ownAgent = sells("render_film");
   return { prices, ownAgent, explainer: sellsExplainer(prices), adGuide: ownAgent && sells("render_edit"), facelessDiy: ownAgent && sells("render_cut") };

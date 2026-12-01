@@ -108,7 +108,7 @@ export const CHECK_TAKE_DESCRIPTION = "Paid per delivered verdict, after quote_t
   "clean window as subject motion (the camera's own move taken out), camera move and camera shake, names a window too static for this format " +
   "and shake on its own: advice to re-shoot, not a defect, never failing the take; only a take where nothing moves fails, " +
   "with FROZEN_TAKE. " +
-  "speed: true also reads a take up to 30 s for speed: something hanging or drifting in the air (a salt flake, a drop, a slow flame) is " +
+  "speed: true also reads a take up to 30 s for speed, billed separately and charged only if the whole take is read: something hanging or drifting in the air (a salt flake, a drop, a slow flame) is " +
   "SLOW_MOTION, its seconds in why; it neither fails the take nor narrows the clean windows: cut it, remake it or keep it where a slow beat suits. " +
   "The check is optional: render_edit and render_cut cut any take and name a verdict in warnings. A " +
   "check with no verdict costs nothing. Waits up to 45 s; an unfinished run names get_film_run to call. A passed take answers next (the record, or " +
@@ -134,7 +134,7 @@ export const GET_FILM_GUIDE_FACELESS_DESCRIPTION = "Free. Read this first for a 
 export const GET_FILM_KIT_DESCRIPTION = "Free. The scene kit's sources your film imports as scene-kit, with a reference film (films/espresso-hit): " +
   "read index.ts and the reference first, then the drawers whose props you use. path: one file a call; without it, the list of files.";
 export const FACELESS_GUIDE_FORMATS = " format: story, list, own_pictures or cartoon reads how to make that faceless video yourself from " +
-  "make_voice, generate_image and generate_video instead; section reads one part of it (workflow first). version: the whole guide's version, " +
+  "make_voice, generate_image and generate_video, with no appendix or kit; section reads one part of it (workflow first). version: the whole guide's version, " +
   "the same for every section; a cut record keeps the one it was made under.";
 export const QUOTE_CUT_DESCRIPTION = "Free. What render_cut would hold for this cut sheet, line by line in items (the cut, seconds over " +
   `${OWN_CUT_INCLUDED_SECONDS}, a described bed, takes' own sound, music), and film_sec: how long it runs. Checks the sheet as check_cut does ` +
@@ -258,7 +258,7 @@ async function guideAnswer<T>(read: () => Promise<T>, what: string, log: (line: 
 }
 
 export async function stdioModes(client: Pick<ClipwrightClient, "getFilmGuide" | "getAdGuide" | "listPrices">,
-  log: (line: string) => void = console.error): Promise<Required<Omit<CreateServerOptions, "fileAccess" | "cards">>> {
+  log: (line: string) => void = console.error): Promise<Required<Omit<CreateServerOptions, "fileAccess" | "cards" | "surface" | "extension">>> {
   const priced = client.listPrices().then(answer => ({ explainer: sellsExplainer(answer.prices), prices: knownPrices(answer) ?? BASE_PRICES }),
     () => { log("clipwright mcp: could not read the price list; starting with the base prices, without the explainer offer"); return { explainer: false, prices: BASE_PRICES }; });
   const [film, { explainer: sold, prices }] = await Promise.all([guideAnswer(() => client.getFilmGuide(), "film", log), priced]);
@@ -274,7 +274,7 @@ export async function stdioModes(client: Pick<ClipwrightClient, "getFilmGuide" |
   return { ownAgent: typeof film === "object", explainer: sold, adGuide: adOpen, facelessDiy, prices };
 }
 
-const REPEAT_RUN = " The same arguments and attempt return the run already started, whatever its state; to repeat a failed run, pass attempt + 1 (attempt 2 after the first), which starts a new run, charged as its quote says.";
+export const REPEAT_RUN = " The same arguments and attempt return the run already started, whatever its state; to repeat a failed run, pass attempt + 1 (attempt 2 after the first), which starts a new run, charged as its quote says.";
 
 export type FilmToolsTiming ={ pollMs?: number; sleep?: (ms: number) => Promise<void>; fetchImpl?: typeof fetch };
 
@@ -286,69 +286,69 @@ export function registerFilmDraftTools(server: McpServer, client: ClipwrightClie
   const waited = async (run: FilmRun) => runAnswer(await waitForFilmRun(client, run, wait), fetchImpl);
   server.registerTool("create_film_draft", {
     title: "Start a film draft",
-    annotations: { readOnlyHint: false, destructiveHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: CREATE_FILM_DRAFT_DESCRIPTION + GUIDE_FIRST,
     inputSchema: createFilmDraftInput.shape,
   }, async (input) => withFailureReport(async () => ({ content: [{ type: "text", text: JSON.stringify(await client.createFilmDraft(input)) }] })));
   server.registerTool("put_film_files", {
     title: "Save a film draft's files",
-    annotations: { readOnlyHint: false, destructiveHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: PUT_FILM_FILES_DESCRIPTION + GUIDE_FIRST,
     inputSchema: { draft_id: filmDraftId, ...putFilmFilesInput.shape },
   }, async ({ draft_id, ...change }) => withFailureReport(async () => ({
     content: [{ type: "text", text: JSON.stringify(await client.putFilmFiles(draft_id, change)) }] })));
   server.registerTool("get_film_draft", {
     title: "Read a film draft",
-    annotations: { readOnlyHint: true, destructiveHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: GET_FILM_DRAFT_DESCRIPTION + GUIDE_FIRST,
     inputSchema: { draft_id: filmDraftId },
   }, async ({ draft_id }) => withFailureReport(async () => ({ content: [{ type: "text", text: JSON.stringify(await client.getFilmDraft(draft_id)) }] })));
   server.registerTool("check_film", {
     title: "Check a film draft",
-    annotations: { readOnlyHint: true, destructiveHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: CHECK_FILM_DESCRIPTION + GUIDE_FIRST,
     inputSchema: { draft_id: filmDraftId, ...checkFilmInput.shape },
   }, async ({ draft_id, ...request }) => withFailureReport(async () => ({ content: [text(await client.checkFilm(draft_id, request))] })));
 
   const { cut_id: _cut, ...explainerVoice } = filmVoiceInput.shape;
   const voiceShape = (facelessDiy ? filmVoiceInput.shape : explainerVoice) as typeof filmVoiceInput.shape;
-  server.registerTool("quote_voice", { title: "Quote a film voice", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("quote_voice", { title: "Quote a film voice", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: QUOTE_VOICE_DESCRIPTION + GUIDE_FIRST, inputSchema: voiceShape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.quoteVoice(input))] })));
-  server.registerTool("make_voice", { title: "Make a film voice", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("make_voice", { title: "Make a film voice", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: MAKE_VOICE_DESCRIPTION + (facelessDiy ? MAKE_VOICE_CUT_DESCRIPTION : "") + REPEAT_RUN + GUIDE_FIRST,
     inputSchema: { ...voiceShape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => waited(await client.makeVoice(input, { attempt }))));
-  server.registerTool("quote_stills", { title: "Quote film stills", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("quote_stills", { title: "Quote film stills", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: QUOTE_STILLS_DESCRIPTION + GUIDE_FIRST, inputSchema: filmStillsInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.quoteStills(input))] })));
-  server.registerTool("preview_stills", { title: "See film stills", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("preview_stills", { title: "See film stills", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     description: PREVIEW_STILLS_DESCRIPTION + REPEAT_RUN + GUIDE_FIRST, inputSchema: { ...filmStillsInput.shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => waited(await client.previewStills(input, { attempt }))));
-  server.registerTool("quote_render", { title: "Quote a film render", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("quote_render", { title: "Quote a film render", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: QUOTE_RENDER_DESCRIPTION + GUIDE_FIRST, inputSchema: filmRenderInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.quoteRender(input))] })));
-  server.registerTool("render_film", { ...card, title: "Render the film", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("render_film", { ...card, title: "Render the film", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     description: RENDER_FILM_DESCRIPTION + REPEAT_RUN + GUIDE_FIRST, inputSchema: { ...filmRenderInput.shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => runAnswer(await client.renderFilm(input, { attempt }), fetchImpl)));
-  server.registerTool("quote_film_hero", { title: "Quote a film hero", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("quote_film_hero", { title: "Quote a film hero", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: QUOTE_FILM_HERO_DESCRIPTION + GUIDE_FIRST, inputSchema: filmHeroInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.quoteFilmHero(input))] })));
-  server.registerTool("make_film_hero", { title: "Make a film hero", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("make_film_hero", { title: "Make a film hero", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     description: MAKE_FILM_HERO_DESCRIPTION + REPEAT_RUN + GUIDE_FIRST, inputSchema: { ...filmHeroInput.shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => runAnswer(await client.makeFilmHero(input, { attempt }), fetchImpl)));
   if (adDiy) registerAdDiyTools(server, client, waited, card, fetchImpl);
   if (adDiy || facelessDiy) registerTakeTools(server, client, waited, facelessDiy);
   if (facelessDiy) {
-    server.registerTool("quote_cut", { title: "Quote a faceless cut", annotations: { readOnlyHint: true, destructiveHint: false },
+    server.registerTool("quote_cut", { title: "Quote a faceless cut", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: QUOTE_CUT_DESCRIPTION + GUIDE_FIRST, inputSchema: filmCutRunInput.shape },
     async (input) => withFailureReport(async () => ({ content: [text(await client.quoteCut(input))] })));
-    server.registerTool("render_cut", { title: "Render a faceless cut", annotations: { readOnlyHint: false, destructiveHint: false },
+    server.registerTool("render_cut", { title: "Render a faceless cut", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: RENDER_CUT_DESCRIPTION + REPEAT_RUN + GUIDE_FIRST, inputSchema: { ...filmCutRunInput.shape, ...agentRetryShape } },
     async ({ attempt, ...input }) => withFailureReport(async () => runAnswer(await client.renderCut(input, { attempt }), fetchImpl)));
     registerCutRecordTools(server, client, waited);
   }
-  server.registerTool("get_film_run", { title: "Read a film run", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("get_film_run", { title: "Read a film run", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: GET_FILM_RUN_DESCRIPTION + GUIDE_FIRST, inputSchema: { run_id: runId } },
   async ({ run_id }) => withFailureReport(async () => waited(await client.getFilmRun(run_id))));
   registerFilmGuideTools(server, client, facelessDiy);
@@ -356,37 +356,37 @@ export function registerFilmDraftTools(server: McpServer, client: ClipwrightClie
 
 function registerAdDiyTools(server: McpServer, client: ClipwrightClient, waited: (run: FilmRun) => Promise<McpToolResponse>,
   card: { _meta?: Record<string, unknown> }, fetchImpl?: typeof fetch): void {
-  server.registerTool("create_ad", { title: "Start an ad record", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("create_ad", { title: "Start an ad record", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: CREATE_AD_DESCRIPTION, inputSchema: createAdInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.createAd(input))] })));
-  server.registerTool("update_ad", { title: "Change an ad record", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("update_ad", { title: "Change an ad record", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: UPDATE_AD_DESCRIPTION, inputSchema: { ad_id: adId, ...updateAdInput.shape } },
   async ({ ad_id, ...change }) => withFailureReport(async () => ({ content: [text(await client.updateAd(ad_id, change))] })));
-  server.registerTool("get_ad", { title: "Read an ad record", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("get_ad", { title: "Read an ad record", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: GET_AD_DESCRIPTION, inputSchema: { ad_id: adId } },
   async ({ ad_id }) => withFailureReport(async () => ({ content: [text(await client.getAd(ad_id))] })));
-  server.registerTool("quote_edit", { title: "Quote an edit", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("quote_edit", { title: "Quote an edit", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: QUOTE_EDIT_DESCRIPTION, inputSchema: filmEditInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.quoteEdit(input))] })));
-  server.registerTool("render_edit", { ...card, title: "Render an edit", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("render_edit", { ...card, title: "Render an edit", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: RENDER_EDIT_DESCRIPTION + REPEAT_RUN, inputSchema: { ...filmEditInput.shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => runAnswer(await client.renderEdit(input, { attempt }), fetchImpl)));
 }
 
 function registerCutRecordTools(server: McpServer, client: ClipwrightClient, waited: (run: FilmRun) => Promise<McpToolResponse>): void {
-  server.registerTool("create_cut", { title: "Start a cut record", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("create_cut", { title: "Start a cut record", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: CREATE_CUT_DESCRIPTION + GUIDE_FIRST, inputSchema: createCutInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.createCut(input))] })));
-  server.registerTool("update_cut", { title: "Change a cut record", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("update_cut", { title: "Change a cut record", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: UPDATE_CUT_DESCRIPTION + GUIDE_FIRST, inputSchema: { cut_id: cutId, ...updateCutInput.shape } },
   async ({ cut_id, ...change }) => withFailureReport(async () => ({ content: [text(await client.updateCut(cut_id, change))] })));
-  server.registerTool("get_cut", { title: "Read a cut record", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("get_cut", { title: "Read a cut record", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: GET_CUT_DESCRIPTION + GUIDE_FIRST, inputSchema: { cut_id: cutId } },
   async ({ cut_id }) => withFailureReport(async () => ({ content: [text(await client.getCut(cut_id))] })));
-  server.registerTool("quote_cut_preview", { title: "Quote a cut preview", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("quote_cut_preview", { title: "Quote a cut preview", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: QUOTE_CUT_PREVIEW_DESCRIPTION + GUIDE_FIRST, inputSchema: filmCutPreviewInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.quotePreviewCut(input))] })));
-  server.registerTool("preview_cut", { title: "See a cut's stills", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("preview_cut", { title: "See a cut's stills", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: PREVIEW_CUT_DESCRIPTION + REPEAT_RUN + GUIDE_FIRST, inputSchema: { ...filmCutPreviewInput.shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => waited(await client.previewCut(input, { attempt }))));
 }
@@ -397,31 +397,31 @@ function registerTakeTools(server: McpServer, client: ClipwrightClient, waited: 
     `you made it with (its action and timeline), up to ${TAKE_CHECK_PROMPT_MAX_CHARS} characters`),
     slot: rest.slot.describe("With ad_id: the slot of the ad record this take is for") };
   const shape = (picture ? takeCheckInput.shape : motionShape) as typeof takeCheckInput.shape, also = picture ? CHECK_TAKE_PICTURE_DESCRIPTION : "";
-  server.registerTool("take_frames", { title: "See a take's frames", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("take_frames", { title: "See a take's frames", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: TAKE_FRAMES_DESCRIPTION + REPEAT_RUN, inputSchema: { ...takeFramesInput.shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => waited(await client.takeFrames(input, { attempt }))));
-  server.registerTool("quote_take_check", { title: "Quote a take check", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("quote_take_check", { title: "Quote a take check", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: QUOTE_TAKE_CHECK_DESCRIPTION + also, inputSchema: shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.quoteTakeCheck(input as TakeCheckRequest))] })));
-  server.registerTool("check_take", { title: "Check a take", annotations: { readOnlyHint: false, destructiveHint: false },
+  server.registerTool("check_take", { title: "Check a take", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     description: CHECK_TAKE_DESCRIPTION + also + REPEAT_RUN, inputSchema: { ...shape, ...agentRetryShape } },
   async ({ attempt, ...input }) => withFailureReport(async () => waited(await client.checkTake(input as TakeCheckRequest, { attempt }))));
 }
 
 function registerFilmGuideTools(server: McpServer, client: ClipwrightClient, facelessDiy: boolean): void {
   if (facelessDiy) {
-    server.registerTool("get_film_guide", { title: "Read the film guide", annotations: { readOnlyHint: true, destructiveHint: false },
+    server.registerTool("get_film_guide", { title: "Read the film guide", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: GET_FILM_GUIDE_FACELESS_DESCRIPTION + FACELESS_GUIDE_FORMATS, inputSchema: filmGuideQuery.shape },
     async (query) => withFailureReport(async () => ({ content: [text(await client.getFilmGuide(query))] })));
-    server.registerTool("check_cut", { title: "Check a faceless cut", annotations: { readOnlyHint: true, destructiveHint: false },
+    server.registerTool("check_cut", { title: "Check a faceless cut", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: CHECK_CUT_DESCRIPTION + GUIDE_FIRST, inputSchema: filmCutInput.shape },
     async (sheet) => withFailureReport(async () => ({ content: [text(await client.checkCut(sheet))] })));
   } else {
-    server.registerTool("get_film_guide", { title: "Read the film guide", annotations: { readOnlyHint: true, destructiveHint: false },
+    server.registerTool("get_film_guide", { title: "Read the film guide", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: GET_FILM_GUIDE_DESCRIPTION, inputSchema: {} },
     async () => withFailureReport(async () => ({ content: [text(await client.getFilmGuide())] })));
   }
-  server.registerTool("get_film_kit", { title: "Read the scene kit", annotations: { readOnlyHint: true, destructiveHint: false },
+  server.registerTool("get_film_kit", { title: "Read the scene kit", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: GET_FILM_KIT_DESCRIPTION + GUIDE_FIRST, inputSchema: filmKitQuery.shape },
   async (query) => withFailureReport(async () => ({ content: [text(await client.getFilmKit(query))] })));
 }

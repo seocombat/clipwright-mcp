@@ -91,7 +91,7 @@ const kitVersion =z.string().regex(/^[a-f0-9]{12}$/).describe("The kit's version
 export const filmGuide = z.strictObject({
   brand: brandGuideBlock.optional(),
   guide: z.string().min(1).describe("The explainer guide, Markdown: the steps, the tools and routes, the rules the checks refuse"),
-  method: z.string().min(1).describe("Its appendix, Markdown: the craft behind every step"),
+  method: z.string().min(1).describe("Its appendix, Markdown: the craft behind every step; one line for a story, list, own_pictures or cartoon"),
   kit_version: kitVersion,
   kit_files: z.array(z.strictObject({ path: kitPath, bytes: z.number().int().positive() }))
     .describe("The scene kit's files get_film_kit serves, in reading order"),

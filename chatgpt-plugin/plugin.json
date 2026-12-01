@@ -1,0 +1,91 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "clipwright",
+  "version": "0.88.0",
+  "description": "Make short videos and images from a script, an article, a product page or a reel you liked. Clipwright renders them on its servers and returns the file.",
+  "author": { "name": "Clipwright", "email": "support@clipwright.io", "url": "https://clipwright.io" },
+  "homepage": "https://clipwright.io/?ref=chatgpt-plugin",
+  "repository": "https://github.com/seocombat/clipwright-mcp",
+  "license": "MIT",
+  "keywords": ["video", "ugc", "image-generation", "video-generation"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Clipwright",
+        "shortDescription": "Make short videos and images",
+        "longDescription": "Clipwright makes short vertical videos and images from your brief. Give it a script, an article, a product page, a post or a topic, and it returns an MP4 or an image file.\n\nWhat it makes:\n- A clip of a realistic AI presenter saying your script, for ads, testimonials and talking-head posts.\n- A single image from a prompt.\n- A remake of a reel you liked, after Clipwright breaks it down.\n\nHow it works: you describe what you want, Clipwright shows what it will make, and nothing is rendered until you agree. Rendering runs on Clipwright's servers and takes minutes. When it finishes, you get a link to the file, which expires after 7 days, so download it.\n\nWho it is for: creators, marketers and founders who need short videos for TikTok, Reels or Shorts without filming.\n\nLimits: you need a Clipwright account. Videos are vertical. Clipwright does not publish anywhere; you post the file yourself. Results depend on the script and the pictures you provide, and a run can fail.",
+        "developerName": "Dimantika",
+        "category": "Creativity",
+        "capabilities": ["Presenter videos", "Images", "Reel remakes"],
+        "defaultPrompt": [
+          "Turn this article into a 30-second vertical video: <link>",
+          "Make a talking-presenter ad for my product from this page: <link>",
+          "Make an image of a steel water bottle on a beach at sunset"
+        ],
+        "websiteURL": "https://clipwright.io",
+        "supportURL": "https://clipwright.io/about",
+        "privacyPolicyURL": "https://clipwright.io/privacy",
+        "termsOfServiceURL": "https://clipwright.io/terms",
+        "brandColor": "#1F6FEB",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Price an image",
+              "prompt": "How much would a product photo of a steel water bottle on a beach cost?",
+              "tools_triggered": "quote_image",
+              "expected_behavior": "Show the price in credits for the image and wait for a go-ahead before generating it."
+            },
+            {
+              "description": "Price a presenter video",
+              "prompt": "Quote a talking-presenter video that says: \"Our new bottle keeps drinks cold for 24 hours.\"",
+              "tools_triggered": "quote_ugc",
+              "expected_behavior": "Show the price in credits for the presenter video and ask before starting the render."
+            },
+            {
+              "description": "List prices",
+              "prompt": "What do Clipwright's videos and images cost?",
+              "tools_triggered": "list_prices",
+              "expected_behavior": "List the prices in credits as the service reports them."
+            },
+            {
+              "description": "Browse voices",
+              "prompt": "Show me the voices I can use for a narrated video.",
+              "tools_triggered": "list_voices",
+              "expected_behavior": "List the available voices with their details."
+            },
+            {
+              "description": "Check the account",
+              "prompt": "How many credits do I have left?",
+              "tools_triggered": "get_account",
+              "expected_behavior": "Report the credit balance of the connected account."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Publishing to social media",
+              "prompt": "Post this video to my TikTok and Instagram accounts."
+            },
+            {
+              "description": "Buying credits",
+              "prompt": "Buy 5000 credits for me."
+            },
+            {
+              "description": "Request outside video",
+              "prompt": "Write a 1000-word essay about the French Revolution."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell credits or process payments."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial release: presenter videos, images, and remakes of reels you liked."
+      }
+    }
+  }
+}

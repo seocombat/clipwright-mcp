@@ -35,7 +35,8 @@ export const FILMS_IN_FLIGHT_PER_ACCOUNT = 3;
 export const FILM_BUSY_RETRY_SECONDS = 120;
 export const VOICES_IN_FLIGHT_PER_ACCOUNT = 2;
 export const VOICE_BUSY_RETRY_SECONDS = 60;
-export const OWN_TAKE_CHECK_CREDITS = 10;
+export const OWN_TAKE_CHECK_CREDITS = 15;
+export const OWN_TAKE_CHECK_SPEED_CREDITS = 5;
 export const OWN_TAKE_CHECK_PICTURE_CREDITS = 20;
 export const OWN_TAKE_CHECK_PICTURE_LONG_CREDITS = 38, TAKE_PICTURE_SHORT_TIER_SECONDS = 4.1;
 export const OWN_CUT_CREDITS = 45, OWN_CUT_INCLUDED_SECONDS = 60, OWN_CUT_EXTRA_SECOND_CREDITS = 1, OWN_CUT_MAX_SECONDS = 90;
@@ -63,6 +64,7 @@ export const ownAgentTerms = z.strictObject({
   music_credits: z.number().int().nonnegative().optional(),
   film_music_credits: z.number().int().nonnegative().optional(),
   take_check_credits: z.number().int().nonnegative().optional(),
+  take_check_speed_credits: z.number().int().nonnegative().optional(),
   picture_check_credits: z.number().int().nonnegative().optional(),
   picture_check_long_credits: z.number().int().nonnegative().optional(),
   cut_credits: z.number().int().nonnegative().optional(),
@@ -75,7 +77,8 @@ export const ownAgentTerms = z.strictObject({
   free_stills_window_hours: z.number().int().positive().optional(),
 }).refine(t => (t.tariff === OWN_AGENT_TARIFF) === (t.free_stills !== undefined) && (t.free_stills === undefined) === (t.free_stills_window_hours === undefined),
   `free stills come with their window, and only on ${OWN_AGENT_TARIFF}`)
-  .refine(t => new Set(CUT_TERMS.map(key => t[key] === undefined)).size === 1, "a cut's prices come all together or not at all");
+  .refine(t => new Set(CUT_TERMS.map(key => t[key] === undefined)).size === 1, "a cut's prices come all together or not at all")
+  .refine(t => t.take_check_speed_credits === undefined || t.take_check_credits !== undefined, "a speed look is priced only beside a take check");
 export type OwnAgentTerms = z.infer<typeof ownAgentTerms>;
 const CUT_TERMS = ["cut_credits", "cut_included_seconds", "cut_extra_second_credits", "cut_bed_credits", "cut_take_sound_credits_per_second",
   "cut_music_credits"] as const;
@@ -85,7 +88,7 @@ export const ownAgentTermsNow = (options: { sprites?: boolean } = {}): OwnAgentT
   included_seconds: OWN_FILM_INCLUDED_SECONDS, extra_second_credits: OWN_FILM_EXTRA_SECOND_CREDITS, voice_credits_per_second: OWN_VOICE_CREDITS_PER_SECOND,
   voice_floor_chars_per_second: OWN_VOICE_FLOOR_CHARS_PER_SECOND, pose_credits: OWN_HERO_POSE_CREDITS, head_credits: OWN_HERO_HEAD_CREDITS, ...(options.sprites ? { sprite_credits: OWN_HERO_SPRITE_CREDITS } : {}),
   edit_credits: OWN_EDIT_CREDITS, music_credits: MUSIC_BED_CREDITS, film_music_credits: FILM_MUSIC_BED_CREDITS,
-  take_check_credits: OWN_TAKE_CHECK_CREDITS,
+  take_check_credits: OWN_TAKE_CHECK_CREDITS, take_check_speed_credits: OWN_TAKE_CHECK_SPEED_CREDITS,
   picture_check_credits: OWN_TAKE_CHECK_PICTURE_CREDITS, picture_check_long_credits: OWN_TAKE_CHECK_PICTURE_LONG_CREDITS, free_stills: OWN_FREE_STILLS, free_stills_window_hours: OWN_FREE_STILLS_WINDOW_HOURS, cut_credits: OWN_CUT_CREDITS, cut_included_seconds: OWN_CUT_INCLUDED_SECONDS,
   cut_extra_second_credits: OWN_CUT_EXTRA_SECOND_CREDITS, cut_bed_credits: OWN_CUT_BED_CREDITS,
   cut_take_sound_credits_per_second: OWN_CUT_TAKE_SOUND_CREDITS_PER_SECOND, cut_music_credits: MUSIC_BED_CREDITS });
@@ -146,7 +149,7 @@ export type OwnAgentDelivery =
   | { skill: "film_hero"; poses: number; sprites?: number; head?: boolean }
   | { skill: "film_edit"; seconds: number; music?: boolean }
   | { skill: "film_take_frames"; sheets: number }
-  | { skill: "film_take_check"; checks: number; against?: "motion" | "picture"; long?: boolean }
+  | { skill: "film_take_check"; checks: number; against?: "motion" | "picture"; long?: boolean; speed?: boolean }
   | ({ skill: "film_cut"; seconds: number } & OwnCutParts);
 
 export function ownCutCredits(cut: { seconds: number } & OwnCutParts, terms: OwnAgentTerms = ownAgentTermsNow()): number {
@@ -158,12 +161,13 @@ export function ownCutCredits(cut: { seconds: number } & OwnCutParts, terms: Own
 }
 
 export function ownTakeCheckCredits(n: number, terms: OwnAgentTerms = ownAgentTermsNow(), against: "motion" | "picture" = "motion",
-  long = false): number {
+  long = false, speed = false): number {
   if (n !== 0 && n !== 1) throw new Error(`${n} take verdicts is outside 0–1`);
   const longPrice = against === "picture" && long && terms.picture_check_long_credits !== undefined;
   const unit = longPrice ? terms.picture_check_long_credits : against === "picture" ? terms.picture_check_credits : terms.take_check_credits;
   if (unit === undefined) throw new Error(against === "picture" ? "these terms price no picture check" : "these terms price no take check");
-  return unit * n;
+  const look = against === "motion" && speed ? terms.take_check_speed_credits ?? 0 : 0;
+  return (unit + look) * n;
 }
 export function ownTakeFramesCredits(sheets: number): number {
   if (!Number.isSafeInteger(sheets) || sheets < 0 || sheets > OWN_TAKE_FRAMES_MAX) throw new Error(`${sheets} sheets is outside 0–${OWN_TAKE_FRAMES_MAX}`);
@@ -176,7 +180,8 @@ export function ownAgentCharge(delivery: OwnAgentDelivery, terms: OwnAgentTerms,
     : delivery.skill === "film_hero" ? ownHeroCredits(delivery.poses, terms, delivery.sprites ?? 0, delivery.head === true)
     : delivery.skill === "film_edit" ? ownEditCredits(delivery.seconds, terms, delivery.music === true)
     : delivery.skill === "film_take_frames" ? ownTakeFramesCredits(delivery.sheets)
-    : delivery.skill === "film_take_check" ? ownTakeCheckCredits(delivery.checks, terms, delivery.against, delivery.long === true)
+    : delivery.skill === "film_take_check" ? ownTakeCheckCredits(delivery.checks, terms, delivery.against, delivery.long === true,
+      delivery.speed === true)
     : delivery.skill === "film_cut" ? ownCutCredits(delivery, terms) : ownFilmRenderCredits(delivery.seconds, terms, delivery.music === true);
   if (!Number.isSafeInteger(heldCredits) || charge > heldCredits) throw new Error(`${delivery.skill} charge ${charge} is over its hold ${heldCredits}`);
   return charge;

@@ -1,7 +1,7 @@
 import type { McpServer, Tool } from "@modelcontextprotocol/server";
 import { priceLine, type PriceEntry } from "@clipwright/core";
 
-import { adMethodPointer, generateVideoRoute, LISTED_DESCRIPTIONS, LISTED_FIELDS, ugcRouteLine, withRoute, type ListedGuides } from "./listed-texts.js";
+import { adMethodPointer, generateVideoRoute, LISTED_DESCRIPTIONS, LISTED_FIELDS, LISTED_PARTS, ugcRouteLine, withRoute, type ListedGuides } from "./listed-texts.js";
 
 
 type Schema = { [key: string]: unknown };
@@ -180,6 +180,7 @@ function advertise(tools: readonly Tool[], prices: readonly PriceEntry[]): Tool[
     }
     const listed = new Set<Schema>();
     for (const [key, description] of Object.entries(LISTED_FIELDS[tool.name] ?? {})) {
+      if (!isSchema(schema.properties) || schema.properties[key] === undefined) continue;
       const [container, at] = pointer(schema, `/properties/${key}`);
       const node = child(container, at) as Schema;
       node.description = description;
@@ -215,7 +216,7 @@ export function listedDescription(tool: Pick<Tool, "name" | "description">, pric
   guides: ListedGuides = { ad: false, film: false, filmFormats: false }): string | undefined {
   const short = tool.name === "make_ugc" ? `${ugcRouteLine(guides.ad, guides.filmFormats)} ${LISTED_DESCRIPTIONS.make_ugc} ${adMethodPointer(guides.ad)}`
     : tool.name === "generate_video" ? withRoute(LISTED_DESCRIPTIONS.generate_video!, generateVideoRoute(guides)) : LISTED_DESCRIPTIONS[tool.name];
-  if (short === undefined) return tool.description;
+  if (short === undefined) return Object.values(LISTED_PARTS).reduce<string | undefined>((text, [long, brief]) => text?.replaceAll(long, () => brief), tool.description);
   const price = priceLine(tool.name, prices);
   return price !== null && tool.description?.endsWith(price) ? `${short} ${price}` : short;
 }

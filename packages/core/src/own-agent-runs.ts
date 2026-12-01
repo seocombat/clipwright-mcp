@@ -251,7 +251,7 @@ export const takeCheckInput = z.strictObject({
   slot: adSlotId.optional().describe("With ad_id or cut_id: the slot of the record this take is for; on a cut record, a slot that needs a take"),
   format: z.enum(TAKE_MOTION_FORMATS).optional().describe("What the take's motion is measured against: fashion (people and clothes in " +
     "motion: fashion, lifestyle, sport) or product (a product worked in the hands); omitted, product"),
-  speed: z.boolean().optional().describe("true: also look for things hanging in the air (slow motion), same price; off by default"),
+  speed: z.boolean().optional().describe("true: also look for things hanging in the air (slow motion), at its own price, charged if it reads the whole take; off by default"),
   max_credits: maxCreditsField,
 }).refine(oneTake, ONE_TAKE)
   .superRefine((v, ctx) => {

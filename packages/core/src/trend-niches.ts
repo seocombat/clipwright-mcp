@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { CREATOR_PLATFORMS, type CreatorPlatform } from "./creator-profile.js";
 import {
-  findTrendsRequest, TREND_FREE_PAGES_PER_DAY, TREND_FRESH_OF_DESCRIPTION, TREND_LANGUAGE_DESCRIPTION, TREND_PAGE_PAID_CREDITS, TREND_PAGE_WINDOW_SECONDS,TREND_PLATFORMS, TREND_SEARCH_DEFAULT_DAYS,
+  findTrendsRequest, TREND_FREE_PAGES_PER_DAY, TREND_FRESH_OF_DESCRIPTION, TREND_LANGUAGE_DESCRIPTION, TREND_PAGE_PAID_CREDITS, TREND_PAGE_WINDOW_SECONDS, TREND_NICHE_PLATFORMS, TREND_PLATFORMS, TREND_SEARCH_DEFAULT_DAYS,
   TREND_SEARCH_MAX_DAYS, TREND_SEARCH_MAX_PAGES, TREND_SEARCH_MIN_DAYS, trendPage, trendSearchId, type FindTrendsRequest, type TrendReel,
 } from "./trend-search.js";
 import { maxCreditsField } from "./max-credits.js";
@@ -18,7 +18,7 @@ const language = z.string().regex(/^[a-z]{2}$/);
 
 export const trendNicheInput = z.strictObject({
   keywords: keywords.describe("The niche's topic in a few words, as you would search it."),
-  platform: z.enum(TREND_PLATFORMS).default("mix").describe("mix (default): TikTok and Instagram together; or one of them."),
+  platform: z.enum(TREND_NICHE_PLATFORMS).default("mix").describe("mix (default): TikTok and Instagram together; or one of them."),
   language: language.optional().describe(TREND_LANGUAGE_DESCRIPTION),
 });
 export type TrendNicheInput = z.input<typeof trendNicheInput>;
@@ -37,7 +37,7 @@ export type TrendNichesInput = z.input<typeof trendNichesInput>;
 
 export const trendNiche = z.strictObject({
   keywords: z.string(),
-  platform: z.enum(TREND_PLATFORMS),
+  platform: z.enum(TREND_NICHE_PLATFORMS),
   language: z.string().nullable(),
   primary: z.boolean().describe("True for the first: a trend search with no keywords searches it."),
 });
@@ -47,7 +47,7 @@ export const TREND_NICHE_SUGGESTIONS_MAX = 3;
 
 export const trendNicheSuggestion = z.strictObject({
   keywords: keywords.describe("The niche's words, read from a hashtag."),
-  platform: z.enum(TREND_PLATFORMS).describe("mix: a suggestion searches TikTok and Instagram together."),
+  platform: z.enum(TREND_NICHE_PLATFORMS).describe("mix: a suggestion searches TikTok and Instagram together."),
   from: z.strictObject({ platform: z.enum(CREATOR_PLATFORMS), handle: z.string().min(1).max(64) }).describe("The analysed creator whose captions carry it."),
   videos: z.number().int().nonnegative().describe("How many of that creator's analysed captions carry the hashtag."),
   took_off: z.number().int().nonnegative().describe("How many of those videos took off."),
@@ -115,7 +115,8 @@ export function suggestTrendNiches(profiles: readonly { platform: CreatorPlatfor
 
 export const findTrendsInput = z.strictObject({
   keywords: keywords.optional().describe("The topic in a few words; absent: the primary saved niche (trend_niches) with its platform and language."),
-  platform: z.enum(TREND_PLATFORMS).optional().describe("mix (default): TikTok and Instagram ranked together; or one of them."),
+  platform: z.enum(TREND_PLATFORMS).optional().describe("mix (default): TikTok and Instagram ranked together; tiktok, instagram " +
+    "or youtube (YouTube Shorts) alone."),
   language: language.optional().describe(TREND_LANGUAGE_DESCRIPTION),
   posted_within_days: z.number().int().min(TREND_SEARCH_MIN_DAYS).max(TREND_SEARCH_MAX_DAYS).optional()
     .describe(`Reels posted within this many days: ${TREND_SEARCH_MIN_DAYS} is the last 24 hours, ${TREND_SEARCH_DEFAULT_DAYS} by default, ` +

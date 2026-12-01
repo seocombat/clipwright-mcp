@@ -18,6 +18,46 @@ listed under.
 
 ## [Unreleased]
 
+## [0.88.0] - 2026-12-01
+
+### Added
+
+- `@clipwright/mcp-server/remote`: a server built with `surface` takes `extension` (`SurfaceExtension`), so its host can add
+  tools of its own and rewrite the answers of the tools the surface keeps. The `KeptToolCall` it hands the host calls a kept
+  tool and resolves to `{ args, answer }`: the arguments as that tool's schema read them, and the tool's answer.
+  `formatGetRun` and `withFailureReport` are exported too.
+- `@clipwright/mcp-server/remote`: `SurfaceExtension.meta` adds `_meta` to the kept tools it names, and `cardHtml` takes an
+  optional script for its slot, so a host can draw its own card from the same page. Without it the card's page is unchanged.
+  `cardHtml` and `CARD_MIME` are exported.
+- `@clipwright/mcp-server`: a server built with `surface: "chatgpt"` has instructions of its own, and its tool texts and answers
+  name only the tools it lists. A price row whose tool it does not list shows `tool: null` and names the quote that starts it.
+- `@clipwright/core`: a `server_error` from `parseApiFailure` keeps the `code` its body named. Its report still says
+  `http_<status>` and stays retryable.
+
+### Changed
+
+- *Server-side:* a scene made for a video (`scenes` on `make_ugc` and `make_faceless`) costs 35 credits, up from 25. A run
+  started before the change pays the price it started at. A start without `max_credits` after an older quote holds the
+  new price, so quote again before you start.
+- *Server-side:* `check_take` against the prompt costs 15 credits a verdict, up from 10. `speed: true` adds 5 credits,
+  charged only when the whole take is read. A take not read whole gets no slow-motion moments, says so and costs 15;
+  the quote says when the 5 apply. The start holds 20. A check started before the change pays 10. After the change,
+  `get_ad_guide` says a 15-second ad on the low tier fits a cap of about 500 credits, up from 450.
+- *Server-side:* a full `analyze_reference` started from 2027-01-01 00:00 UTC costs 73 to 141 credits by the reel's length,
+  up from 66 to 134. An analysis started before then pays the price it started at. Price pages and descriptions now name
+  only the current and the coming table, each with its start date.
+- *Dashboard:* the site prices a reel up to a minute at 87 credits from 2027-01-01 (80 before). The trial card names
+  both: about 30 credits are left after one free trend search, one breakdown (87 credits from 2027-01-01, 80 before)
+  and the 30-second ad, about 23 from 2027-01-01. The pack and plan cards count analyses at 87.
+
+### Fixed
+
+- `@clipwright/mcp-server`: every tool now declares `openWorldHint` along with `readOnlyHint` and `destructiveHint`. It
+  is `true` for tools that read a link you give them (a public site, reel, profile, picture or file) or search social
+  platforms, and `false` for the rest.
+- *Server-side:* `list_runs` shows a run started by `revise_run` as `revise_run`, and the `revise_run` filter finds it,
+  not the `make_faceless` filter. Before, it showed as `make_faceless`.
+
 ## [0.87.0] - 2026-11-30
 
 ### Added

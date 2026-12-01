@@ -64,6 +64,7 @@ export interface PublicRoute {
   readonly params?: Readonly<Record<string, z.ZodType>>;
   readonly optionalIdempotencyKey?: true;
   readonly billedWithoutKey?: string;
+  readonly refusals?: Readonly<Partial<Record<400 | 429, string>>>;
   readonly responses: Readonly<Partial<Record<SuccessStatus, NamedSchema | null>>> & ({ 200: unknown } | { 201: unknown } | { 202: unknown } | { 204: unknown });
 }
 export interface ExcludedRoute { readonly exposure: "excluded"; readonly reason: string }
@@ -100,6 +101,12 @@ const RUN = { id: runId };
 const ACTOR = { id: personalActorId };
 const ASSET = { id: assetId };
 const PLAN = { id: workflowId };
+const KEYLESS_QUOTE_REFUSALS = {
+  400: "An Authorization header was sent (key_not_accepted_here: use the keyed quote), or a field names something of an account " +
+    "(requires_api_key), or the body is not a valid request. Nothing was charged.",
+  429: "Too many quotes without a key, from this address or in all, or too many at once; retry after Retry-After seconds or quote " +
+    "with your key. Nothing was charged.",
+} as const;
 const openApiDocumentShape = z.looseObject({ openapi: z.string(), info: z.looseObject({}), paths: z.record(z.string(), z.unknown()) });
 
 export const OPENAPI_ROUTES: Readonly<Record<string, OpenApiRoute>> = {
@@ -146,6 +153,15 @@ export const OPENAPI_ROUTES: Readonly<Record<string, OpenApiRoute>> = {
     responses: { 200: named("PublicSkills", publicSkillsResponse) } },
   "GET /v1/public/prices": { exposure: "public", operationId: "listPrices", tag: "Catalogs", anonymous: true,
     responses: { 200: named("Prices", pricesResponse) } },
+  "POST /v1/public/skills/make_faceless/quote": { exposure: "public", operationId: "quoteMakeFacelessWithoutKey", tag: "Skills", anonymous: true,
+    refusals: KEYLESS_QUOTE_REFUSALS, body: named("MakeFacelessInput", serverFacelessInput),
+    responses: { 200: named("FacelessQuote", facelessQuoteResponse) } },
+  "POST /v1/public/skills/generate_image/quote": { exposure: "public", operationId: "quoteImageWithoutKey", tag: "Skills", anonymous: true,
+    refusals: KEYLESS_QUOTE_REFUSALS, body: named("GenerateImageRequest", generateImageRequest),
+    responses: { 200: named("GenerationQuote", generationQuote) } },
+  "POST /v1/public/skills/generate_video/quote": { exposure: "public", operationId: "quoteVideoWithoutKey", tag: "Skills", anonymous: true,
+    refusals: KEYLESS_QUOTE_REFUSALS, body: named("GenerateVideoRequest", generateVideoRequest),
+    responses: { 200: named("GenerationQuote", generationQuote) } },
   "GET /v1/actors": { exposure: "public", operationId: "listActors", tag: "Actors", responses: { 200: named("Actors", actorsResponse) } },
   "GET /v1/public/actor-previews/{actor_id}/{version}/{file}": { exposure: "excluded",
     reason: "A PNG that list_actors and quotes link to; a client loads it as a picture, not as a JSON operation." },
@@ -405,6 +421,10 @@ export function buildOpenApiDocument() {
     if (!route.anonymous) {
       responses["401"] = { $ref: "#/components/responses/Unauthorized" };
       responses["429"] = { $ref: "#/components/responses/RateLimited" };
+    }
+    for (const [status, description] of Object.entries(route.refusals ?? {})) {
+      responses[status] = { description, content: { "application/json": { schema: { $ref: `${SCHEMA_REF}ErrorEnvelope` } } },
+        ...(status === "429" && { headers: { "Retry-After": { schema: { type: "integer", minimum: 0 }, description: "Seconds until a retry can succeed." } } }) };
     }
     responses.default = { $ref: "#/components/responses/Error" };
     const body = route.body === undefined ? undefined : "mediaTypes" in route.body

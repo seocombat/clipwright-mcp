@@ -14,7 +14,7 @@ export const LIST_RUNS_DESCRIPTION = `Free. This account's runs, newest first, $
 export function registerRunListTool(server: McpServer, client: ClipwrightClient): void {
   server.registerTool("list_runs", {
     title: "List runs",
-    annotations: { readOnlyHint: true, destructiveHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: LIST_RUNS_DESCRIPTION,
     inputSchema: {
       kind: z.string().min(1).optional().describe("A tool name, such as make_faceless"),

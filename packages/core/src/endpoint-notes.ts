@@ -157,6 +157,15 @@ export const ENDPOINT_NOTES: Readonly<Record<string, string>> = {
     "Prices a make_faceless call with this input. Charges nothing.",
   "POST /v1/skills/make_faceless/run":
     "Starts a faceless video run and answers at once with a run_id. Poll the run for the result.",
+  "POST /v1/public/skills/make_faceless/quote":
+    "Prices a make_faceless call without a key: the same body and answer as the keyed quote, for a new account. Charges nothing. " +
+    "Send no Authorization header here; fields that name your own uploads, assets, runs or mascots need the keyed quote.",
+  "POST /v1/public/skills/generate_image/quote":
+    "Prices one image without a key: the same body and answer as the keyed quote, for a new account. Charges nothing. " +
+    "Send no Authorization header here; references to your own pictures need the keyed quote.",
+  "POST /v1/public/skills/generate_video/quote":
+    "Prices one clip without a key: the same body and answer as the keyed quote, for a new account. Charges nothing. " +
+    "Send no Authorization header here; frames and references from your own pictures need the keyed quote.",
   "GET /v1/generations/models":
     "The models generate_image and generate_video take, with their measured modes, aspect ratios, resolutions, durations, output size and credits per image or per second. Free. While generations are closed it answers generations_disabled.",
   "POST /v1/skills/generate_image/quote":

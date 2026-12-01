@@ -81,6 +81,26 @@ export function authThrottledBody(args: {
   });
 }
 
+export function keylessQuoteLimitedBody(args: {
+  limit: number;
+  windowSeconds: number;
+  retryAfterSeconds: number;
+  scope: "address" | "service" | "in_flight";
+}): RateLimitedError {
+  const what = args.scope === "address"
+    ? `Too many quotes without a key from this address: ${args.limit} per ${args.windowSeconds} seconds.`
+    : "Too many quotes without a key right now.";
+  return rateLimitedError.parse({
+    error: {
+      code: "rate_limited",
+      message: `${what} Retry in ${args.retryAfterSeconds} seconds, or quote with your API key. Nothing was charged.`,
+      limit: args.limit,
+      window_seconds: args.windowSeconds,
+      retry_after_seconds: args.retryAfterSeconds,
+    },
+  });
+}
+
 export const ACTOR_LIMIT_WINDOW_SECONDS = 86_400;
 export const ACTOR_LIMIT_KINDS = ["creations", "prompt_refusals", "unusable_portraits"] as const;
 export type ActorLimitKind = (typeof ACTOR_LIMIT_KINDS)[number];

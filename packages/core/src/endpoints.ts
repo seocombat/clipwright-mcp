@@ -33,6 +33,12 @@ export const WORKFLOW_REVISIONS_PATH = "/v1/workflow-plans/:id/revisions";
 export const WORKFLOW_APPROVE_PATH = "/v1/workflow-plans/:id/approve";
 export const WORKFLOW_QUOTE_PATH = "/v1/workflow-plans/:id/quote";
 export const WORKFLOW_RUN_PATH = "/v1/workflow-plans/:id/run";
+export const KEYLESS_QUOTE_PATHS = {
+  make_faceless: "/v1/public/skills/make_faceless/quote",
+  generate_image: "/v1/public/skills/generate_image/quote",
+  generate_video: "/v1/public/skills/generate_video/quote",
+} as const;
+export type KeylessQuoteSkill = keyof typeof KEYLESS_QUOTE_PATHS;
 export const OPENAPI_PATH = "/openapi.json";
 
 export interface ApiEndpoint {
@@ -71,6 +77,8 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
   { method: "POST", path: "/v1/skills/make_ugc/run", billed: true, onQuickstart: true, jsonBody: true, cabinet: false, mcp: true },
   { method: "GET", path: "/v1/public/skills", billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: false },
   { method: "GET", path: PRICES_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: false },
+  ...Object.values(KEYLESS_QUOTE_PATHS).map((path): ApiEndpoint =>
+    ({ method: "POST", path, billed: false, onQuickstart: false, jsonBody: true, cabinet: false, mcp: false })),
   { method: "GET", path: "/v1/actors", billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
   { method: "GET", path: ACTOR_PREVIEW_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: false },
   { method: "DELETE", path: "/v1/actors/:id", billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },

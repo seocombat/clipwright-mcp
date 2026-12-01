@@ -315,6 +315,14 @@ Every paid tool has a free quote that reserves nothing. Show the user the
 credits and start the paid call only after they agree. Take prices from the
 quote or `list_prices`, never from memory or this page: they change.
 
+Before the user has a key, you can still price a faceless video, an image or a
+clip over REST: send the body of `quote_faceless`, `quote_image` or `quote_video`
+to `POST /v1/public/skills/make_faceless/quote`, `/v1/public/skills/generate_image/quote`
+or `/v1/public/skills/generate_video/quote` with no Authorization header. The
+answer is for a new account; quote again with the key before any run. To price
+an ad made of clips, price its pictures and clips there and take the voice and
+the edit from the public price list (`GET /v1/public/prices`).
+
 | What | Free quote | Paid call | Poll with | The result |
 |---|---|---|---|---|
 | UGC video with a presenter | `quote_ugc` | `make_ugc` | `get_run` | `video_url` |

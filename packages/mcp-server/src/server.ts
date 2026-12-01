@@ -114,7 +114,7 @@ import {
   FAILED_STATE,
 } from "@clipwright/core";
 import { failedRepeatNote, formatGetRun, type McpToolResponse, RUN_WAIT_MAX_SECONDS, withFailureReport } from "./format.js";
-import { facelessQuoteMarkdown, RUN_DISPLAY_HINT, ugcQuoteMarkdown } from "./run-display.js";
+import { facelessQuoteMarkdown, RUN_DISPLAY_HINT, ugcQuoteMarkdown, wayLines } from "./run-display.js";
 import { registerWorkflowTools } from './workflow-tools.js';
 import { registerFilmDraftTools } from "./film-tools.js";
 import { registerRunListTool } from "./run-list-tool.js";
@@ -124,7 +124,9 @@ import { advertiseSlimTools, describeTool } from "./advertised-schema.js";
 import { adMethodPointer, generateVideoRoute, ugcRouteLine, withRoute } from "./listed-texts.js";
 import { answerInvalidArguments, answerUnknownTools } from "./invalid-arguments.js";
 import { registerPrompts } from "./prompts.js";
-import { cardMeta, registerCard, type CardOptions } from "./card.js";
+import { cardMeta, cardQuoteAnswer, declaresUi, registerCard, type CardOptions } from "./card.js";
+import { extendSurface, keepSurfaceTools, type Surface, type SurfaceExtension, tellSurfaceList } from "./surface.js";
+import { CHATGPT_INSTRUCTIONS } from "./surface-texts.js";
 
 function ugcKeyRefusal(key: string): string {
   const rejected = rejectedFields({ [key]: true })[0]?.message;
@@ -147,6 +149,8 @@ export interface CreateServerOptions {
   adGuide?: boolean;
   facelessDiy?: boolean;
   cards?: CardOptions;
+  surface?: Surface;
+  extension?: SurfaceExtension;
 }
 
 export const GET_AD_GUIDE_DESCRIPTION = "Free. Read this first for an ad, a product video, a UGC video or a testimonial: section workflow " +
@@ -308,11 +312,17 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
   const listed = (tool: string): boolean => tool in ((server as unknown as { _registeredTools?: Record<string, object> })._registeredTools ?? {});
   const ugcRoute = ugcRouteLine(options.adGuide === true, ownAgent && options.facelessDiy === true);
   const server = new McpServer({ name: "clipwright", title: MCP_SERVER_TITLE, version: packageVersion(),
-    icons: MCP_SERVER_ICONS.map(icon => ({ ...icon, sizes: [...icon.sizes] })) }, { instructions: mcpServerInstructions({ ownAgent,
-    explainer: options.explainer === true, adGuide: options.adGuide, facelessDiy: ownAgent && options.facelessDiy === true }) });
+    icons: MCP_SERVER_ICONS.map(icon => ({ ...icon, sizes: [...icon.sizes] })) }, { instructions: options.surface === "chatgpt"
+    ? CHATGPT_INSTRUCTIONS : mcpServerInstructions({ ownAgent, explainer: options.explainer === true, adGuide: options.adGuide,
+      facelessDiy: ownAgent && options.facelessDiy === true }) });
   answerInvalidArguments(server);
   if (options.cards !== undefined) registerCard(server, options.cards);
   const card = cardMeta(options.cards !== undefined);
+  const drawsCard = (): boolean => {
+    if (options.cards === undefined) return false;
+    const declared = server.server.getClientCapabilities();
+    return declared === undefined ? options.cards.uiClient === true : declaresUi(declared);
+  };
   registerWorkflowTools(server, client, prices);
   if (ownAgent) registerFilmDraftTools(server, client, {}, options.adGuide === true, options.facelessDiy === true, card);
 
@@ -321,7 +331,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     {
       ...card,
       title: "Make a talking-actor video",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
       description: priced("make_ugc",`${ugcRoute} ${MAKE_UGC_DESCRIPTION} ${MAKE_UGC_AGENT_PROTOCOL} ${adMethodPointer(options.adGuide === true)}`),
       inputSchema: ugcTool.extend(agentRetryShape),
     },
@@ -337,7 +347,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "get_run",
     {
       title: "Get run status",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Check the status of a video generation started by make_ugc or make_faceless, or of a generate_image or " +
         `generate_video run. ${thirdPartyData("a reference reel")} ` +
@@ -362,7 +372,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "get_run_shots",
     {
       title: "Get the shots of a run",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Read the shots of a video made by make_faceless or make_ugc. Pass the run_id. Free and read-only: " +
         "it changes nothing and starts nothing. With planned=true the answer holds the frame size, the frame " +
@@ -385,7 +395,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "delete_run_media",
     {
       title: "Delete a run's files",
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       description: DELETE_RUN_MEDIA_DESCRIPTION,
       inputSchema: { run_id: runId },
     },
@@ -411,7 +421,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "quote_revision",
     {
       title: "Quote a revision of a run",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Price a revision of a run without spending credits: what it would change (summary) and what it costs " +
         `(billing.total_credits). Pass run_id and exactly one of changes or document, the same as revise_run. ${REVISION_CHARGE_TEXT} While paid edits are ` +
@@ -428,7 +438,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "revise_run",
     {
       title: "Revise a run",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: priced("revise_run",
         "Start a revision of a run made by make_faceless (paid): a new run that renders the video again with the " +
         "shots you change, by changes (a shot and what to generate for it) or by document (the whole edited " +
@@ -456,7 +466,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "quote_candidate",
     {
       title: "Quote a shot candidate",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Price one shot candidate of a run without spending credits: one picture or clip made for one shot, to keep " +
         "or discard in a revision. Pass run_id, shot_id and operation, the same as create_candidate; the answer names " +
@@ -474,7 +484,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "create_candidate",
     {
       title: "Make a shot candidate",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: priced("create_candidate",
         "Make a shot candidate of a run made by make_faceless (paid): a new run of skill edit_shot that generates one " +
         `picture or clip for one shot, to keep or discard in a later revision. ${CANDIDATE_CHARGE_TEXT} ${REPEAT_TEXT("take 2")} ` +
@@ -510,7 +520,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "list_generation_models",
     {
       title: "List generation models",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "List the models generate_image and generate_video take, each with its modes, aspect ratios, resolutions, " +
         "durations, output width and height, and unit_credits: credits per image, or per second of a clip. Only measured " +
@@ -526,7 +536,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "quote_image",
     {
       title: "Quote an image",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Price one generate_image call without spending credits: its credits (one image at its model's unit_credits), " +
         `its width and height, and warnings. ${quoteTerms}`,
@@ -541,7 +551,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "generate_image",
     {
       title: "Generate an image",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: priced("generate_image",
         "Generate one image from a prompt (paid): a new run of skill generate_image, charged the quoted credits per image " +
         "once it is delivered. Poll get_run; once it succeeded, generation.url is the image and its run_id can be a reference of a later generation. " + generationTerms),
@@ -555,7 +565,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "quote_video",
     {
       title: "Quote a clip",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Price one generate_video call without spending credits: its credits (unit_credits per second of duration_s), " +
         `its width and height, and warnings. ${shotGuide} A reference is as quote_image states it. ${closedTerms}`,
@@ -570,7 +580,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "generate_video",
     {
       title: "Generate a clip",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: priced("generate_video", withRoute(
         "Generate one clip (silent unless audio: true) from a prompt or a shot, as quote_video explains (paid). It is a new run of skill " +
         "generate_video, charged unit_credits per second of duration_s " +
@@ -588,7 +598,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "quote_upscale",
     {
       title: "Quote an upscale",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: UPSCALE_QUOTE_DESCRIPTION,
       inputSchema: upscaleTool,
     },
@@ -601,7 +611,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "upscale",
     {
       title: "Upscale",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: priced("upscale", `${UPSCALE_DESCRIPTION} ${generationTerms}`),
       inputSchema: upscaleRunTool,
     },
@@ -614,7 +624,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     {
       ...card,
       title: "Quote a video",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
       description:
         `${ugcRoute} Estimate the credit cost of a make_ugc call without spending credits; show the user the price and wait for their ` +
         `go-ahead before make_ugc. ${AGENT_RULES.estimate} ` +
@@ -626,7 +636,9 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     async (args) =>
       withFailureReport(async () => {
         const quote = await client.quoteUgc(args as MakeUgcInputArgs);
-        return { content: [{ type: "text", text: JSON.stringify({ ...quote, display_markdown: ugcQuoteMarkdown(quote), display_hint: RUN_DISPLAY_HINT }) }] };
+        const full = { ...quote, display_markdown: ugcQuoteMarkdown(quote), display_hint: RUN_DISPLAY_HINT };
+        if (drawsCard()) return cardQuoteAnswer(full, "Ask the user for the go-ahead to run make_ugc with these arguments, or what to change.");
+        return { content: [{ type: "text", text: JSON.stringify(full) }] };
       }),
   );
 
@@ -634,7 +646,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "upload_image",
     {
       title: "Upload an image",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
       description: UPLOAD_IMAGE_DESCRIPTION,
       inputSchema: {
         path: z.string().min(1).optional()
@@ -668,7 +680,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "create_upload",
     {
       title: "Create an upload",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: CREATE_UPLOAD_DESCRIPTION,
       inputSchema: {
         media_type: z.enum(UPLOAD_MEDIA_TYPES).optional().describe("With bytes and sha256: a presigned PUT; omit all three for a page link"),
@@ -694,7 +706,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "get_upload",
     {
       title: "Get an upload",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: GET_UPLOAD_DESCRIPTION,
       inputSchema: { upload_id: uploadId },
     },
@@ -707,7 +719,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "delete_upload",
     {
       title: "Delete an upload",
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       description: DELETE_UPLOAD_DESCRIPTION,
       inputSchema: { upload_id: uploadId },
     },
@@ -722,7 +734,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "create_asset",
     {
       title: "Create an asset",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
       description: CREATE_ASSET_DESCRIPTION,
       inputSchema: {
         source: z.union([...assetSource.options, z.strictObject({ path: z.string().min(1)
@@ -761,7 +773,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "list_assets",
     {
       title: "List assets",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: LIST_ASSETS_DESCRIPTION,
       inputSchema: {
         role: z.enum(ASSET_ROLES).optional(),
@@ -793,7 +805,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "get_asset",
     {
       title: "Get an asset",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: GET_ASSET_DESCRIPTION,
       inputSchema: { asset_id: assetId },
     },
@@ -811,7 +823,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "update_asset",
     {
       title: "Rename an asset",
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       description: UPDATE_ASSET_DESCRIPTION,
       inputSchema: { asset_id: assetId, name: createAssetRequest.shape.name.optional(), role: z.enum(ASSET_ROLES).optional() },
     },
@@ -822,7 +834,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "delete_asset",
     {
       title: "Delete an asset",
-      annotations: { readOnlyHint: false, destructiveHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
       description: DELETE_ASSET_DESCRIPTION,
       inputSchema: { asset_id: assetId },
     },
@@ -836,7 +848,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "quote_analysis",
     {
       title: "Quote a reference analysis",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: QUOTE_ANALYSIS_DESCRIPTION,
       inputSchema: analyzeReferenceRequest.shape,
     },
@@ -849,7 +861,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "analyze_reference",
     {
       title: "Analyse a reference ad",
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
       description: priced("analyze_reference", ANALYZE_REFERENCE_DESCRIPTION),
       inputSchema: analyzeReferenceRequest.shape,
     },
@@ -862,7 +874,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "get_reference_analysis",
     {
       title: "Get a reference analysis",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: GET_REFERENCE_ANALYSIS_DESCRIPTION,
       inputSchema: { analysis_id: referenceAnalysisId, ...readQuery,
         frames_as: z.enum(["links", "images"]).optional().describe(`images: also return up to ${MAX_INLINE_FRAMES} key frames as images in this answer`),
@@ -880,7 +892,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "quote_creator_profile",
     {
       title: "Quote a creator profile",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: QUOTE_CREATOR_PROFILE_DESCRIPTION,
       inputSchema: analyzeCreatorRequest.shape,
     },
@@ -893,7 +905,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "analyze_creator",
     {
       title: "Profile a creator",
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
       description: priced("analyze_creator", ANALYZE_CREATOR_DESCRIPTION),
       inputSchema: analyzeCreatorRequest.shape,
     },
@@ -910,7 +922,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "get_creator_profile",
     {
       title: "Get a creator profile",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: GET_CREATOR_PROFILE_DESCRIPTION,
       inputSchema: { profile_id: creatorProfileId, wait_seconds: creatorProfileQueryWait },
     },
@@ -923,7 +935,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "quote_trends",
     {
       title: "Quote a trend search",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: QUOTE_TRENDS_DESCRIPTION,
       inputSchema: findTrendsInput.shape,
     },
@@ -935,7 +947,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "find_trends",
     {
       title: "Find trending reels on a topic",
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
       description: priced("find_trends", FIND_TRENDS_DESCRIPTION),
       inputSchema: { ...findTrendsInput.shape, sort: trendSort.optional() },
     },
@@ -952,7 +964,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "get_trend_search",
     {
       title: "Get a trend search",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: GET_TREND_SEARCH_DESCRIPTION,
       inputSchema: { search_id: trendSearchId, wait_seconds: trendSearchQuery.shape.wait_seconds, sort: trendSort.optional() },
     },
@@ -964,7 +976,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
   );
   server.registerTool("trend_niches", {
     title: "Read or save the trend niches",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: TREND_NICHES_DESCRIPTION,
     inputSchema: { niches: trendNichesInput.shape.niches.optional() },
   }, async ({ niches }) => withFailureReport(async () => ({
@@ -974,7 +986,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "delete_creator_profile",
     {
       title: "Delete a creator profile",
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       description: DELETE_CREATOR_PROFILE_DESCRIPTION,
       inputSchema: { profile_id: creatorProfileId },
     },
@@ -987,7 +999,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "list_voices",
     {
       title: "List voices",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "List the voices for the `voice` field of make_ugc, or of make_faceless with skill=make_faceless. " +
         "Without `skill` the list holds the make_ugc voices only. Each voice names in `skill` the one skill that speaks it; " +
@@ -1018,7 +1030,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "list_template_sounds",
     {
       title: "List template sounds",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "List the sounds make_ugc templates play, by beat: where each beat plays, its default and every name it takes. " +
         "A run plays the defaults; template_sounds { beat: name } swaps a beat's sound, and template_sounds=false plays none. " +
@@ -1036,7 +1048,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "list_moves",
     {
       title: "List moves",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "The catalogue of moves: motion and graphics to put on lines of a script, for make_ugc, make_faceless and plan_reference_remake " +
         "moves. Filter by beat (hook, problem, demo, proof, social_proof, offer, cta, transition), content (what the line has: number, list, " +
@@ -1052,7 +1064,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("list_actors", {
     title: "List actors",
-    annotations: { readOnlyHint: true, destructiveHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: "List saved Clipwright actors with stable IDs, gender, age and verified image formats. Choose actor_id for quote_ugc and make_ugc. preview_url is the actor's picture; a personal actor's expires, so list again for a fresh one; actor IDs remain reusable. actor_id is not combined with image or actor_gender. Without voice, the actor speaks the default voice of their gender.",
     inputSchema: {},
   }, async () => withFailureReport(async () => ({
@@ -1061,7 +1073,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("get_actor_defaults", {
     title: "Get actor B-roll default",
-    annotations: { readOnlyHint: true, destructiveHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: "Read this account actor's saved B-roll default; set_actor_defaults' broll_policy says what each value does.",
     inputSchema: { actor_id: z.string().min(1) },
   }, async ({ actor_id }) => withFailureReport(async () => ({
@@ -1070,7 +1082,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("set_actor_defaults", {
     title: "Set actor B-roll default",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: "Save this account actor's B-roll default without spending credits; broll_policy says what each value does.",
     inputSchema: { actor_id: z.string().min(1), ...actorDefaultsInput.shape },
   }, async ({ actor_id, ...input }) => withFailureReport(async () => ({
@@ -1100,7 +1112,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("brand_kit", {
     title: "Read or save the brand kit",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: `Free. ${thirdPartyData("a site")} ` + "With neither field: the saved design (used when a video names none), the saved script voice, our looks and faces. " +
       "design, voice: the one to save; the other stays as saved, and voice {} clears the voice. Read voice before you write " +
       "a script: when a call passes none, the server takes its banned phrases out, adds its sign-off and names both in warnings[]. " +
@@ -1136,7 +1148,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "create_actor",
     {
       title: "Create a personal actor",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: priced("create_actor", CREATE_ACTOR_DESCRIPTION),
       inputSchema: { ...createActorInputShape, ...agentRetryShape },
     },
@@ -1152,7 +1164,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "quote_actor",
     {
       title: "Quote a personal actor",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Estimate the credit cost of create_actor without spending credits. Call this first and show the " +
         "price before create_actor: each requested format is a separate charged image, except a portrait from your own " +
@@ -1171,7 +1183,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     {
       ...card,
       title: "Make a faceless video",
-      annotations: { readOnlyHint: false, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
       description: priced("make_faceless", `${MAKE_FACELESS_DESCRIPTION} ${MAKE_FACELESS_AGENT_PROTOCOL}`),
       inputSchema: offeredFacelessInput.extend(agentRetryShape),
     },
@@ -1186,8 +1198,9 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
   server.registerTool(
     "quote_faceless",
     {
+      ...card,
       title: "Quote a faceless video",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Estimate the credit cost of make_faceless without spending credits; show the user the price and wait for their go-ahead " +
         `before make_faceless. ${AGENT_RULES.ceiling} It names the resolution and the narration voice. It can also name the other ` +
@@ -1202,7 +1215,11 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
         const { alternatives: _all, ...rest } = answer;
         const quote = served.length > 1 ? { ...rest, alternatives: served } : rest;
         const shown = facelessQuoteMarkdown(quote, { styleReference: input.style_reference !== undefined });
-        return { content: [{ type: "text", text: JSON.stringify({ ...quote, display_markdown: shown, display_hint: RUN_DISPLAY_HINT }) }] };
+        const full = { ...quote, display_markdown: shown, display_hint: RUN_DISPLAY_HINT };
+        if (drawsCard()) return cardQuoteAnswer(full, served.length > 1 ? "Ask the user which way to take, then follow it; for still pictures, " +
+          "ask for the go-ahead to run make_faceless with these arguments." : "Ask the user for the go-ahead to run make_faceless with these arguments, or what to change.",
+        wayLines(quote));
+        return { content: [{ type: "text", text: JSON.stringify(full) }] };
       }),
   );
 
@@ -1210,7 +1227,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "delete_actor",
     {
       title: "Delete a personal actor",
-      annotations: { readOnlyHint: false, destructiveHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
       description:
         "Delete a personal actor of this account by actor_id. Videos already made with it stay as they are, " +
         "and new runs can no longer use it. An actor used by a run that has not finished is refused until that " +
@@ -1226,7 +1243,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("get_account", {
     title: "Get account credits",
-    annotations: { readOnlyHint: true, destructiveHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description:
       "Read this account's credits. Free, spends nothing. debt_credits above zero means make_ugc " +
       "is refused with debt_outstanding whatever the balance, until the account buys credits; " +
@@ -1245,7 +1262,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
   if (options.adGuide === true) {
     server.registerTool("get_ad_guide", {
       title: "Read the ad guide",
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: GET_AD_GUIDE_DESCRIPTION,
       inputSchema: adGuideQuery.shape,
     }, async (query) => withFailureReport(async () => ({
@@ -1255,7 +1272,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("list_prices", {
     title: "List prices",
-    annotations: { readOnlyHint: true, destructiveHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description:
       "List what every Clipwright tool costs in credits. Free, spends nothing. Each entry names the tool, its REST route " +
       "and its price: lines of credits per unit (call, second of video, second the presenter is in the video, image, clip, second of " +
@@ -1268,7 +1285,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("send_feedback", {
     title: "Send feedback",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: SEND_FEEDBACK_DESCRIPTION,
     inputSchema: feedbackRequest.shape,
   }, async (request) => withFailureReport(async () => ({
@@ -1277,7 +1294,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("describe_tool", {
     title: "Describe a tool",
-    annotations: { readOnlyHint: true, destructiveHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: DESCRIBE_TOOL_DESCRIPTION,
     inputSchema: {
       tool: z.string().min(1).describe("The tool's name, such as quote_ugc."),
@@ -1290,8 +1307,13 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       : { content: [{ type: "text", text: JSON.stringify(described) }] };
   });
 
-  registerPrompts(server, listed);
+  if (options.surface === undefined) registerPrompts(server, listed);
+  else {
+    keepSurfaceTools(server, options.surface);
+    if (options.extension !== undefined) extendSurface(server, options.extension);
+  }
   answerUnknownTools(server);
   const fullList = advertiseSlimTools(server, prices);
+  if (options.surface !== undefined) tellSurfaceList(server);
   return server;
 }

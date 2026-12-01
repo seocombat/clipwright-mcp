@@ -91,6 +91,15 @@ const RAISES: Readonly<Record<string, (add: RouteAddOn) => string>> = {
   quote_film_hero: add => `a new hero +${credits(add.credits_each)}`,
 };
 
+export function wayLines(quote: FacelessQuoteResponse): string[] {
+  const ways = quote.alternatives ?? [];
+  return ways.length < 2 ? [] : ["Ways to make this video:", ...ways.map(way => {
+    const route = FACELESS_ROUTES.find(one => one.route === way.route)!;
+    const price = way.route === "pictures" ? `${credits(way.from)} credits, this quote` : `starts at ${credits(way.from)} credits`;
+    return `- ${route.name} (${route.tool}): ${price}${way.available ? "" : `; not available: ${way.reason ?? "not on this account"}`}`;
+  })];
+}
+
 function routeLines(quote: FacelessQuoteResponse, styleReference: boolean | undefined): string[] {
   const length = seconds(quote.outputFrames / FACELESS_FPS);
   const ways = (quote.alternatives ?? []).map(way => {

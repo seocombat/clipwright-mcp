@@ -23,10 +23,13 @@ export const REFERENCE_ANALYSIS_VERSION = 2;
 
 export const REFERENCE_DATA_CREDITS = 10;
 
-export interface ReferenceAnalysisTariff { readonly name: string; readonly from: string; readonly stepSeconds: number; readonly credits: readonly number[] }
+export interface ReferenceAnalysisTariff {
+  readonly name: string; readonly from: string; readonly stepSeconds: number; readonly credits: readonly number[]; readonly superseded?: true;
+}
 export const REFERENCE_ANALYSIS_TARIFFS: readonly ReferenceAnalysisTariff[] = [
-  { name: "analysis-length-v1", from: "2026-11-22T00:00:00.000Z", stepSeconds: 30, credits: [37, 44, 51, 58, 65, 72] },
+  { name: "analysis-length-v1", from: "2026-11-22T00:00:00.000Z", stepSeconds: 30, credits: [37, 44, 51, 58, 65, 72], superseded: true },
   { name: "analysis-length-v2", from: "2026-12-01T00:00:00.000Z", stepSeconds: 30, credits: [66, 80, 93, 107, 120, 134] },
+  { name: "analysis-length-v3", from: "2027-01-01T00:00:00.000Z", stepSeconds: 30, credits: [73, 87, 100, 114, 127, 141] },
 ];
 export const referenceAnalysisTariff = (name: string): ReferenceAnalysisTariff | null =>
   REFERENCE_ANALYSIS_TARIFFS.find((tariff) => tariff.name === name) ?? null;
@@ -47,8 +50,9 @@ export const referenceAnalysisLikelyPrice = (tariff: ReferenceAnalysisTariff, se
   seconds > 0 ? referenceAnalysisPrice(tariff, Math.round(seconds * 1000), 1000) : null;
 export const referenceAnalysisPriceTable = (tariff: ReferenceAnalysisTariff): { up_to_s: number; credits: number }[] =>
   tariff.credits.map((credits, index) => ({ up_to_s: (index + 1) * tariff.stepSeconds, credits }));
-export const referenceAnalysisPriceRange = (): string => REFERENCE_ANALYSIS_TARIFFS.map((tariff, index) =>
-  `${tariff.credits[0]} to ${referenceAnalysisCeiling(tariff)}${index === 0 ? " credits by the reel's length" : ` ${referenceAnalysisSince(tariff)}`}`).join(", ");
+export const REFERENCE_ANALYSIS_LISTED_TARIFFS: readonly ReferenceAnalysisTariff[] = REFERENCE_ANALYSIS_TARIFFS.filter((tariff) => !tariff.superseded);
+export const referenceAnalysisPriceRange = (): string => REFERENCE_ANALYSIS_LISTED_TARIFFS.map((tariff, index) =>
+  `${tariff.credits[0]} to ${referenceAnalysisCeiling(tariff)}${index === 0 ? " credits by the reel's length" : ""} ${referenceAnalysisSince(tariff)}`).join(", ");
 export const referenceAnalysisSince = (tariff: ReferenceAnalysisTariff): string => "from " + tariff.from.slice(0, 10);
 
 export const referenceLengthUnknownNote = (ceiling: number, refusal: "max_credits" | "balance"): string => refusal === "max_credits"

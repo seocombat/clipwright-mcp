@@ -14,7 +14,7 @@ const PARTS_V2_PRESENTER_CREDITS_PER_SECOND: Readonly<Record<PresenterEngine, nu
 export const PRODUCTION_CREDITS_PER_SECOND = 1;
 export const LIVE_AVATAR_STILL_CREDITS = 400;
 export const DELIVERED_VIDEO_MINIMUM_CREDITS = 50;
-export const SCENE_CREDITS = 25;
+export const SCENE_CREDITS = 35;
 
 export const PRESENTER_ENGINE_LABELS: Readonly<Record<ShortPresenterEngine, string>> = Object.freeze({
   heygen: "presenter, HeyGen Avatar IV", omnihuman: "presenter, OmniHuman 2.0", heygen_avatar6_turbo: "presenter, HeyGen Avatar 6 Turbo",

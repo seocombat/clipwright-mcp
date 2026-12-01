@@ -9,6 +9,10 @@ import { knownPrices, offeredBy } from "./offer.js";
 
 export { BASE_PRICES, knownPrices, offeredBy } from "./offer.js";
 export { invalidArgumentsReport } from "./invalid-arguments.js";
+export { CARD_MIME, CARD_TOLD, cardHtml, declaresUi } from "./card.js";
+export { CHATGPT_SURFACE_TOOLS, type KeptToolCall, type Surface, type SurfaceAnswer, type SurfaceExtension } from "./surface.js";
+export type { McpServer } from "@modelcontextprotocol/server";
+export { formatGetRun, withFailureReport } from "./format.js";
 
 export const HOSTED_FULL_LIST_OPTIONS = { fileAccess: "refuse", ownAgent: true, adGuide: true, facelessDiy: true } as const satisfies CreateServerOptions;
 export const STDIO_FULL_LIST_OPTIONS = { ...HOSTED_FULL_LIST_OPTIONS, fileAccess: "local" } as const satisfies CreateServerOptions;

@@ -125,6 +125,7 @@ export interface ServerFailure extends WorkflowDiagnostics {
   status: number;
   message: string;
   retryAfterSeconds: number | undefined;
+  code?: string;
 }
 
 export interface ClientFailure extends WorkflowDiagnostics {
@@ -435,7 +436,7 @@ export function parseApiFailure(input: ApiFailureInput): ApiFailure {
     return { kind: "client_error", ...diagnostics, status, message, code };
   }
   if (status >= 500) {
-    return { kind: "server_error", ...diagnostics, status, message, retryAfterSeconds: headerSeconds };
+    return { kind: "server_error", ...diagnostics, status, message, retryAfterSeconds: headerSeconds, ...(code !== undefined && { code }) };
   }
   const next = generic.success ? generic.data.error.next : undefined;
   return { kind: "client_error", ...diagnostics, status, message, code, ...(next && { next }) };

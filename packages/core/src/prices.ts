@@ -15,7 +15,7 @@ import { PARTS_DURATION_TARIFF, PARTS_FACE_TARIFF, PRESENTER_CREDITS_PER_SECOND,
   SHOT_ENGINE_LABELS } from "./parts-pricing.js";
 import type { ServiceOffer } from "./service-offer.js";
 import { UPSCALE_CAPABILITIES, UPSCALE_QUOTE_PATH, UPSCALE_RUN_PATH } from "./upscale.js";
-import { REFERENCE_ANALYSIS_TARIFFS, REFERENCE_DATA_CREDITS, referenceAnalysisPriceRange, referenceAnalysisPriceTable,
+import { REFERENCE_ANALYSIS_LISTED_TARIFFS, REFERENCE_DATA_CREDITS, referenceAnalysisPriceRange, referenceAnalysisPriceTable,
   referenceAnalysisSince, type ReferenceAnalysisTariff } from "./reference-analysis.js";
 import { CREATOR_PROFILE_CREDITS, CREATOR_PROFILE_VIDEOS } from "./creator-profile.js";
 import {
@@ -24,7 +24,7 @@ import {
 import { FILM_MUSIC_BED_CREDITS, MUSIC_BED_CREDITS } from "./music.js";
 import { HERO_RUNS_PER_HOUR, OWN_FILM_EXTRA_SECOND_CREDITS, OWN_FILM_INCLUDED_SECONDS, OWN_FILM_RENDER_CREDITS, OWN_HERO_POSE_CREDITS, OWN_HERO_POSES,
   OWN_HERO_FREE_POSES_PER_DAY, OWN_HERO_FREE_POSES_WINDOW_HOURS, OWN_FREE_STILLS, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILL_CREDITS, OWN_STILLS_MAX_PER_CALL, OWN_VOICE_CREDITS_PER_SECOND, OWN_VOICE_FLOOR_CHARS_PER_SECOND, OWN_EDIT_CREDITS,
-  OWN_EDIT_MAX_SECONDS, OWN_TAKE_CHECK_CREDITS, OWN_CUT_BED_CREDITS, OWN_CUT_CREDITS, OWN_CUT_EXTRA_SECOND_CREDITS,
+  OWN_EDIT_MAX_SECONDS, OWN_TAKE_CHECK_CREDITS, OWN_TAKE_CHECK_SPEED_CREDITS, OWN_CUT_BED_CREDITS, OWN_CUT_CREDITS, OWN_CUT_EXTRA_SECOND_CREDITS,
   OWN_CUT_INCLUDED_SECONDS, OWN_CUT_MAX_NEW_SOUNDS, OWN_CUT_MAX_SECONDS, OWN_CUT_MIN_SECONDS, OWN_CUT_TAKE_SOUND_CREDITS_PER_SECOND,
   OWN_TAKE_CHECK_PICTURE_CREDITS, OWN_TAKE_CHECK_PICTURE_LONG_CREDITS, OWN_TAKE_FRAMES_MAX, TAKE_PICTURE_SHORT_TIER_SECONDS, OWN_HERO_HEAD_CREDITS,
   OWN_HERO_MAX_SPRITES, OWN_HERO_SPRITE_CREDITS, OWN_HERO_TALKING_POSES, ownAgentTermsNow,
@@ -34,7 +34,7 @@ import { CUT_PREVIEW_MAX_STILLS } from "./film-cut.js";
 export const PRICES_PATH = "/v1/public/prices";
 
 const referenceAnalysisTableText = (tariff: ReferenceAnalysisTariff, index: number): string =>
-  `${index === 0 ? "By the reel's length, " : `${referenceAnalysisSince(tariff)}, `}` +
+  `${index === 0 ? "By the reel's length " : ""}${referenceAnalysisSince(tariff)}${index === 0 ? "," : ":"} ` +
   referenceAnalysisPriceTable(tariff).map((row, at) => `${row.credits}${at === 0 ? " credits" : ""} up to ${row.up_to_s} s`).join(", ");
 
 export const PRICE_UNITS = ["call", "second", "face_second", "image", "clip", "clip_second", "still", "scene", "track"] as const;
@@ -184,9 +184,13 @@ const adDiyPrices = (): PriceEntry[] => [
     notes: `One cut of your own clips with your voice and captions, up to ${OWN_EDIT_MAX_SECONDS} s, vertical 720p. Charged only for a ` +
       "delivered cut; an edit that fails costs nothing." +
       " A library music bed is free; music made for the cut is charged only when the delivered cut carries it." }),
-  paid({ tool: "check_take", route: "POST /v1/take-checks", quote_tool: "quote_take_check", unit: "call", credits: OWN_TAKE_CHECK_CREDITS,
+  paid({ tool: "check_take", route: "POST /v1/take-checks", quote_tool: "quote_take_check",
+    lines: [{ label: null, unit: "call", credits: OWN_TAKE_CHECK_CREDITS },
+      { label: "speed: true (charged when the whole take is read)", unit: "call", credits: OWN_TAKE_CHECK_SPEED_CREDITS }],
     notes: "One of your clips judged frame by frame against the prompt it was made with: each defect with its seconds and how to repair " +
-      "it, and the clean windows. Charged only for a delivered verdict; a check that delivers no verdict costs nothing." }),
+      "it, and the clean windows. Charged only for a delivered verdict; a check that delivers no verdict costs nothing. speed: true " +
+      "is charged only when the whole take is read for slow motion; when it is not, the answer says so, lists no slow-motion moment " +
+      "and costs the verdict alone." }),
 ];
 
 const TAKE_FRAMES_PRICE: PriceEntry = { action: "take_frames", tool: "take_frames", route: "POST /v1/take-frames", variant: null,
@@ -259,7 +263,7 @@ function buildPriceList(offer: ServiceOffer, diy: DiyModesSold): PriceEntry[] {
         "on HeyGen Avatar IV. Presenter seconds are the seconds a presenter take fills, counted once over the video and rounded up; " +
         "production seconds are every second of the finished video." })] : []),
     paid({ tool: "analyze_reference", route: "POST /v1/reference-analyses", formula: referenceAnalysisPriceRange(),
-      quote_tool: "quote_analysis", notes: `${REFERENCE_ANALYSIS_TARIFFS.map(referenceAnalysisTableText).join("; ")}. ` +
+      quote_tool: "quote_analysis", notes: `${REFERENCE_ANALYSIS_LISTED_TARIFFS.map(referenceAnalysisTableText).join("; ")}. ` +
         "A link of unknown length holds the most and is charged by the length. " +
         "Held at the start and charged once the analysis succeeds; a failed one costs nothing. " +
         "Starting it again on the same asset answers the same analysis for free." }),
@@ -377,7 +381,7 @@ const ENGINE_PRICED: ReadonlySet<string> = new Set(["make_ugc"]);
 
 export const priceText = (entry: PriceEntry): string => entry.lines.length === 0 ? entry.formula ?? "" :
   entry.lines.map(lineText).join(" plus ") + (entry.minimum_credits === null ? "" : `, at least ${entry.minimum_credits}`);
-const lineText = (line: PriceEntry["lines"][number]): string => `${line.label === null ? "" : `${line.label} `}${line.credits} credits per ${UNIT_TEXT[line.unit]}`;
+const lineText = (line: PriceEntry["lines"][number]): string => `${line.label === null ? "" : `${line.label} `}${line.credits} ${line.credits === 1 ? "credit" : "credits"} per ${UNIT_TEXT[line.unit]}`;
 
 export function priceLine(tool: string, list: readonly PriceEntry[]): string | null {
   const entries = list.filter((entry) => entry.tool === tool && isPaidEntry(entry));

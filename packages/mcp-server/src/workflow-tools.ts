@@ -8,7 +8,7 @@ const json = (value: unknown): McpToolResponse => ({ content: [{ type: 'text', t
 const toolConfig = (prices: readonly PriceEntry[]) => <Name extends keyof typeof workflowToolInputs>(name: Name, title: string, readOnlyHint: boolean) => ({
     title, description: [WORKFLOW_TOOL_DESCRIPTIONS[name], priceLine(name, prices)].filter((part) => part !== null).join(' '),
     inputSchema: workflowToolInputs[name],
-    annotations: { readOnlyHint, destructiveHint: false },
+    annotations: { readOnlyHint, destructiveHint: false, openWorldHint: false },
 });
 export function registerWorkflowTools(server: McpServer, client: ClipwrightClient, prices: readonly PriceEntry[]): void {
     const config = toolConfig(prices);

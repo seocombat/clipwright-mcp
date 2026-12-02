@@ -1455,7 +1455,8 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
         note(0, `your cast (${request.cast.map(person => person.role).join(', ')})`, 'not drawn: the plan has no acting live shot, where the reference presenter gestures or reacts');
     }
     const sounded = [...new Set(motion.sounded)].map(beat => beat + 1).join(', ');
-    if ((motion.sounded.length || request.edit_sounds === true) && !native.edit_sounds) {
+    const styled = style?.(native), styleSounds = soundsOn && cutToSound() && styled?.input.edit_sounds === true;
+    if ((motion.sounded.length || request.edit_sounds === true) && !native.edit_sounds && !styleSounds) {
         note(motion.sounded[0] ?? 0, motion.sounded.length ? `the whoosh and click sounds on beats ${sounded}` : 'edit_sounds, a sound on every cut',
             !soundsOn ? (request.edit_sounds !== true ? 'none' : longForm ? 'none: edit_sounds is not available on this server' : 'none: edit_sounds needs a long-form run')
                 : !cutToSound() ? 'none: the plan has no insert, window or framing cut to sound them on'
@@ -1536,7 +1537,6 @@ export function compileReferenceRemake(input: unknown, capabilities: CapabilityP
     const unmapped = namedGaps(planBeats, [...analysed, ...notes, ...left], [...notes.slice(0, terms), ...left], notes.slice(terms));
     if (!unmapped) return { kind: 'invalid', issues: [TOO_MANY_GAPS] };
     const firstSentence = parts({ start: 0, end: words.length })[0]!;
-    const styled = style?.(native);
     const document = workflowPlanDocument.safeParse({ v: 1,
         method: { method_id: method.id, version: method.version, content_digest: method.content_digest, capability_digest: capabilities.content_digest },
         brief: { audience: request.audience ?? 'Viewers of short ads in the style of the reference',

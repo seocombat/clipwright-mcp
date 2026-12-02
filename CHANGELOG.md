@@ -18,6 +18,13 @@ listed under.
 
 ## [Unreleased]
 
+## [0.88.1] - 2026-12-02
+
+### Fixed
+
+- `@clipwright/core`: a reference remake plan whose style already plays sounds on its cuts no longer lists those sounds as
+  left out.
+
 ## [0.88.0] - 2026-12-01
 
 ### Added

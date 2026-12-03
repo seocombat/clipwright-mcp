@@ -2,7 +2,7 @@ import { z } from "zod";
 import { assetId } from "./asset-identity.js";
 import { brandStyleName } from "./brand-styles.js";
 import { FILM_MAX_BEATS, FILM_STYLES, filmBeat } from "./film-styles.js";
-import { EXPLAINER_MAX_PRODUCT_PICTURES, facelessCustomerSceneImage } from "./faceless-public.js";
+import { EXPLAINER_MAX_PRODUCT_PICTURES, facelessSceneAnchor, qualifiedImageUrl, type FacelessCustomerSceneImage } from "./faceless-public.js";
 import { MASCOT_POSES } from "./mascots.js";
 import { runId } from "./runs.js";
 import { resolvedSkillTheme, skillThemeOverrides } from "./skill-theme.js";
@@ -42,6 +42,7 @@ export const filmStoryboardEvent = z.strictObject({
   offset: z.number().min(-2).max(5).optional().describe("Seconds after the word starts; omitted, on the word"),
   what: z.string().trim().min(1).max(200).describe("What happens on screen"),
 }).refine(e => !(e.anchor !== undefined && e.offset !== undefined), "an event lands on an anchor or on its word plus offset, not both");
+export const isPauseRow = (row: { phrase: string }): boolean => /^\[[^\]]*\bpause\b[^\]]*\]$/i.test(row.phrase.trim());
 export const filmStoryboardRow = z.strictObject({
   phrase: z.string().trim().min(1).max(400).describe("The phrase's words as the voice speaks them"),
   start: z.number().min(0).max(600).describe("When the phrase starts, from the voice's word timings"),
@@ -114,11 +115,24 @@ export const filmSceneVideo = z.strictObject({
     "Lips match the film's voice only when the video was made from this same voice");
 export type FilmSceneVideo = z.infer<typeof filmSceneVideo>;
 
+export const FILM_MAX_CHARACTER_PICTURES = 8;
+export const filmSceneImage = z.strictObject({ image_url: qualifiedImageUrl, anchor: facelessSceneAnchor.optional() });
+export type FilmSceneImage = z.infer<typeof filmSceneImage>;
+export const FILM_MAX_SCENE_IMAGES = EXPLAINER_MAX_PRODUCT_PICTURES + FILM_MAX_CHARACTER_PICTURES;
+export const filmSceneImages = z.array(filmSceneImage).max(FILM_MAX_SCENE_IMAGES)
+  .refine(images => images.filter(i => !i.anchor).length <= FILM_MAX_CHARACTER_PICTURES, `at most ${FILM_MAX_CHARACTER_PICTURES} pictures with no anchor (characters)`)
+  .refine(images => images.findIndex(i => !i.anchor) === -1 || images.slice(images.findIndex(i => !i.anchor)).every(i => !i.anchor),
+    "pictures with no anchor (characters) come after the products");
+export function splitFilmImages(images: readonly FilmSceneImage[]): { products: FacelessCustomerSceneImage[]; characters: string[] } {
+  return { products: images.flatMap(i => (i.anchor ? [{ image_url: i.image_url, anchor: i.anchor }] : [])),
+    characters: images.filter(i => !i.anchor).map(i => i.image_url) };
+}
+
 export const FILM_DRAFT_CHECK_PATH = "/v1/film-drafts/:id/check";
 export const checkFilmInput = z.strictObject({
   revision: z.number().int().min(0).describe("The draft revision to check; a draft that moved on is refused with 409"),
   voice_run_id: runId.describe("A delivered make_voice run of this account: the check reads its words and length"),
-  scene_images: z.array(facelessCustomerSceneImage).max(EXPLAINER_MAX_PRODUCT_PICTURES).optional().describe("The product pictures you will send to stills and render"),
+  scene_images: filmSceneImages.optional().describe("The pictures you will send to stills and render"),
   scene_video: filmSceneVideo.optional(),
   files: z.record(z.string(), z.string().max(FILM_FILE_MAX_BYTES).nullable()).optional()
     .describe("Changes to check without saving them, as put_film_files takes them: text replaces a file, null deletes it"),

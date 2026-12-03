@@ -28,7 +28,9 @@ export const MAKE_VOICE_DESCRIPTION = `Paid per second delivered, ${OWN_VOICE_CR
   `a second, after quote_voice. One take speaks up to ${OWN_VOICE_MAX_CHARS} characters, about six minutes; tempo ${OWN_VOICE_MIN_TEMPO} to ` +
   `${OWN_VOICE_MAX_TEMPO} slows or speeds it, 1 as the voice reads. render_film and make_ugc take a ` +
   `voice of up to ${OWN_FILM_MAX_SECONDS} s. Speaks the script with a narrator and returns its words, each ` +
-  "with start and end seconds: write chunks, anchors and scenes on these timings; film_sec is how long the film on it runs. Waits up to 45 s; an " +
+  "with start and end seconds: write chunks, anchors and scenes on these timings; film_sec is how long the film on it runs. A dialogue: " +
+  "speakers gives each character its voice and text is its lines NAME: words; turns say who speaks when, and <Actor speaker=NAME> " +
+  "moves only that speaker's mouth. Waits up to 45 s; an " +
   "unfinished run names get_film_run to call.";
 export const MAKE_VOICE_CUT_DESCRIPTION = " For a faceless video, pass its cut_id (create_cut): the record takes the voice, and the delivered " +
   "voice answers next: the record's next call.";

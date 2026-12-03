@@ -4,7 +4,7 @@ import { serverUgcInputWith } from "./skills.js";
 import type { Gender } from "./default-actor.js";
 import { makeFacelessInput } from "./faceless-public.js";
 import { isFacelessVoiceName } from "./faceless-voices.js";
-import { filmVoiceInput } from "./own-agent-runs.js";
+import { filmVoiceInput, OWN_VOICE_MAX_SPEAKERS } from "./own-agent-runs.js";
 import { normalizeVoiceLabel, type CatalogFileVoice } from "./voice-catalog.js";
 import { VOICE_CATALOG } from "./voice-catalog-data.js";
 import { verifiedVoiceModels } from "./voice-verified-models.js";
@@ -82,7 +82,15 @@ export function filmVoiceRefusal(voice: string, options: { serviceVoices?: boole
 
 export function serverFilmVoiceInputWith(voiceRefusal: (voice: string) => string | undefined) {
   return filmVoiceInput.refine((input) => input.voice === undefined || voiceRefusal(input.voice) === undefined,
-    { path: ["voice"], error: (issue) => voiceRefusal((issue.input as { voice: string }).voice)! });
+    { path: ["voice"], error: (issue) => voiceRefusal((issue.input as { voice: string }).voice)! })
+    .superRefine((input, ctx) => {
+      const speakers = Object.entries(input.speakers ?? {});
+      if (speakers.length > OWN_VOICE_MAX_SPEAKERS) return;
+      for (const [name, voice] of speakers) {
+        const refusal = voiceRefusal(voice);
+        if (refusal !== undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["speakers"], message: `speaker ${name.slice(0, 24)}: ${refusal}` });
+      }
+    });
 }
 
 export function voiceGenderOf(

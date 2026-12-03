@@ -18,6 +18,39 @@ listed under.
 
 ## [Unreleased]
 
+## [0.90.0] - 2026-12-03
+
+### Added
+
+- `@clipwright/core`, `@clipwright/mcp-server`: `make_voice` and `quote_voice` take `speakers` for a dialogue: two or three
+  names, each with its own voice. `text` is then lines of `NAME: words`, and the voice run returns `turns`, which lists who
+  speaks when. In a film, `<Actor speaker=NAME>` moves only that speaker's mouth.
+- `@clipwright/core`: a film's `scene_images` takes character pictures as well as product pictures. A picture without
+  `anchor` belongs to a character (c1, c2… in order); up to eight follow the products, and `<Actor head>` names one by id.
+- `@clipwright/core`: a mascot's asset answer reports `talking_sprites`: whether its poses carry the mouth sprites the
+  voice swaps in.
+
+### Changed
+
+- `@clipwright/mcp-server`: `trend_niches`, `set_actor_defaults` and `brand_kit` are marked destructive, because each one
+  replaces a saved setting.
+
+## [0.89.0] - 2026-12-02
+
+### Added
+
+- `@clipwright/core`: a creator profile carries `median_window`, which names the author's videos its median is taken over.
+  Each multiplier in the profile's reasons and tables names that window too.
+
+### Fixed
+
+- *Server-side:* `analyze_reference` keeps the lines of a reel where several people or characters talk. It no longer
+  reads them as song lyrics and empties the transcript.
+- *Server-side:* when the voice says a name and a caption writes it, a reference's hook spells it as the caption does.
+- `@clipwright/core`: the reference display names the window and the reel count beside both multipliers to the
+  author's median.
+- *Server-side:* the film guide (`get_film_guide`) sends the storyboard once the draft exists.
+
 ## [0.88.1] - 2026-12-02
 
 ### Fixed

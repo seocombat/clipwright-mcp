@@ -26,6 +26,7 @@ export type ReferencePosition = (typeof REFERENCE_POSITIONS)[number];
 export const REFERENCE_CAMERAS = ["static", "punch_in", "zoom_out", "shake", "other"] as const;
 export const REFERENCE_TRANSITIONS = ["none", "cut", "wipe", "flash", "zoom", "other"] as const;
 export const REFERENCE_SOUND_KINDS = [...TEMPLATE_SOUND_BEATS, "music", "recorded_audio", "other"] as const;
+export const REFERENCE_WORDS_HEARD = ["speech", "lyrics", "both", "none"] as const;
 export const REFERENCE_PRESENTER_BEHAVIOURS = ["speaking", "listening", "reacting", "absent"] as const;
 export const REFERENCE_SHOT_SIZES = ["close", "medium", "wide", "full"] as const;
 export type ReferenceShotSize = (typeof REFERENCE_SHOT_SIZES)[number];
@@ -164,7 +165,7 @@ export const referenceLanguage = z.string().regex(/^[a-z]{2,3}$/).nullable()
   .describe("The spoken language the transcription detected, an ISO 639 code such as eng or ara; null when it named none.");
 export const referenceHook = z.strictObject({
   text: text(REFERENCE_PROFILE_SUMMARY_MAX_CHARS).describe(`The words that start in the first ${REFERENCE_HOOK_SECONDS} s, through the end of their sentence `
-    + `(no word starting past ${REFERENCE_HOOK_MAX_SECONDS} s); empty when none do.`),
+    + `(no word starting past ${REFERENCE_HOOK_MAX_SECONDS} s), each name as the screen spells it (spellings); empty when none do.`),
   end_s: seconds.describe("Where the hook's last word ends, else where its window does."),
   caption: text(MAX_REFERENCE_LABEL_CHARS).optional().describe("The first on-screen caption line read inside the hook's window."),
 });
@@ -188,6 +189,8 @@ const profileHead = {
 const analysisWarnings = { warnings: z.array(text(200)).max(8).optional().describe("What the analysis could not measure, such as the voice; also in warnings[].") };
 const profileTail = {
   voice: referenceVoice.optional(),
+  words_heard: z.enum(REFERENCE_WORDS_HEARD).optional()
+    .describe("What the words heard are: speech; lyrics, sung in the music while nobody in the reel speaks; both; or none."),
   presenter_framing: z.enum(PRESENTER_FRAMINGS).optional()
     .describe("full: the presenter from head to feet; wide: the top of the presenter's head is below ~35% of the frame height, with visible " +
       "room above; close otherwise."),

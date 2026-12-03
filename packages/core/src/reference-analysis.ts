@@ -28,13 +28,15 @@ export interface ReferenceAnalysisTariff {
 }
 export const REFERENCE_ANALYSIS_TARIFFS: readonly ReferenceAnalysisTariff[] = [
   { name: "analysis-length-v1", from: "2026-11-22T00:00:00.000Z", stepSeconds: 30, credits: [37, 44, 51, 58, 65, 72], superseded: true },
-  { name: "analysis-length-v2", from: "2026-12-01T00:00:00.000Z", stepSeconds: 30, credits: [66, 80, 93, 107, 120, 134] },
-  { name: "analysis-length-v3", from: "2027-01-01T00:00:00.000Z", stepSeconds: 30, credits: [73, 87, 100, 114, 127, 141] },
+  { name: "analysis-length-v2", from: "2026-12-01T00:00:00.000Z", stepSeconds: 30, credits: [66, 80, 93, 107, 120, 134], superseded: true },
+  { name: "analysis-length-v3", from: "2027-01-01T00:00:00.000Z", stepSeconds: 30, credits: [73, 87, 100, 114, 127, 141], superseded: true },
+  { name: "analysis-length-v4", from: "2026-12-01T00:00:00.000Z", stepSeconds: 30, credits: [66, 80, 93, 107, 120, 134] },
+  { name: "analysis-length-v5", from: "2027-01-01T00:00:00.000Z", stepSeconds: 30, credits: [73, 87, 100, 114, 127, 141] },
 ];
 export const referenceAnalysisTariff = (name: string): ReferenceAnalysisTariff | null =>
   REFERENCE_ANALYSIS_TARIFFS.find((tariff) => tariff.name === name) ?? null;
 export function referenceAnalysisTariffAt(at: Date): ReferenceAnalysisTariff {
-  const started = REFERENCE_ANALYSIS_TARIFFS.filter((tariff) => Date.parse(tariff.from) <= at.getTime());
+  const started = REFERENCE_ANALYSIS_TARIFFS.filter((tariff) => !tariff.superseded && Date.parse(tariff.from) <= at.getTime());
   return started.at(-1) ?? REFERENCE_ANALYSIS_TARIFFS[0]!;
 }
 export const referenceAnalysisCeiling = (tariff: ReferenceAnalysisTariff): number => tariff.credits.at(-1)!;
@@ -407,7 +409,9 @@ export const ANALYZE_REFERENCE_DESCRIPTION =
   "is refused at no charge, before its video is downloaded when the platform gives its length, and the error message names the limit. " +
   "A link becomes an analysis-only asset (asset_id in the answer; a YouTube video's cannot be read with get_asset or used by other " +
   "tools), and source carries the post's caption, author, engagement, " +
-  "the author's followers and median views with the ratio (x), the top 50 comments and their code words; a number, caption or " +
+  "the author's followers, two medians of the author's views with the post's x (ratio) to each, the post left out of both: " +
+  "author_median over the author's reels within ±30 days of it, author_recent over their 12 latest, each with its window and reel " +
+  "count (analyze_creator's x_median reads another window), the top 50 comments and their code words; a number, caption or " +
   "author the platform did not give is null and named in warnings. A YouTube video link (youtube.com/shorts/<id>, watch?v=<id>, " +
   "youtu.be/<id> or an embed) is read at reduced resolution, so small on-screen text and graphics may be missed; for a full read, " +
   "upload its MP4 with create_asset and pass its asset_id. Its source has no comment count, top comments or code words, and no " +

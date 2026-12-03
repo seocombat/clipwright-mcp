@@ -9,7 +9,7 @@ import {
 
 import { CHECK_CUT_DESCRIPTION, CHECK_TAKE_DESCRIPTION, CHECK_TAKE_PICTURE_DESCRIPTION, CREATE_CUT_DESCRIPTION, MAKE_FILM_HERO_DESCRIPTION,
   MAKE_VOICE_CUT_DESCRIPTION, MAKE_VOICE_DESCRIPTION, PREVIEW_CUT_DESCRIPTION, PREVIEW_STILLS_DESCRIPTION, QUOTE_EDIT_DESCRIPTION,
-  QUOTE_TAKE_CHECK_DESCRIPTION, RENDER_CUT_DESCRIPTION, RENDER_EDIT_DESCRIPTION, RENDER_FILM_DESCRIPTION, REPEAT_RUN,
+  QUOTE_TAKE_CHECK_DESCRIPTION, QUOTE_VOICE_DESCRIPTION, RENDER_CUT_DESCRIPTION, RENDER_EDIT_DESCRIPTION, RENDER_FILM_DESCRIPTION, REPEAT_RUN,
   TAKE_FRAMES_DESCRIPTION } from "./film-tools.js";
 
 
@@ -46,7 +46,9 @@ export function ugcRouteLine(adGuide: boolean, filmGuide: boolean): string {
 
 export const LISTED_DESCRIPTIONS: Record<string, string> = {
   analyze_reference: "Break down any reel or ad into a reference_profile: the spoken words with timing, hook, beats, graphics, " +
-    `captions, pacing, voice, top comments and the funnel code word. ${thirdPartyData("the reel")} Mode "data" answers only the data: ` +
+    `captions, pacing, voice, top comments and the funnel code word. ${thirdPartyData("the reel")} For a link, the post's x to the ` +
+    "author's median over reels within ±30 days and their 12 latest, the post left out, each naming its window; analyze_creator reads " +
+    "another. Mode \"data\" answers only the data: " +
     "words, scenes between cuts, " +
     "hook and a frame a second. Pass asset_id of an MP4 asset up to 100 MiB, or source_url of an Instagram " +
     `reel or post, a TikTok video or a YouTube video. Both modes read reels up to ${REFERENCE_ANALYSIS_MAX_SECONDS.full} s (a YouTube video, ` +
@@ -69,7 +71,7 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     "preview_url is a voice sample; it expires. Free.",
   analyze_creator: `Profile an Instagram or TikTok creator from a profile or video link. ${thirdPartyData("the creator's account")} ` +
     "It reads the latest 12 videos with views and " +
-    "x_median, labels breakout (3×, 10,000 views, 24 h) and viral (10×), x_preliminary under 48 h, comment_rate, the caption's " +
+    "x_median (to their median, pinned ones left out, itself in unless pinned: median_window; analyze_reference leaves the post out), labels breakout (3×, 10,000 views, 24 h) and viral (10×), x_preliminary under 48 h, comment_rate, the caption's " +
     "funnel code word and why[] for those that took off; followers and cadence. YouTube is refused. Charged once it succeeds; a private or empty account, or any " +
     "failure, costs nothing. 30 new profiles per hour. Within an hour the same link, or a handle link of a creator already " +
     "profiled, answers the same profile, free. Poll " +
@@ -272,10 +274,12 @@ export const LISTED_PARTS: Record<string, readonly [string, string]> = {
     "get_film_run until succeeded: it shows the poses as one picture, look at it before any stills. Then pass hero.mascot_id to create_film_draft: later " +
     "films reuse it with no pose made or charged."],
   MAKE_VOICE_DESCRIPTION: [MAKE_VOICE_DESCRIPTION, `Paid per second delivered, ${OWN_VOICE_CREDITS_PER_SECOND} credit` +
-    `${OWN_VOICE_CREDITS_PER_SECOND === 1 ? "" : "s"} a second, after quote_voice. One take speaks up to ${OWN_VOICE_MAX_CHARS} ` +
-    `characters, about six minutes; tempo ${OWN_VOICE_MIN_TEMPO} to ${OWN_VOICE_MAX_TEMPO}, 1 as the voice reads. render_film and ` +
-    `make_ugc take a voice up to ${OWN_FILM_MAX_SECONDS} s. Returns the words with start and end seconds: time chunks, anchors and scenes ` +
-    "on them; film_sec is the film's length on it. Waits up to 45 s; an unfinished run names get_film_run."],
+    `${OWN_VOICE_CREDITS_PER_SECOND === 1 ? "" : "s"} a second, after quote_voice. One take: up to ${OWN_VOICE_MAX_CHARS} ` +
+    `characters; tempo ${OWN_VOICE_MIN_TEMPO} to ${OWN_VOICE_MAX_TEMPO}, 1 as read. render_film and make_ugc take up to ` +
+    `${OWN_FILM_MAX_SECONDS} s. Returns each word's start and end seconds; film_sec is the film's length. Waits up to 45 s; an ` +
+    "unfinished run names get_film_run."],
+  QUOTE_VOICE_DESCRIPTION: [QUOTE_VOICE_DESCRIPTION, `Free. What make_voice would hold for up to ${OWN_VOICE_MAX_CHARS} characters: the ` +
+    "most it can charge, and min_credits, the least, by length. Show it and wait for the go-ahead."],
   MAKE_VOICE_CUT_DESCRIPTION: [MAKE_VOICE_CUT_DESCRIPTION, " For a faceless video pass its cut_id (create_cut): the record takes the " +
     "voice, and the delivered voice answers next: the record's next call."],
   PREVIEW_STILLS_DESCRIPTION: [PREVIEW_STILLS_DESCRIPTION, `Free for a draft's first ${OWN_FREE_STILLS} stills in any ` +

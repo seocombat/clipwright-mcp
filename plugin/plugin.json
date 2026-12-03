@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "clipwright",
-  "version": "0.88.1",
+  "version": "0.90.0",
   "description": "Give your agent a video studio. Clipwright™ turns a script into a clip of an AI actor saying it, a faceless explainer, a single image or a short clip. Recipe skills start from what you have: an article, the news on a topic, a product page, a post, a topic or a reel you liked. Clipwright quotes the price for free, renders on its servers and returns the file.",
   "author": { "name": "Clipwright", "email": "support@clipwright.io", "url": "https://clipwright.io" },
   "homepage": "https://clipwright.io/?ref=agents-plugin",

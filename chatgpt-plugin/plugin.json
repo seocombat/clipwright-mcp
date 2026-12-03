@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "clipwright",
-  "version": "0.88.1",
+  "version": "0.90.0",
   "description": "Make short videos and images from a script, an article, a product page or a reel you liked. Clipwright renders them on its servers and returns the file.",
   "author": { "name": "Clipwright", "email": "support@clipwright.io", "url": "https://clipwright.io" },
   "homepage": "https://clipwright.io/?ref=chatgpt-plugin",

@@ -976,7 +976,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
   );
   server.registerTool("trend_niches", {
     title: "Read or save the trend niches",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     description: TREND_NICHES_DESCRIPTION,
     inputSchema: { niches: trendNichesInput.shape.niches.optional() },
   }, async ({ niches }) => withFailureReport(async () => ({
@@ -1082,7 +1082,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("set_actor_defaults", {
     title: "Set actor B-roll default",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     description: "Save this account actor's B-roll default without spending credits; broll_policy says what each value does.",
     inputSchema: { actor_id: z.string().min(1), ...actorDefaultsInput.shape },
   }, async ({ actor_id, ...input }) => withFailureReport(async () => ({
@@ -1112,7 +1112,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
 
   server.registerTool("brand_kit", {
     title: "Read or save the brand kit",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     description: `Free. ${thirdPartyData("a site")} ` + "With neither field: the saved design (used when a video names none), the saved script voice, our looks and faces. " +
       "design, voice: the one to save; the other stays as saved, and voice {} clears the voice. Read voice before you write " +
       "a script: when a call passes none, the server takes its banned phrases out, adds its sign-off and names both in warnings[]. " +

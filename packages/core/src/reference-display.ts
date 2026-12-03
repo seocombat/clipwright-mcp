@@ -75,9 +75,16 @@ export function referenceAnalysisMarkdown(analysis: ReferenceAnalysis): string {
   if (analysis.state !== "succeeded") return [...lines, analysis.error ? `Failed: ${analysis.error.message}` : "Not finished yet."].join("\n");
   if (source) {
     const m = source.metrics, author = source.author;
-    lines.push("", "| Views | Likes | Comments | Shares | Views/h | Comment rate | x to author (±30 d) | x to latest 12 |", "|---:|---:|---:|---:|---:|---:|---:|---:|",
+    const near = source.author_median, recent = source.author_recent;
+    lines.push("", `| Views | Likes | Comments | Shares | Views/h | Comment rate | x to median ${near ? `of ${near.reels} reels ` : ""}±30 d | ` +
+      `x to median of latest${recent ? ` ${recent.reels}` : ""} |`, "|---:|---:|---:|---:|---:|---:|---:|---:|",
       `| ${number(m.views)} | ${number(m.likes)} | ${number(m.comments)} | ${number(m.shares)} | ${number(m.views_per_hour)} | ` +
-      `${m.comment_rate === null ? "—" : `${(m.comment_rate * 100).toFixed(2)}%`} | ${source.author_median?.ratio ?? "—"} | ${source.author_recent?.ratio ?? "—"} |`);
+      `${m.comment_rate === null ? "—" : `${(m.comment_rate * 100).toFixed(2)}%`} | ${near?.ratio ?? "—"} | ${recent?.ratio ?? "—"} |`);
+    for (const norm of [near, recent]) {
+      if (norm && norm.ratio !== null && norm.views !== null) {
+        lines.push(`- x to the author's median (this reel left out): ${norm.ratio}× the median views (${number(norm.views)}) of ${norm.window}`);
+      }
+    }
     lines.push("", `- Author: ${author ? `[@${author.handle}](${author.url})${author.name ? ` ${quote(author.name, 60)}` : ""}` : "—"} · ` +
       `followers ${number(source.author_followers)} · published ${source.published_at?.slice(0, 10) ?? "—"}`);
     if (source.caption) lines.push(`- Post caption: ${quote(source.caption.text, 200)}`);

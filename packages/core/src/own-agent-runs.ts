@@ -4,13 +4,14 @@ import { adId, adSlotId } from "./ad-ids.js";
 import { cutId } from "./cut-ids.js";
 import { diyBlocked, diyNext } from "./diy-next.js";
 import { editMusic } from "./edit-music.js";
-import { EXPLAINER_MAX_PRODUCT_PICTURES, facelessCustomerSceneImage, qualifiedImageUrl } from "./faceless-public.js";
+import { EXPLAINER_MAX_PRODUCT_PICTURES, qualifiedImageUrl } from "./faceless-public.js";
 import { filmCutPicture } from "./film-cut.js";
-import { filmDraftId, filmSceneVideo } from "./film-drafts.js";
+import { FILM_MAX_CHARACTER_PICTURES, filmDraftId, filmSceneImages, filmSceneVideo } from "./film-drafts.js";
 import { MASCOT_POSES } from "./mascots.js";
 import { maxCreditsField } from "./max-credits.js";
 import { OWN_AGENT_SKILLS, OWN_FREE_STILLS, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_STILLS_SINGLE_MAX, OWN_VOICE_MAX_SECONDS } from "./own-agent-price.js";
 import { runId } from "./runs.js";
+import { lexicalWords, withoutAudioTags } from "./speech-words.js";
 import { TTS_MODEL_CHAR_CAP, VOICE_NAME_PATTERN } from "./voices.js";
 
 
@@ -41,9 +42,10 @@ export const OWN_VOICE_MIN_TEMPO = 0.85, OWN_VOICE_MAX_TEMPO = 1.2;
 export const OWN_HERO_SCRIPT_MAX_CHARS = 1500;
 
 const anchor = z.string().regex(/^[A-Za-z_]\w{0,40}$/, "an anchor is an identifier");
-const sceneImages = z.array(facelessCustomerSceneImage).max(EXPLAINER_MAX_PRODUCT_PICTURES).optional()
-  .describe(`Up to ${EXPLAINER_MAX_PRODUCT_PICTURES} of your product pictures, p1 first: each on the script words its anchor names, placed by ` +
-    "your code with <Product id=\"p1\"/> while those words are spoken. Send the same list to the stills and the render");
+const sceneImages = filmSceneImages.optional()
+  .describe(`Up to ${EXPLAINER_MAX_PRODUCT_PICTURES} of your product pictures, p1 first: each with the script words its anchor names, placed by ` +
+    "your code with <Product id=\"p1\"/> while those words are spoken; and up to " + `${FILM_MAX_CHARACTER_PICTURES} pictures of a character you draw, ` +
+    "with no anchor, named c1, c2… in order and used by id (<Actor head>), never a <Product>. Send the same list to the stills and the render");
 export const filmStillsInput = z.strictObject({
   draft_id: filmDraftId,
   revision: z.number().int().min(0).describe("The draft revision to draw; a draft that moved on is refused with 409"),
@@ -60,17 +62,64 @@ export const filmStillsInput = z.strictObject({
 export type FilmStillsInput = z.infer<typeof filmStillsInput>;
 export type FilmStillsRequest = z.input<typeof filmStillsInput>;
 
+export const OWN_VOICE_MIN_SPEAKERS = 2, OWN_VOICE_MAX_SPEAKERS = 3, OWN_VOICE_MAX_LINES = 40;
+export const FILM_TURN_GAP_SEC = 0.3, FILM_TURN_EDGE_SEC = 0.05;
+export const SPEAKER_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,19}$/;
+export interface DialogueLine { speaker: string; text: string }
+export function dialogueLines(text: string, speakers: Readonly<Record<string, string>>): { lines: DialogueLine[] } | { error: string } {
+  const keys = Object.keys(speakers), byCase = new Map(keys.map(key => [key.toLowerCase(), key])), names = keys.join(", "), lines: DialogueLine[] = [];
+  for (const [i, raw] of text.split(/\r?\n/).entries()) {
+    const line = raw.trim();
+    if (!line) continue;
+    const match = /^([A-Za-z][A-Za-z0-9_]{0,19})\s*:\s*(.*)$/.exec(line), speaker = match ? byCase.get(match[1]!.toLowerCase()) : undefined;
+    if (!match) return { error: `line ${i + 1} names no speaker: write each line as NAME: words, NAME one of ${names}` };
+    if (!speaker) return { error: `line ${i + 1}: ${match[1]} is not one of the speakers (${names})` };
+    if (!lexicalWords(withoutAudioTags(match[2]!)).length) return { error: `line ${i + 1}: ${speaker} says no word; a tag or a mark alone is not spoken` };
+    lines.push({ speaker, text: match[2]!.trim() });
+  }
+  if (lines.length > OWN_VOICE_MAX_LINES) return { error: `${lines.length} lines, past the ${OWN_VOICE_MAX_LINES} one voice speaks; split it` };
+  const silent = keys.filter(key => !lines.some(line => line.speaker === key));
+  if (silent.length) return { error: `${silent.join(", ")} never speak${silent.length === 1 ? "s" : ""}: give every speaker a line, or drop it` };
+  return { lines };
+}
+export const dialogueSpokenText = (lines: readonly DialogueLine[]): string => lines.map(line => line.text).join("\n");
+
+const voiceName = z.string({ error: "voice must be a voice name from list_voices, as a string" })
+  .regex(VOICE_NAME_PATTERN, "voice is not a voice name: take one from list_voices with skill=make_faceless");
 export const filmVoiceInput = z.strictObject({
-  text: z.string().trim().min(1).max(OWN_VOICE_MAX_CHARS).describe(`The script, spoken exactly as written in one take of up to ${OWN_VOICE_MAX_CHARS} characters`),
-  voice: z.string({ error: "voice must be a voice name from list_voices, as a string" })
-    .regex(VOICE_NAME_PATTERN, "voice is not a voice name: take one from list_voices with skill=make_faceless").optional()
+  text: z.string().trim().min(1).max(OWN_VOICE_MAX_CHARS).describe(`The script, spoken exactly as written, up to ${OWN_VOICE_MAX_CHARS} characters`),
+  voice: voiceName.optional()
     .describe("A narrator (list_voices with skill=make_faceless); the fastest of the script's language when omitted. The API refuses a name " +
       "list_voices does not return, before any charge"),
+  speakers: z.record(z.string(), z.string()).optional()
+    .describe(`A dialogue instead of voice: ${OWN_VOICE_MIN_SPEAKERS}–${OWN_VOICE_MAX_SPEAKERS} speakers, NAME → its voice. text is then lines ` +
+      "\"NAME: words\", each spoken in its speaker's voice; the run says who speaks when (turns)"),
   tempo: z.number().min(OWN_VOICE_MIN_TEMPO).max(OWN_VOICE_MAX_TEMPO).optional()
     .describe(`How fast the take plays, ${OWN_VOICE_MIN_TEMPO} to ${OWN_VOICE_MAX_TEMPO} of the narrator's own read, its pitch kept: 1 is the ` +
       "read as spoken, below 1 slower and longer. Omitted, the voice's own tempo"),
   cut_id: cutId.optional().describe("The cut record this voice is for: the record then names it as its voice and says what comes next"),
   max_credits: maxCreditsField,
+}).superRefine((input, ctx) => {
+  if (input.speakers === undefined) return;
+  const keys = Object.keys(input.speakers);
+  if (input.voice !== undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["voice"], message: "speakers name every voice: drop voice" });
+  if (keys.length < OWN_VOICE_MIN_SPEAKERS || keys.length > OWN_VOICE_MAX_SPEAKERS)
+    return ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["speakers"], message: `name ${OWN_VOICE_MIN_SPEAKERS}–${OWN_VOICE_MAX_SPEAKERS} speakers` });
+  let named = true;
+  for (const [name, voice] of Object.entries(input.speakers)) {
+    if (!SPEAKER_NAME_PATTERN.test(name)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["speakers"],
+      message: `speaker "${name.slice(0, 24)}": a speaker's name is a letter, then up to 19 letters, digits or _` });
+    const form = voiceName.safeParse(voice);
+    if (!form.success) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["speakers"], message: `speaker ${name.slice(0, 24)}: ${form.error.issues[0]!.message}` });
+    named &&= SPEAKER_NAME_PATTERN.test(name) && form.success;
+  }
+  if (!named) return;
+  if (new Set(keys.map(key => key.toLowerCase())).size < keys.length)
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["speakers"], message: "two speakers' names differ only in case: name them apart" });
+  else {
+    const read = dialogueLines(input.text, input.speakers);
+    if ("error" in read) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["text"], message: read.error });
+  }
 });
 export type FilmVoiceInput = z.infer<typeof filmVoiceInput>;
 
@@ -368,6 +417,8 @@ export const filmStill = z.strictObject({
   findings: z.array(z.string()),
 });
 export const filmWord = z.strictObject({ text: z.string(), start: z.number(), end: z.number() });
+export const filmTurn = z.strictObject({ speaker: z.string(), start: z.number(), end: z.number() });
+export type FilmTurn = z.infer<typeof filmTurn>;
 
 export const filmRun = z.strictObject({
   run_id: runId,
@@ -378,7 +429,8 @@ export const filmRun = z.strictObject({
   warnings: z.array(z.string()),
   error: z.string().nullable(),
   stills: z.strictObject({ frames: z.array(filmStill), sheet_url: z.string().url().nullable(), refusals: z.array(z.string()) }).optional(),
-  voice: z.strictObject({ duration_sec: z.number().positive(), film_sec: filmSec.optional(), words: z.array(filmWord), audio_url: z.string().url() }).optional(),
+  voice: z.strictObject({ duration_sec: z.number().positive(), film_sec: filmSec.optional(), words: z.array(filmWord), audio_url: z.string().url(),
+    turns: z.array(filmTurn).optional() }).optional(),
   film: z.strictObject({ video_url: z.string().url(), duration_sec: z.number().positive(),
     thumbnail_url: z.string().url().nullable().default(null) }).optional(),
   hero: z.strictObject({ mascot_id: assetId, poses: z.array(z.enum(MASCOT_POSES)), character: z.string().nullable(),

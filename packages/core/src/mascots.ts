@@ -74,6 +74,8 @@ export function heroLook(details: string | null | undefined): "drawn" | "photo" 
 export const mascotPoses = z.partialRecord(z.enum(MASCOT_POSES), mascotPose)
   .refine((poses) => poses.neutral !== undefined, { message: "a mascot holds its neutral pose" });
 export type MascotPoses = z.infer<typeof mascotPoses>;
+export const mascotTalks = (poses: MascotPoses): boolean =>
+  Object.values(poses).some(pose => pose?.sprites?.open !== undefined && pose?.sprites?.half !== undefined);
 
 export const pinnedMascot = z.strictObject({ asset_id: assetId, poses: mascotPoses });
 export type PinnedMascot = z.infer<typeof pinnedMascot>;
@@ -82,5 +84,6 @@ export const mascotSummary = z.strictObject({
   poses: z.array(z.enum(MASCOT_POSES)).min(1),
   character: z.string().min(1).nullable(),
   head: z.boolean().optional(),
+  talking_sprites: z.boolean().optional(),
 });
 export type MascotSummary = z.infer<typeof mascotSummary>;

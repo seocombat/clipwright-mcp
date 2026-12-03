@@ -268,6 +268,9 @@ export function registerNativeCommands(program: Command, registry: Registry): vo
   bodyCommand(program, registry, "create-film-draft", "create a film draft for your own scene code (free)", createFilmDraftInput,
     (sdk, body) => sdk.createFilmDraft(as(body)));
   readCommand(program, registry, "get-film-draft", "read a film draft (free)", (sdk, id) => sdk.getFilmDraft(id));
+  program.command("list-film-drafts").description("list the account's live film drafts, the last changed first, and how many it may keep (free)")
+    .action(async () => print(await registry.client().listFilmDrafts()));
+  deleteCommand(program, registry, "delete-film-draft", "the film draft", (sdk, id) => sdk.deleteFilmDraft(id));
   bodyCommand(program, registry, "put-film-files", "change a draft's files, anchors, sounds or captions on the revision you read (free)",
     putFilmFilesInput, (sdk, body, id) => sdk.putFilmFiles(id!, as(body)), true);
   bodyCommand(program, registry, "check-film", "check a draft revision on a delivered voice before stills or a render (free)", checkFilmInput,

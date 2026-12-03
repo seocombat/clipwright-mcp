@@ -10,6 +10,7 @@ export type OwnAgentSkill = (typeof OWN_AGENT_SKILLS)[number];
 
 export const OWN_STILL_CREDITS = 1;
 export const OWN_FREE_STILLS = 120, OWN_FREE_STILLS_WINDOW_HOURS = 24;
+export const OWN_FREE_STILLS_PER_ACCOUNT = 2400;
 export const OWN_FILM_RENDER_CREDITS = 100, OWN_FILM_INCLUDED_SECONDS = 60, OWN_FILM_EXTRA_SECOND_CREDITS = 2;
 export const OWN_VOICE_CREDITS_PER_SECOND = 1;
 export const OWN_VOICE_FLOOR_CHARS_PER_SECOND = 25;
@@ -75,8 +76,10 @@ export const ownAgentTerms = z.strictObject({
   cut_music_credits: z.number().int().nonnegative().optional(),
   free_stills: z.number().int().nonnegative().optional(),
   free_stills_window_hours: z.number().int().positive().optional(),
+  free_stills_per_account: z.number().int().nonnegative().optional(),
 }).refine(t => (t.tariff === OWN_AGENT_TARIFF) === (t.free_stills !== undefined) && (t.free_stills === undefined) === (t.free_stills_window_hours === undefined),
   `free stills come with their window, and only on ${OWN_AGENT_TARIFF}`)
+  .refine(t => t.free_stills_per_account === undefined || t.free_stills !== undefined, "an account's free stills come only beside a draft's")
   .refine(t => new Set(CUT_TERMS.map(key => t[key] === undefined)).size === 1, "a cut's prices come all together or not at all")
   .refine(t => t.take_check_speed_credits === undefined || t.take_check_credits !== undefined, "a speed look is priced only beside a take check");
 export type OwnAgentTerms = z.infer<typeof ownAgentTerms>;
@@ -89,7 +92,8 @@ export const ownAgentTermsNow = (options: { sprites?: boolean } = {}): OwnAgentT
   voice_floor_chars_per_second: OWN_VOICE_FLOOR_CHARS_PER_SECOND, pose_credits: OWN_HERO_POSE_CREDITS, head_credits: OWN_HERO_HEAD_CREDITS, ...(options.sprites ? { sprite_credits: OWN_HERO_SPRITE_CREDITS } : {}),
   edit_credits: OWN_EDIT_CREDITS, music_credits: MUSIC_BED_CREDITS, film_music_credits: FILM_MUSIC_BED_CREDITS,
   take_check_credits: OWN_TAKE_CHECK_CREDITS, take_check_speed_credits: OWN_TAKE_CHECK_SPEED_CREDITS,
-  picture_check_credits: OWN_TAKE_CHECK_PICTURE_CREDITS, picture_check_long_credits: OWN_TAKE_CHECK_PICTURE_LONG_CREDITS, free_stills: OWN_FREE_STILLS, free_stills_window_hours: OWN_FREE_STILLS_WINDOW_HOURS, cut_credits: OWN_CUT_CREDITS, cut_included_seconds: OWN_CUT_INCLUDED_SECONDS,
+  picture_check_credits: OWN_TAKE_CHECK_PICTURE_CREDITS, picture_check_long_credits: OWN_TAKE_CHECK_PICTURE_LONG_CREDITS, free_stills: OWN_FREE_STILLS, free_stills_window_hours: OWN_FREE_STILLS_WINDOW_HOURS,
+  free_stills_per_account: OWN_FREE_STILLS_PER_ACCOUNT, cut_credits: OWN_CUT_CREDITS, cut_included_seconds: OWN_CUT_INCLUDED_SECONDS,
   cut_extra_second_credits: OWN_CUT_EXTRA_SECOND_CREDITS, cut_bed_credits: OWN_CUT_BED_CREDITS,
   cut_take_sound_credits_per_second: OWN_CUT_TAKE_SOUND_CREDITS_PER_SECOND, cut_music_credits: MUSIC_BED_CREDITS });
 

@@ -212,7 +212,7 @@ returns at least these 62 tools: `make_ugc`, `get_run`, `list_runs`, `get_run_sh
 `set_actor_defaults`, `extract_brand`, `brand_kit`, `quote_faceless`, `make_faceless`, `list_workflows`, `get_workflow`, `prepare_workflow_plan`,
 `plan_reference_remake`, `get_workflow_plan`, `approve_workflow_plan`, `quote_workflow_plan`, `run_workflow_plan`, `send_feedback`,
 `describe_tool`. An account offered the tools for making a film, an ad or a
-faceless cut yourself sees those as well, up to 94 tools in all. A tool missing
+faceless cut yourself sees those as well, up to 96 tools in all. A tool missing
 from this list means the client keeps an old copy of the list (section 0, step 1). Then call `get_account` (free) and read its outcome as in
 section 0, step 5.
 

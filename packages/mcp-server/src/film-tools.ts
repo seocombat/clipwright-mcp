@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { ClipwrightApiError, type ClipwrightClient } from "@clipwright/sdk";
-import { adId, createAdInput, updateAdInput, agentRetryShape, checkFilmInput, createFilmDraftInput, filmCutInput, filmDraftId, filmEditInput, filmHeroInput, OWN_EDIT_MAX_SECONDS, TAKE_CHECK_PROMPT_MAX_CHARS, TAKE_FRAMES_PER_HOUR, filmGuideQuery, filmKitQuery, filmRenderInput, filmStillsInput, filmVoiceInput, OWN_FILM_MAX_SECONDS, OWN_FREE_STILLS, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_VOICE_CREDITS_PER_SECOND, OWN_VOICE_MAX_CHARS, OWN_VOICE_MAX_TEMPO, OWN_VOICE_MIN_TEMPO,
+import { adId, createAdInput, updateAdInput, agentRetryShape, checkFilmInput, createFilmDraftInput, filmCutInput, filmDraftId, FILM_DRAFTS_PER_ACCOUNT, filmEditInput, filmHeroInput, OWN_EDIT_MAX_SECONDS, TAKE_CHECK_PROMPT_MAX_CHARS, TAKE_FRAMES_PER_HOUR, filmGuideQuery, filmKitQuery, filmRenderInput, filmStillsInput, filmVoiceInput, OWN_FILM_MAX_SECONDS, OWN_FREE_STILLS, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_VOICE_CREDITS_PER_SECOND, OWN_VOICE_MAX_CHARS, OWN_VOICE_MAX_TEMPO, OWN_VOICE_MIN_TEMPO,
   OWN_STILLS_SINGLE_MAX, putFilmFilesInput, runId, takeCheckInput, takeFramesInput, type FilmRun, filmCutRunInput, OWN_CUT_INCLUDED_SECONDS,
   OWN_CUT_MAX_NEW_SOUNDS, OWN_CUT_MAX_SECONDS, OWN_CUT_MIN_SECONDS, type TakeCheckRequest, createCutInput, CUT_MAX_QUIET_SEC, CUT_PREVIEW_MAX_STILLS,
   cutId, filmCutPreviewInput, guideModesOf, HERO_RUNS_PER_HOUR, OWN_HERO_FREE_POSES_PER_DAY, OWN_HERO_FREE_POSES_WINDOW_HOURS, updateCutInput } from "@clipwright/core";
@@ -18,6 +18,8 @@ export const PUT_FILM_FILES_DESCRIPTION = "Free. Saves scene files (Movie.tsx, c
   "{s, at, dt, n, step, g} or {s, from, to}) and captions (one phrase a line, *word* its accent) on base_revision; a file set to null is " +
   "deleted, an omitted one kept; cues, sfx and captions each replace the draft's when sent, and an omitted one is kept. A stale base_revision is refused: read the draft again. Code imports only react, scene-kit and its own files.";
 export const GET_FILM_DRAFT_DESCRIPTION = "Free. A film draft: its revision, frozen theme, file names and sizes, anchors, sounds and captions.";
+export const LIST_FILM_DRAFTS_DESCRIPTION = `Free. The account's live film drafts, last changed first, and when each lapses; at most ${FILM_DRAFTS_PER_ACCOUNT}.`;
+export const DELETE_FILM_DRAFT_DESCRIPTION = "Free. Deletes a film draft to free its place; films made from it stay.";
 export const CHECK_FILM_DESCRIPTION = "Free and instant. Runs the checks stills and render_film run before money on a draft revision and a " +
   "delivered voice: captions on the voice, Movie.tsx's factory, anchors, names and stamps, product pictures, sounds and the storyboard. Answers " +
   "refusals as file:line, warnings, each anchor's second and word, and the voice's end. Pass changes (files, cues, sfx, captions, storyboard) to " +
@@ -305,6 +307,21 @@ export function registerFilmDraftTools(server: McpServer, client: ClipwrightClie
     description: GET_FILM_DRAFT_DESCRIPTION + GUIDE_FIRST,
     inputSchema: { draft_id: filmDraftId },
   }, async ({ draft_id }) => withFailureReport(async () => ({ content: [{ type: "text", text: JSON.stringify(await client.getFilmDraft(draft_id)) }] })));
+  server.registerTool("list_film_drafts", {
+    title: "List film drafts",
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    description: LIST_FILM_DRAFTS_DESCRIPTION + GUIDE_FIRST,
+    inputSchema: {},
+  }, async () => withFailureReport(async () => ({ content: [text(await client.listFilmDrafts())] })));
+  server.registerTool("delete_film_draft", {
+    title: "Delete a film draft",
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    description: DELETE_FILM_DRAFT_DESCRIPTION + GUIDE_FIRST,
+    inputSchema: { draft_id: filmDraftId },
+  }, async ({ draft_id }) => withFailureReport(async () => {
+    await client.deleteFilmDraft(draft_id);
+    return { content: [text({ deleted: draft_id })] };
+  }));
   server.registerTool("check_film", {
     title: "Check a film draft",
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },

@@ -111,7 +111,7 @@ export function commanderFailure(error: CommanderError): CliFailure {
 
 export const commandOf = (tool: string): string => tool.replaceAll("_", "-");
 
-function apiFix(report: ReturnType<ClipwrightApiError["report"]>, next: FailureNext | undefined): string[] {
+function apiFix(report: ReturnType<ClipwrightApiError["report"]>, next: FailureNext | undefined, takesFile: boolean): string[] {
   if (report.code === "unauthorized") {
     return [`Create a key at ${PUBLIC_APP_BASE_URL}/api-keys and export it: export CLIPWRIGHT_API_KEY=cw_...`,
       "Then run clipwright account, which is free, to confirm the key works."];
@@ -124,6 +124,10 @@ function apiFix(report: ReturnType<ClipwrightApiError["report"]>, next: FailureN
     return [`This call reserves ${report.hold_credits} credits, above --max-credits ${report.max_credits ?? 0}.`,
       `Show the user the quote; with their go-ahead, run the same command with --max-credits ${report.hold_credits}.`];
   }
+  if (next !== undefined && "command" in next && !takesFile) {
+    const args = Object.keys(next.body).length > 0 ? " with error.next.body's values as its arguments" : "";
+    return [report.next_action, `Run ${next.command}${args}.`];
+  }
   if (next !== undefined) {
     const where = "command" in next ? `run ${next.command} --file <that file>` : `send ${next.method} ${next.path} with it`;
     return [report.next_action,
@@ -132,7 +136,7 @@ function apiFix(report: ReturnType<ClipwrightApiError["report"]>, next: FailureN
   return [report.next_action];
 }
 
-export function apiFailure(error: ClipwrightApiError, commands: ReadonlySet<string>): CliFailure {
+export function apiFailure(error: ClipwrightApiError, commands: ReadonlyMap<string, boolean>): CliFailure {
   const report = error.report();
   const { status: _status, code, message, retryable, next_action, retry_after_seconds, issues, warnings, next: serverNext,
     ...details } = report;
@@ -141,7 +145,7 @@ export function apiFailure(error: ClipwrightApiError, commands: ReadonlySet<stri
       ? { command: `clipwright ${commandOf(serverNext.action)}`, body: serverNext.body, add: serverNext.add }
       : { method: serverNext.method, path: serverNext.path, body: serverNext.body, add: serverNext.add };
   return {
-    code, message: clip(message), retryable, fix: apiFix(report, next), http_status: error.status, next_action,
+    code, message: clip(message), retryable, fix: apiFix(report, next, serverNext !== undefined && commands.get(commandOf(serverNext.action)) === true), http_status: error.status, next_action,
     ...(retry_after_seconds !== undefined && { retry_after_seconds }),
     ...(next !== undefined && { next }),
     ...(issues !== undefined && { issues }),
@@ -169,8 +173,18 @@ export function unverifiedFailure(error: ClipwrightResponseError, resume: string
   return { code: "response_unverified", message: error.message, retryable: keyed, fix, ...(keyed && resume !== undefined && { resume }) };
 }
 
-export function failureOf(error: unknown, commands: ReadonlySet<string>): { failure: CliFailure; prose: string[] } | undefined {
-  if (error instanceof ClipwrightApiError) return { failure: apiFailure(error, commands), prose: [formatApiError(error)] };
+const DRAFT_CAP = {
+  message: "this account already keeps as many live film drafts as it may, so no draft was created",
+  nextAction: "Run clipwright list-film-drafts, then clipwright delete-film-draft <id> --yes on one you no longer need (free; runs " +
+    "made from it keep their files), then run this command again; or wait until a draft lapses, a week after its last change. " +
+    "Nothing was charged.",
+};
+
+export function failureOf(error: unknown, commands: ReadonlyMap<string, boolean>): { failure: CliFailure; prose: string[] } | undefined {
+  if (error instanceof ClipwrightApiError) {
+    const failure = apiFailure(error, commands);
+    return { failure, prose: [formatApiError(error, failure.code === "film_draft_cap_reached" ? DRAFT_CAP : undefined)] };
+  }
   if (error instanceof ClipwrightResponseError) {
     return { failure: unverifiedFailure(error, undefined, false), prose: [`error: ${error.message}`] };
   }

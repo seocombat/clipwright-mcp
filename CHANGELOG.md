@@ -18,6 +18,31 @@ listed under.
 
 ## [Unreleased]
 
+## [0.91.0] - 2026-12-03
+
+### Added
+
+- Your agent can list its film drafts and delete the ones it no longer needs. Both are free, and videos made from a
+  deleted draft stay.
+
+### Changed
+
+- **Breaking:** *Server-side:* when an account already has 20 film drafts, the error now says to delete one you no longer
+  need, instead of telling your agent to try again in a few seconds.
+- *Server-side:* free stills now have a limit per account as well as per draft: in any 24 hours, 120 per draft and 2,400
+  across all your drafts, deleted ones included.
+
+### Fixed
+
+- *Server-side:* an agent connected before an update can now use new options that take a group of settings or a list
+  without reconnecting. When that still fails, the error asks to reconnect Clipwright in the agent's app.
+- *Server-side:* when a film's own code fails during the render, the error now points to the place in the code when it
+  can find it, so your agent can fix it instead of rendering the same film again.
+- *Server-side:* when the explainer we make for you turns a script down under its content rules, the error now says so
+  and asks for a different script. As before, nothing is charged.
+- *Server-side:* text in the film kit's depth layouts no longer sits under the feed's captions and buttons.
+- When a request is refused, the command line no longer suggests a file option for a command that does not take one.
+
 ## [0.90.0] - 2026-12-03
 
 ### Added

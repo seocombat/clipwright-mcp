@@ -106,6 +106,26 @@ export const filmDraft = z.strictObject({
 });
 export type FilmDraft = z.infer<typeof filmDraft>;
 
+export const filmDraftSummary = z.strictObject({
+  draft_id: filmDraftId,
+  skill: z.enum(FILM_SKILLS),
+  revision: z.number().int().min(0),
+  language: z.string().nullable(),
+  style: z.enum(FILM_STYLES).nullable(),
+  mascot_id: assetId.nullable(),
+  files: z.array(z.string()).describe("Its scene files by name"),
+  first_phrase: z.string().nullable().describe("The storyboard's first phrase, else the first caption line; null before either is saved"),
+  created_at: z.string(),
+  updated_at: z.string().describe("Its last change"),
+  expires_at: z.string().describe(`When it lapses: ${FILM_DRAFT_TTL_DAYS} days after its last change`),
+});
+export type FilmDraftSummary = z.infer<typeof filmDraftSummary>;
+export const filmDraftList = z.strictObject({
+  drafts: z.array(filmDraftSummary).describe("The account's live drafts, the last changed first"),
+  limit: z.number().int().min(1).describe("How many live drafts an account keeps at most"),
+});
+export type FilmDraftList = z.infer<typeof filmDraftList>;
+
 export const filmSceneVideo = z.strictObject({
   asset_id: assetId.optional().describe("A video asset of this account. A make_ugc video becomes one with create_asset and the url get_run gives"),
   run_id: runId.optional().describe("A delivered generate_video run of this account"),

@@ -55,6 +55,8 @@ import {
   type FilmKitQuery,
   filmDraft,
   type FilmDraft,
+  filmDraftList,
+  type FilmDraftList,
   putFilmFilesInput,
   type PutFilmFilesInput,
   FILM_HEROES_PATH,
@@ -929,6 +931,14 @@ export class ClipwrightClient {
   async getFilmDraft(draftIdValue: string): Promise<FilmDraft> {
     const path = FILM_DRAFT_PATH.replace(":id", encodeURIComponent(draftIdValue));
     return parseResponse(filmDraft, await this.#request(path, false), path, false);
+  }
+
+  async listFilmDrafts(): Promise<FilmDraftList> {
+    return parseResponse(filmDraftList, await this.#request(FILM_DRAFTS_PATH, false), FILM_DRAFTS_PATH, false);
+  }
+
+  async deleteFilmDraft(draftIdValue: string): Promise<void> {
+    await this.#request(FILM_DRAFT_PATH.replace(":id", encodeURIComponent(draftIdValue)), true, { method: "DELETE" });
   }
 
   async putFilmFiles(draftIdValue: string, request: PutFilmFilesInput): Promise<FilmDraft> {

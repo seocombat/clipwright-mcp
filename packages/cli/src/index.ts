@@ -824,7 +824,8 @@ program.command("guided")
     console.log(scrubKeys(JSON.stringify(guidedPlan(opts.goal, opts.path), null, 2)));
   });
 
-const commandNames = (): ReadonlySet<string> => new Set(program.commands.map((command) => command.name()));
+const commandNames = (): ReadonlyMap<string, boolean> => new Map(program.commands.map((command) =>
+  [command.name(), command.options.some((option) => option.long === "--file")]));
 export { program };
 
 const isDirectRun = (): boolean => {

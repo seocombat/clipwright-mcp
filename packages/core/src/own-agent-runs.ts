@@ -9,7 +9,7 @@ import { filmCutPicture } from "./film-cut.js";
 import { FILM_MAX_CHARACTER_PICTURES, filmDraftId, filmSceneImages, filmSceneVideo } from "./film-drafts.js";
 import { MASCOT_POSES } from "./mascots.js";
 import { maxCreditsField } from "./max-credits.js";
-import { OWN_AGENT_SKILLS, OWN_FREE_STILLS, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_STILLS_SINGLE_MAX, OWN_VOICE_MAX_SECONDS } from "./own-agent-price.js";
+import { OWN_AGENT_SKILLS, OWN_FREE_STILLS, OWN_FREE_STILLS_PER_ACCOUNT, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_STILLS_SINGLE_MAX, OWN_VOICE_MAX_SECONDS } from "./own-agent-price.js";
 import { runId } from "./runs.js";
 import { lexicalWords, withoutAudioTags } from "./speech-words.js";
 import { TTS_MODEL_CHAR_CAP, VOICE_NAME_PATTERN } from "./voices.js";
@@ -394,9 +394,9 @@ export const ownAgentQuote = z.strictObject({
   units: z.number().int().nonnegative(),
   film_sec: filmSec.optional(),
   free_units: z.number().int().nonnegative().optional()
-    .describe(`How many of the asked stills are free: the first ${OWN_FREE_STILLS} stills of a draft, or previews of an account, in any ` +
+    .describe(`How many of the asked stills are free: the first ${OWN_FREE_STILLS} stills of a draft (${OWN_FREE_STILLS_PER_ACCOUNT} across an account's drafts), or previews of an account, in any ` +
       `${OWN_FREE_STILLS_WINDOW_HOURS} h are`),
-  free_left: z.number().int().nonnegative().optional().describe("Free stills the draft, or the account's previews, have left in the rolling day after this call"),
+  free_left: z.number().int().nonnegative().optional().describe("Free stills the draft and its account, or the account's previews, have left in the rolling day after this call"),
   frames: z.number().int().positive().optional(),
   voice: z.string().min(1).optional().describe("A voice: the narrator that reads the text; the named one, else one for the text's language"),
   min_credits: z.number().int().nonnegative().optional()

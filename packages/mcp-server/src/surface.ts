@@ -18,7 +18,7 @@ export const CHATGPT_OFF_TOOLS: ReadonlySet<string> = new Set([
   "check_take", "preview_cut", "preview_stills", "quote_faceless", "quote_video", "quote_upscale", "quote_revision", "quote_candidate",
   "quote_creator_profile", "quote_cut", "quote_cut_preview", "quote_edit", "quote_render", "quote_stills", "quote_take_check", "quote_voice",
   "create_ad", "get_ad", "update_ad", "get_ad_guide", "create_cut", "get_cut", "update_cut", "check_cut", "create_film_draft", "get_film_draft",
-  "put_film_files", "check_film", "get_film_guide", "get_film_kit", "get_film_run", "take_frames", "list_template_sounds",
+  "list_film_drafts", "delete_film_draft", "put_film_files", "check_film", "get_film_guide", "get_film_kit", "get_film_run", "take_frames", "list_template_sounds",
   "get_creator_profile", "get_run_shots", "upload_image", "create_upload", "get_upload", "create_asset", "update_asset",
   "delete_actor", "delete_asset", "delete_creator_profile", "delete_run_media", "delete_upload",
 ]);

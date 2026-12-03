@@ -88,8 +88,8 @@ export function formatDraftNotes(draft: RunEditRead): string[] {
   ];
 }
 
-export function formatApiError(error: ClipwrightApiError): string {
-  const report = error.report();
+export function formatApiError(error: ClipwrightApiError, own?: { message: string; nextAction: string }): string {
+  const report = { ...error.report(), ...(own !== undefined && { message: own.message, next_action: own.nextAction }) };
   const lines = [`error: ${report.message}`, `code: ${report.code} (HTTP ${error.status})`];
   if (report.warnings !== undefined) {
     for (const issue of report.issues ?? []) if ('kind' in issue) lines.push(`issue: ${issue.kind} at ${issue.path || 'input'}: ${issue.message}`);

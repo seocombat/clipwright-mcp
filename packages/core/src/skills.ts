@@ -359,8 +359,10 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
 export const MCP_SERVER_INSTRUCTIONS = mcpServerInstructions({ ownAgent: false });
 
 export const MAKE_FACELESS_DESCRIPTION =
-  "Start a paid finished faceless video from a script or brief. You select 30–90 seconds; " +
-  "the video ends with its narration, runs at least 25 seconds (an explainer, as long as its narration) and at most a quarter past the selection, never beyond 90. " +
+  "Start a paid finished faceless video from a script or brief. You select 15–90 seconds, or leave a script's length out and it takes the length the script reads; " +
+  "send the duration_seconds of its quote so the run is priced as quoted. " +
+  "The video ends with its narration, runs at least 9 seconds (an explainer, as long as its narration) and usually at most a quarter past the selection; " +
+  "a longer narration runs to its end, charged within the quote. " +
   "The video has an opening animated clip and image scenes. Captions are on by default and can be turned off. " +
   "Its quote can also name the other faceless ways, each with an estimate.";
 

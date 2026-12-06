@@ -138,6 +138,7 @@ import {
   generateImageRequest,
   type GenerateImageRequest,
   generateVideoRequest,
+  quoteVideoRequest,
   type GenerateVideoRequest,
   generationModels,
   type GenerationModels,
@@ -1107,7 +1108,7 @@ export class ClipwrightClient {
   }
 
   async quoteVideo(request: GenerateVideoRequest): Promise<GenerationQuote> {
-    return this.#quoteGeneration(GENERATE_VIDEO_QUOTE_PATH, generateVideoRequest.parse(request));
+    return this.#quoteGeneration(GENERATE_VIDEO_QUOTE_PATH, quoteVideoRequest.parse(request));
   }
 
   async generateVideo(request: GenerateVideoRequest, opts?: StartUgcOptions): Promise<RunRead> {

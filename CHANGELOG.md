@@ -16,7 +16,20 @@ a customer reading it should not miss what appeared in the product. Like *Server
 they are live from the day the web app was deployed, not from the package release they are
 listed under.
 
-## [Unreleased]
+## [0.92.0] - 2026-12-06
+
+### Changed
+
+- *Server-side:* faceless videos and explainer films can now run 15 to 90 seconds; the minimum was 30. Send a script
+  without a length and the video runs as long as the script takes to read aloud, and the quote names that length.
+- *Server-side:* an explainer film keeps one price for any length up to 60 seconds, so a short film costs the same as
+  a minute-long one.
+- *Server-side:* when a script is too short or too long for the length you picked, the error now gives its estimated
+  length and about how many words to add or cut.
+- The content factory skill now picks the kind of video from what you want: an ad built from video clips, a person
+  talking to camera, or a story told in pictures. It shows the price before it spends anything.
+- You can price a clip that starts from a picture before you have the picture. The price is the same as with the
+  picture; making the clip still needs it.
 
 ## [0.91.0] - 2026-12-03
 

@@ -475,14 +475,16 @@ Checked 2026-10-31.
 capital stays as written. The 2.5 models misread the mark and warn on Cyrillic.
 A retry never fixes stress; only the text does. Checked 2026-10-31.
 
-**`make_faceless` `duration_seconds` is a target, not a length.** The video ends
-with its narration and runs at least 25 seconds. It usually ends within a
-quarter past the selection and 90 seconds. A longer narration runs to its end,
-and the charge never exceeds the quote. A video more than 5 seconds past the
-selection names both lengths in `warnings[]`. A
-script whose estimated length is under 21 seconds or over the selection plus 5
-is refused before any charge; the message names the window, the code is the
-broader `unusable_source`. Checked live 2026-10-31.
+**`make_faceless` `duration_seconds` is a target, not a length.** Pick 15 to
+90 seconds; with a script you can leave it out, and the video takes the length
+the script reads at its voice, which the quote returns as `duration_seconds`:
+send that value on `make_faceless` so the run is priced as quoted. The video ends with its
+narration and runs at least 9 seconds. It usually ends within a quarter past the
+selection and 90 seconds. A longer narration runs to its end, and the charge
+never exceeds the quote. A video more than 5 seconds past the selection, or much
+shorter than it, says so in `warnings[]`. A script that reads under about 70% of
+the selection or over the selection plus 5 is refused before any charge; the
+message names its estimated length and the words to add or cut.
 
 **A `make_ugc` quote is an estimate; a `make_faceless` quote is a ceiling.**
 `make_ugc` charges the measured duration rounded up to whole seconds, which can

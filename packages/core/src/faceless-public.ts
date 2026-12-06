@@ -10,10 +10,11 @@ import { MAX_MOVES, moveRefusals, MOVES_DESCRIPTION, ugcMove } from "./moves.js"
 import { MAX_TEMPLATE_MEDIA, MAX_TEMPLATES, templateRefusals } from "./templates/index.js";
 import { assetId } from "./asset-identity.js";
 import { FACELESS_REJECTED_FIELDS } from "./contract-dispositions.js";
-import { FACELESS_MAX_OUTPUT_FRAMES, FACELESS_MAX_SELECTED_SECONDS, FACELESS_MAX_SHOTS, FACELESS_MIN_OUTPUT_FRAMES, FACELESS_MIN_SELECTED_SECONDS,
+import { FACELESS_MAX_OUTPUT_FRAMES, FACELESS_MAX_SELECTED_SECONDS, FACELESS_MAX_SHOTS, FACELESS_MIN_OUTPUT_FRAMES,
+  FACELESS_MIN_SELECTED_SECONDS, FACELESS_WORKFLOW_MIN_SELECTED_SECONDS,
   EXPLAINER_TIER_TARIFFS, EXPLAINER_TIERS, explainerObjectCeiling, facelessQuote, quoteFaceless, type FacelessQuote,
   type SkillFilmTariff } from "./faceless-price.js";
-import { DEFAULT_FACELESS_VOICE } from "./faceless-voices.js";
+import { DEFAULT_FACELESS_VOICE, facelessScriptSeconds } from "./faceless-voices.js";
 import { resolveFacelessCustomerAnchors } from "./faceless-customer-anchors.js";
 import { FACELESS_TRANSITION_LOOKS } from "./faceless-media-record.js";
 import { VOICE_NAME_PATTERN } from "./voices.js";
@@ -77,9 +78,11 @@ export const FACELESS_EXPLAINER_DISABLED_MESSAGE = "format explainer is not offe
   "starting with get_film_guide, each part quoted before it is made; omit format for a narrated video over pictures";
 export const FACELESS_EXPLAINER_BRIEF_REFUSAL = "format explainer needs input_mode script: write it as a hook, three to five steps and a result";
 
+const selectedSeconds = (min: number) => z.number().min(min).max(FACELESS_MAX_SELECTED_SECONDS)
+  .refine((seconds) => Number.isInteger(seconds * 25), "duration_seconds must align to a 25 fps frame boundary");
+export const facelessWorkflowSelectedSeconds = selectedSeconds(FACELESS_WORKFLOW_MIN_SELECTED_SECONDS);
 const common = {
-  duration_seconds: z.number().min(FACELESS_MIN_SELECTED_SECONDS).max(FACELESS_MAX_SELECTED_SECONDS).refine((seconds) => Number.isInteger(seconds * 25),
-    "duration_seconds must align to a 25 fps frame boundary"),
+  duration_seconds: selectedSeconds(FACELESS_MIN_SELECTED_SECONDS),
   style_reference: qualifiedImageUrl.optional(),
   character_reference: qualifiedImageUrl.optional()
     .describe("A picture of a person or figure: a public https image, or a picture you uploaded or saved in your assets. The figure is in every picture we generate and in the opening clip; " +
@@ -178,6 +181,7 @@ export type FacelessActionShot = z.infer<typeof facelessActionShot>;
 export const FACELESS_SHOTS_BRIEF_REFUSAL = "shots need input_mode script: they sit on the narration's words";
 
 const scriptShape = { ...common,
+  duration_seconds: common.duration_seconds.optional(),
   input_mode: z.literal("script"),
   script: z.string().trim().min(1).max(10_000),
   transitions: orPlainCuts(scriptTransitions).optional(),
@@ -211,7 +215,7 @@ function refineScript(input: z.infer<typeof scriptBase>, context: z.RefinementCt
   }
 }
 const scriptInput = scriptBase.superRefine(refineScript);
-const storedScriptInput = z.object({ ...scriptShape, ...storedSceneFields,
+const storedScriptInput = z.object({ ...scriptShape, ...storedSceneFields, duration_seconds: common.duration_seconds,
   insert_assets: z.array(pinnedInsertAsset).min(1).max(MAX_TEMPLATE_MEDIA + FACELESS_MAX_SHOTS).optional(),
   mascot: pinnedMascot.optional(),
   workflow_directions: filmDirections.optional(),
@@ -240,7 +244,8 @@ const storedBriefInput = z.object({ ...briefShape, ...storedSceneFields, scene_d
   .strict().superRefine(refineBrief);
 
 export const makeFacelessInput = z.discriminatedUnion("input_mode", [scriptInput, briefInput]);
-export type MakeFacelessInput = z.infer<typeof makeFacelessInput> & { scene?: z.infer<typeof sceneBible> | undefined };
+type WithLength<T> = T extends unknown ? Omit<T, "duration_seconds"> & { duration_seconds: number } : never;
+export type MakeFacelessInput = WithLength<z.infer<typeof makeFacelessInput>> & { scene?: z.infer<typeof sceneBible> | undefined };
 export type MakeFacelessInputArgs = z.input<typeof makeFacelessInput>;
 
 export const facelessRevisionInput = z.strictObject({
@@ -255,7 +260,10 @@ export type FacelessStoredInput = z.infer<typeof facelessStoredInput>;
 
 export function parseFacelessInputPreservingScript(input: unknown): MakeFacelessInput {
   const parsed = makeFacelessInput.parse(input);
-  if (parsed.input_mode === "script") return { ...parsed, script: (input as { script: string }).script };
+  if (parsed.input_mode === "script") {
+    const script = (input as { script: string }).script;
+    return { ...parsed, script, duration_seconds: parsed.duration_seconds ?? facelessScriptSeconds({ ...parsed, script }) };
+  }
   return parsed.transitions === undefined ? { ...parsed, transitions: { ...FACELESS_BRIEF_DEFAULT_TRANSITIONS } } : parsed;
 }
 export function parseFacelessStoredInputPreservingScript(input: unknown): FacelessStoredInput {
@@ -287,8 +295,8 @@ export const offeredFacelessInputShape = {
     .describe("The narration, read as written. Required when input_mode is 'script'; must be absent when it is 'brief'."),
   brief: briefInput.shape.brief.optional()
     .describe("What the video is about; the narration is written from it. Required when input_mode is 'brief'; must be absent when it is 'script'."),
-  duration_seconds: common.duration_seconds
-    .describe("Selected length, 30 to 90 seconds, on a 1/25 s frame boundary. The video ends with its narration and runs at least 25 seconds, usually at most a quarter past the selection and 90 seconds; when the narration takes longer, the video runs to its end. A video more than 5 seconds longer than the selection says so in warnings[]. The charge never exceeds the quote. A script is accepted when its estimated length is 21 seconds to the selection plus 5, at most 90."),
+  duration_seconds: common.duration_seconds.optional()
+    .describe("Selected length, 15 to 90 seconds, on a 1/25 s frame boundary. Required with a brief. With a script, leave it out and the video takes the length the script reads at its voice; the quote names it. A selected length needs a script that reads at least about 70% of it, or about 20 seconds for a selection past 30; the video ends with its narration. It usually runs at most a quarter past the selection; when the narration takes longer, the video runs to its end. A video more than 5 seconds longer than the selection, or under 70% of it, says so in warnings[]. The charge never exceeds the quote. A refused script names its estimated length and the words to add or cut."),
   style_reference: common.style_reference
     .describe("Public https image whose visual style the scenes follow."),
   character_reference: common.character_reference,
@@ -357,6 +365,8 @@ export const facelessQuoteResponse = facelessQuote.extend({
   alternatives: z.array(facelessAlternative).optional().describe("The ways to make this video, this quote first as route pictures, each " +
     `with the credits it starts from and the price of each add-on. Beside this quote, each is ${FACELESS_ROUTE_ESTIMATE_TEXT}.`),
   resolution: offeredResolution.optional().describe("The frame the video renders at: the asked one, else 720p (720x1280)"),
+  duration_seconds: z.number().positive().optional().describe("The length quoted: as sent, else as the script reads. Send it on " +
+    "make_faceless to be priced as quoted"),
   voice: z.strictObject({ name: z.string().min(1), source: z.enum(["asked", "language", "default"]) }).optional()
     .describe("The narration voice: asked by name, picked by the language of the script or brief, or the default voice"),
   warnings: z.array(z.string()).default([]),

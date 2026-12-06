@@ -114,12 +114,14 @@ or placement are refused. See the [workflow API contract](https://clipwright.io/
 
 ## Native video methods
 
-`quoteFaceless(input)` prices a faceless video for a `duration_seconds` of 30 to 90
-(the delivered video runs from 25 seconds to a quarter past it, never past 90, and
-never costs more than the quote), and
+`quoteFaceless(input)` prices a faceless video for a `duration_seconds` of 15 to 90,
+or, for a script sent without it, the length the script reads, which the quote
+returns as `duration_seconds`: send it to `startFaceless` so the run is priced as
+quoted. The delivered video runs from 9 seconds, usually to at most a quarter past
+it; a longer narration runs to its end, and it never costs more than the quote. And
 `startFaceless(input, { attempt })` starts it and returns the run at once; poll
 `getRun` until it succeeds. The input names its source with `input_mode`:
-`{ input_mode: "script", script, duration_seconds }` reads your text as written,
+`{ input_mode: "script", script, duration_seconds? }` reads your text as written,
 `{ input_mode: "brief", brief, duration_seconds }` writes the narration from a
 short description. Captions are on unless `captions: false`. Both methods
 refuse a mismatched `script`/`brief` before sending anything. `voice` picks the

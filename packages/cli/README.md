@@ -208,11 +208,15 @@ are refused with it before any charge. Its voices have a sample in English, and
 
 `quote-faceless` and `make-faceless` take the narration as `--script <text>`,
 `--script-file <path>` or `--brief <text>` (a short description the narration is
-written from), plus a required `--duration <seconds>` from 30 to 90. The video
-ends with the narration, runs at least 25 seconds and may exceed the selection
-by up to a quarter, never beyond 90 seconds; a video more than 5 seconds longer
-says so in `warnings[]`. A script is accepted when its estimated length is 21
-seconds to the selection plus 5, at most 90. The charge follows the delivered duration and never exceeds the quote;
+written from), plus `--duration <seconds>` from 15 to 90, required with
+`--brief`; a script without it takes the length it reads, which the quote
+returns as `duration_seconds`: pass it as `--duration` to `make-faceless` so the
+run is priced as quoted. The video ends with the narration, runs at least 9
+seconds and usually at most a quarter past the selection; a longer narration
+runs to its end, charged within the quote. A video more than 5 seconds longer
+or much shorter says so in `warnings[]`. A script is accepted when it reads at
+least about 70% of the selection and at most the selection plus 5, at most 90;
+a refused one names the words to add or cut. The charge follows the delivered duration and never exceeds the quote;
 the rates and the minimum are on [clipwright.io/pricing](https://clipwright.io/pricing?ref=npm).
 Captions are on; `--no-captions`
 turns them off. `--style-reference <url>` and `--character-reference <url>` take

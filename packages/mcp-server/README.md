@@ -2,7 +2,7 @@
 
 Your coding agent writes the script; [Clipwright™](https://clipwright.io/?ref=npm) renders
 a short vertical video of an actor speaking it, 720×1280 by default and 1080×1920 on request. It also
-makes faceless videos of a length you pick, 30 to 90 seconds, from a script or a short brief: narration
+makes faceless videos of a length you pick, 15 to 90 seconds, from a script or a short brief: narration
 over an opening animated clip and image scenes, with no on-camera presenter. The agent
 asks for a free quote before it spends anything, and whatever the API cannot
 honor comes back in `warnings[]` instead of being dropped silently.
@@ -322,10 +322,12 @@ A prompt is listed only when the server offers the tools it needs.
   charge, and only the other formats are charged. Returns a `run_id`
   immediately; poll `get_run` until `succeeded`, then pass `created_actor.actor_id`
   to `make_ugc` as `actor_id`.
-- `quote_faceless` — price of a faceless video before making one. Free.
+- `quote_faceless` — price of a faceless video before making one, and the
+  `duration_seconds` it is for: send that value on `make_faceless`. Free.
 - `make_faceless` — **makes a faceless video from your script or from a short
-  brief; this costs money.** You pick 30 to 90 seconds; the video ends with its
-  narration, at least 25 seconds and usually at most a quarter past your pick
+  brief; this costs money.** You pick 15 to 90 seconds, or a script takes the
+  length it reads; the video ends with its
+  narration, at least 9 seconds and usually at most a quarter past your pick
   and 90 (a longer narration runs to its end), and costs at most the quote. Narration plays over an opening
   animated clip and image scenes, with captions on by default. `voice` picks
   the narration voice by name. Returns a

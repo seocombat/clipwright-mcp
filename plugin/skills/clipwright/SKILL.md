@@ -39,6 +39,7 @@ from `list_prices`, never from memory: they change.
 | What | Free quote | Paid call |
 |---|---|---|
 | Short UGC video with a presenter | `quote_ugc` | `make_ugc` |
+| A multi-shot ad from generated clips (read `get_ad_guide` first) | `quote_image`, `quote_video`, `quote_voice`, `quote_edit` | `generate_image`, `generate_video`, `make_voice`, `render_edit` |
 | Faceless video (narration over still pictures) | `quote_faceless` | `make_faceless` |
 | One image | `quote_image` | `generate_image` |
 | One silent clip | `quote_video` | `generate_video` |
@@ -111,7 +112,8 @@ the user gave a reference video, take the style closest to its captions.
 ## After the paid call
 
 A paid call returns a `run_id` at once. Poll `get_run` until `state` is
-`succeeded` or `failed`; the file link is in the result. Read `warnings[]` and
+`succeeded` or `failed` (for `make_voice`, `render_edit` and the other tools
+that name it, poll `get_film_run`); the file link is in the result. Read `warnings[]` and
 pass anything there on to the user: Clipwright reports what it could not honor
 instead of dropping it silently.
 
@@ -136,7 +138,8 @@ End every job with a short report:
 - the link to each file, and its `run_id` for a later revision;
 - `warnings[]` from each run, word for word;
 - the bill: one line per paid call with its quote and its `credits_charged`
-  (`get_run` for a run, `get_reference_analysis` for an analysis), and the total;
+  (`get_run` for a run, `get_film_run` for a run that names it,
+  `get_reference_analysis` for an analysis), and the total;
 - what you could not verify yourself. Lip-sync, voice likeness and
   pronunciation are judged by ear and eye, so ask the user to watch the video
   before using it.

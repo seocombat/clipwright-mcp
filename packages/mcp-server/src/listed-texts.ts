@@ -116,9 +116,9 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     "minutes `curl -X PUT -H 'content-type: <media_type>' --data-binary @<file> '<put_url>'` and call get_upload " +
     "(upload_not_finished before the PUT). Use the " +
     "upload_id within 24 hours. Free; 200 uploads per day.",
-  make_faceless: "Start a faceless video from a script or brief: an opening clip and image scenes. You select 30–90 seconds; it " +
-    "ends with its narration, at least 25 seconds and at most a quarter past the selection, " +
-    "never beyond 90. Captions are on " +
+  make_faceless: "Start a faceless video from a script or brief: an opening clip and image scenes. You select 15–90 seconds, or a " +
+    "script without one takes the length it reads: send the quote's duration_seconds. It ends with its narration, at least 9 seconds, " +
+    "usually at most a quarter past the selection; a longer narration runs to its end, within the quote. Captions are on " +
     "unless turned off. Poll get_run. attempt=2,3,… starts a new run. quote_faceless can also name the other faceless ways.",
   quote_image: "Price one generate_image call without spending credits. A reference is {upload_id, rights_confirmed: true} " +
     "(you may use the people and works in it), {run_id} " +
@@ -127,7 +127,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   quote_video: "Price one generate_video call without spending credits (unit_credits per second of duration_s). Pass prompt, or " +
     "shot: the clip as framing, subject, beats of 1 to 5 seconds, camera, light and continuity, each written as what the frame shows " +
     "(describe_tool quote_video says how). A reference is " +
-    `as quote_image states it. A generation that fails is charged nothing. ${CLOSED_GENERATIONS}`,
+    `as quote_image states it. A first_frame or references can wait for the run: the price is the same, and warnings say what is ` +
+    `not checked yet. A generation that fails is charged nothing. ${CLOSED_GENERATIONS}`,
   quote_upscale: "Price an upscale without spending credits: a draft clip to 720p, a picture doubled. A failed one costs nothing.",
   upscale: "Upscale a delivered clip (a 480p draft) or picture: a new run, charged once delivered; a failed one costs nothing. Check " +
     "the draft with free take_frames first: flaws stay. An identical request returns its run; attempt 2 starts another.",
@@ -355,8 +356,9 @@ export const LISTED_FIELDS: Record<string, Record<string, string>> = {
   quote_faceless: {
     format: "Leave it out: explainer is not offered here.",
     tier: "Leave it out: format explainer only, not offered here.",
-    duration_seconds: "30 to 90 seconds; the charge never exceeds the quote. A script must estimate 21 seconds to the selection " +
-      "plus 5, at most 90.",
+    duration_seconds: "15 to 90 seconds, required with a brief; a script without it takes the length it reads, named as the quote's " +
+      "duration_seconds: send that value on make_faceless. " +
+      "The charge never exceeds the quote; a refused script names the words to add or cut.",
     voice: "A list_voices name with skill=make_faceless; omitted, a voice for the script's or brief's language; the quote names it. " +
       "An unknown or make_ugc voice is refused before any charge.",
     resolution: RESOLUTION,

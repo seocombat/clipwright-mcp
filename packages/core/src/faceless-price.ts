@@ -8,11 +8,13 @@ export const FACELESS_TARIFF_ID = "faceless-parts-v1" as const;
 export const FACELESS_LEGACY_TARIFF_ID = "faceless-image-i2v-v1" as const;
 export const FACELESS_DIRECTED_TARIFF_ID = "faceless-parts-v2" as const;
 export const FACELESS_TARIFF_IDS = [FACELESS_TARIFF_ID, FACELESS_LEGACY_TARIFF_ID, FACELESS_DIRECTED_TARIFF_ID] as const;
-export const FACELESS_MIN_OUTPUT_FRAMES = 625;
+export const FACELESS_MIN_OUTPUT_FRAMES = 225;
 export const FACELESS_EXPLAINER_MIN_OUTPUT_FRAMES = 25;
-export const FACELESS_MIN_SELECTED_SECONDS = 30;
+export const FACELESS_MIN_SELECTED_SECONDS = 15;
+export const FACELESS_WORKFLOW_MIN_SELECTED_SECONDS = 30;
 export const FACELESS_MAX_SELECTED_SECONDS = 90;
-export const FACELESS_MIN_ESTIMATE_SEC = 21;
+export const facelessEstimateFloorSec = (selectedFrames: number): number =>
+  Math.min(20.5, Math.max(10.5, 0.7 * selectedFrames / 25 - 0.5));
 export const facelessMaxEstimateFrames = (selectedFrames: number) => Math.min(selectedFrames + 125, 2250);
 export const facelessMaxOutputFrames = (selectedFrames: number) => Math.min(Math.floor(selectedFrames * 1.25), 2250);
 export const FACELESS_SPEECH_MAX_CHARACTERS = 2500;

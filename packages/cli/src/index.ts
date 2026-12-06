@@ -664,7 +664,7 @@ interface FacelessOptions {
   script?: string;
   scriptFile?: string;
   brief?: string;
-  duration: string;
+  duration?: string;
   captions: boolean;
   styleReference?: string;
   characterReference?: string;
@@ -676,7 +676,7 @@ const withFacelessOptions = (command: Command): Command =>
     .addOption(new Option("--script <text>", "narration, read as written").conflicts(["scriptFile", "brief"]))
     .addOption(new Option("--script-file <path>", "read the narration from a file").conflicts("brief"))
     .option("--brief <text>", "what the video is about; the narration is written from it")
-    .requiredOption("--duration <seconds>", "target length, 30 to 90 seconds")
+    .option("--duration <seconds>", "target length, 15 to 90 seconds; required with --brief; a script without it takes the length it reads")
     .option("--no-captions", "turn off burned-in captions (on by default)")
     .option("--voice <name>",
       `narration voice from "clipwright voices --skill make_faceless"; omitted = a voice of the script's language, else ${DEFAULT_FACELESS_VOICE}`)
@@ -685,13 +685,17 @@ const withFacelessOptions = (command: Command): Command =>
 
 function facelessInput(opts: FacelessOptions): MakeFacelessInputArgs {
   const common = {
-    duration_seconds: Number(opts.duration),
+    ...(opts.duration === undefined ? {} : { duration_seconds: Number(opts.duration) }),
     captions: opts.captions,
     ...(opts.voice === undefined ? {} : { voice: opts.voice }),
     ...(opts.styleReference === undefined ? {} : { style_reference: opts.styleReference }),
     ...(opts.characterReference === undefined ? {} : { character_reference: opts.characterReference }),
   };
-  if (opts.brief !== undefined) return { ...common, input_mode: "brief", brief: opts.brief };
+  if (opts.brief !== undefined) {
+    if (opts.duration === undefined) fail({ code: "missing_input", message: "--brief needs --duration",
+      fix: ["Pass --duration from 15 to 90 seconds; only a script can leave it out."] });
+    return { ...common, duration_seconds: Number(opts.duration), input_mode: "brief", brief: opts.brief };
+  }
   let script = opts.script;
   if (opts.scriptFile !== undefined) {
     try {
@@ -715,7 +719,7 @@ withFacelessOptions(
 });
 
 withFacelessOptions(
-  program.command("make-faceless").description("start a faceless video (paid); ends with its narration, 25 s to duration + 25%; prints the run"),
+  program.command("make-faceless").description("start a faceless video (paid); ends with its narration, 9 s to duration + 25%; prints the run"),
 )
   .addOption(maxCreditsOption());
 withWaitOptions(withAttemptOption(program.commands.at(-1)!, parseWholeNumber), true)

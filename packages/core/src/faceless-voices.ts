@@ -5,6 +5,7 @@ import { SCRIPT_VOICE_NOTE_HEAD } from "./script-voice.js";
 import { countWords, estimateWordsPerSecond } from "./pacing.js";
 import type { CatalogLanguage } from "./voice-catalog.js";
 import { detectScriptFamily, scriptLetterCounts } from "./voices.js";
+import { FACELESS_MAX_SELECTED_SECONDS, FACELESS_MIN_SELECTED_SECONDS, facelessEstimateFloorSec, facelessMaxEstimateFrames } from "./faceless-price.js";
 
 export const FACELESS_SPEECH_MODEL = "narrator-v1";
 
@@ -107,9 +108,46 @@ function measuredSpeaker(input: { voice?: string | undefined; format?: string | 
 }
 
 export function facelessEstimatedSeconds(input: { voice?: string | undefined; format?: string | undefined; script: string }): number {
+  return Math.max(1, Math.round(facelessEstimatedSecondsExact(input)));
+}
+
+const SPOKEN_DIGIT_WORD = "nnnnn";
+export function facelessSpokenText(script: string): string {
+  return script.normalize("NFD").replace(/\p{Cf}|[̀-ͯ]/gu, "").normalize("NFC")
+    .replace(/(?<![\p{L}\p{Nd}])\p{Nd}+(?:[.,]\p{Nd}+)*(?![\p{L}\p{Nd}])/gu, group => Array(Math.ceil((group.match(/\p{Nd}/gu) ?? []).length / 2)).fill(SPOKEN_DIGIT_WORD).join(" "))
+    .replace(/\s+/gu, " ").trim();
+}
+
+export function facelessEstimatedSecondsExact(input: { voice?: string | undefined; format?: string | undefined; script: string }): number {
   const voice = measuredSpeaker(input), perSecond = voice ? FACELESS_MEASURED_CHARACTERS_PER_SECOND[voice] : undefined;
-  const seconds = perSecond ? Array.from(input.script.trim()).length / perSecond : countWords(input.script) / facelessSpeechWordsPerSecond(input);
-  return Math.max(1, Math.round(seconds));
+  const spoken = facelessSpokenText(input.script);
+  return perSecond ? Array.from(spoken).length / perSecond : countWords(spoken) / facelessSpeechWordsPerSecond(input);
+}
+
+export function facelessScriptSeconds(input: { voice?: string | undefined; format?: string | undefined; script: string }): number {
+  return Math.min(FACELESS_MAX_SELECTED_SECONDS, Math.max(FACELESS_MIN_SELECTED_SECONDS, Math.ceil(facelessEstimatedSecondsExact(input) - 1e-9)));
+}
+export function facelessScriptLengthNote(input: { voice?: string | undefined; format?: string | undefined; script: string }): string {
+  const seconds = Math.ceil(facelessEstimatedSecondsExact(input) - 1e-9), words = countWords(input.script);
+  return `No duration_seconds was sent: ${words} word${words === 1 ? "" : "s"} ≈ ${seconds} s with this voice, so the video is quoted ` +
+    `and made at ${facelessScriptSeconds(input)} s`;
+}
+
+export function facelessEstimateRefusal(input: { voice?: string | undefined; format?: string | undefined; script: string },
+  selectedFrames: number): string | null {
+  const seconds = facelessEstimatedSecondsExact(input), floor = facelessEstimateFloorSec(selectedFrames);
+  const ceiling = facelessMaxEstimateFrames(selectedFrames) / 25;
+  const short = seconds < floor;
+  if (!short && Math.round(seconds) <= ceiling) return null;
+  const spoken = facelessSpokenText(input.script), words = countWords(spoken), voice = measuredSpeaker(input);
+  const perSecond = voice ? FACELESS_MEASURED_CHARACTERS_PER_SECOND[voice] : undefined;
+  const wordsPerSecond = perSecond && words ? perSecond * words / Array.from(spoken).length : facelessSpeechWordsPerSecond(input);
+  const gap = Math.max(1, Math.ceil((short ? floor - seconds : seconds - ceiling) * wordsPerSecond - 1e-9));
+  const longest = selectedFrames >= FACELESS_MAX_SELECTED_SECONDS * 25;
+  const fix = short ? `add about ${gap} word${gap === 1 ? "" : "s"}`
+    : `cut about ${gap} word${gap === 1 ? "" : "s"}${longest ? "" : " or choose a longer duration_seconds"}`;
+  return `the script reads about ${Math.floor(seconds * 10) / 10} s; a ${selectedFrames / 25} s video needs ` +
+    `${Math.ceil(floor * 10 - 1e-9) / 10} to ${ceiling} s of speech: ${fix}`;
 }
 
 const VOICE_LANGUAGE = {

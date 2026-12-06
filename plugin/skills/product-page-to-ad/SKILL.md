@@ -46,7 +46,8 @@ site, or the product's name and details pasted in. Instead:
    Take only facts, and show the user each claim you took with the words it
    came from.
 4. **Report only what you saw.** A video is ready when `get_run` says
-   `succeeded` and returns its link. Repeat `warnings[]` word for word: they
+   `succeeded` (`get_film_run` for the voice and the edit) and returns its
+   link. Repeat `warnings[]` word for word: they
    name what Clipwright could not honor.
 5. Talk in the user's language. Write the script in the language the ad will
    be narrated in.
@@ -63,9 +64,10 @@ https://clipwright.io/auth/sign-up?ref=plugin-recipes.
 Never ask for an API key.
 
 Trial credits don't cover single pictures or clips, which the default ad is
-made of; a presenter ad runs on them. On an account with only trial credits,
-say so before the plan, and offer a presenter ad or bought credits at
-https://clipwright.io/pricing.
+made of. On an account with only trial credits, say before the plan that this
+ad can't be made on trial credits and needs bought credits at
+https://clipwright.io/pricing. Don't swap in a cheaper format on your own; if
+the user asks for one, show its quote and wait for a new yes.
 
 ## Step 2: read the product
 
@@ -115,8 +117,11 @@ brought no reel and declined the search, go on with the guide.
 ## Step 4: the quote
 
 The guide has you set a credit cap with the user and quote every part that
-can be quoted now: `quote_voice`, `quote_image` and `quote_video`. Show the
-total as an estimate with the cap and the shot list, and each quote's
+can be quoted now: `quote_voice`, `quote_image` and `quote_video` (each take
+in the mode you'll make it, with or without its first frame; a model with no
+text mode names the clip's price in its answer). The total follows the
+guide's spend section: add the takes' checks, the planned repairs, the
+upscaling and the edit from `list_prices`. Show the total as an estimate with the cap and the shot list, and each quote's
 `warnings[]`, then wait for one yes. When a `quote_video` or `quote_image`
 warning names a missing part of a shot (a person moving from the first
 frame, a part of the scene the prompt leaves out), fix the prompt and quote
@@ -131,10 +136,12 @@ say so and point to https://clipwright.io/pricing.
 ## Step 5: make it
 
 After that yes, make the parts in the guide's order: `generate_image`,
-`generate_video`, `make_voice`. Each returns a `run_id`; call `get_run` until
-it is `succeeded` or `failed`. Once the voice and the takes exist, call
-`quote_edit`, show its price and wait for the user's yes to it. Then call
-`render_edit` if that price is inside the cap.
+`generate_video`, `make_voice`. Each returns a `run_id`: call `get_run` for
+the pictures and clips, and `get_film_run` for the voice, until it is
+`succeeded` or `failed`. Once the voice and the takes exist, call
+`quote_edit`. When its price is inside the cap, the edit runs on that yes to
+the plan: call `render_edit`, then `get_film_run` with its `run_id` until it
+is `succeeded` or `failed`.
 
 A presenter ad, when the user asked for one, follows the guide's "Presenter
 video" part instead: `quote_ugc`, a yes, then `make_ugc`. A `quote_ugc`
@@ -167,7 +174,7 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 | The Clipwright tools are missing, or a call asks to sign in | Do step 1 again: `/mcp`, `clipwright`, sign in. |
 | The store blocks your web tools | Ask the user for the name, three key points and a photo. |
 | The page shows no photo the user may use | Ask the user for one; never use a stock picture. |
-| The quote's `warnings[]` say trial credits don't cover a picture or a clip | Offer a presenter ad, or point to https://clipwright.io/pricing. |
+| The quote's `warnings[]` say trial credits don't cover a picture or a clip | Say it needs bought credits; give the warning's buy link, or https://clipwright.io/pricing. |
 | The total is above the cap | Cut shots from the list, or ask the user for a higher cap. |
 | An error says `retryable: false` | Don't repeat the call unchanged: fix the field it names, or tell the user. |
 | A paid call's answer is lost | Repeat it with the same arguments and `attempt`: that returns the run already started. |

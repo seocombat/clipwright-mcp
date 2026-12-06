@@ -290,7 +290,7 @@ const SHOT_DESCRIPTION = "The clip as a shot, in place of prompt: framing, subje
 
 const AUDIO_DESCRIPTION = "Keep the model's own sound (words in prompt spoken, effects): models listed audio: true, same price. Else silent.";
 
-export const generateVideoRequest = z.strictObject({
+const videoRequestFields = z.strictObject({
   prompt: prompt.optional().describe("What the clip shows, in your words; or pass shot instead."),
   shot: generationShot.optional().describe(SHOT_DESCRIPTION),
   keep_text: keepText,
@@ -305,7 +305,9 @@ export const generateVideoRequest = z.strictObject({
   camera: z.enum(GENERATION_CAMERAS).optional().describe(GENERATION_CAMERA_DESCRIPTION),
   audio: z.boolean().optional().describe(AUDIO_DESCRIPTION),
   max_credits: maxCreditsField,
-}).superRefine((request, context) => {
+});
+
+function videoRequestIssues(request: z.infer<typeof videoRequestFields>, context: z.RefinementCtx, quote: boolean): void {
   const issue = (path: string, message: string) => context.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
   const capability = GENERATION_CAPABILITIES[request.model];
   if (request.audio === true && capability.audio !== true) issue("audio", `${request.model} makes no sound`);
@@ -315,7 +317,7 @@ export const generateVideoRequest = z.strictObject({
   } else if (capability.duration_values && !capability.duration_values.includes(request.duration_s)) {
     issue("duration_s", `${request.model} takes ${capability.duration_values.join(", ")} seconds`);
   }
-  if (request.mode === "first_frame" && request.first_frame === undefined) issue("first_frame", "first_frame mode requires first_frame");
+  if (!quote && request.mode === "first_frame" && request.first_frame === undefined) issue("first_frame", "first_frame mode requires first_frame");
   if (request.last_frame !== undefined && capability.last_frame === false) issue("last_frame", `${request.model} takes no last_frame`);
   if (request.last_frame !== undefined && capability.last_frame_max_s !== undefined && request.duration_s > capability.last_frame_max_s) {
     issue("last_frame", `${request.model} takes a last_frame up to ${capability.last_frame_max_s} seconds`);
@@ -331,10 +333,23 @@ export const generateVideoRequest = z.strictObject({
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["shot", ...found.path], message: found.message });
     }
   }
-  if (request.mode === "reference" && request.references === undefined) issue("references", "reference mode requires 1 to 4 references");
+  if (!quote && request.mode === "reference" && request.references === undefined) issue("references", "reference mode requires 1 to 4 references");
   if (request.mode !== "reference" && request.references !== undefined) issue("references", "references are only accepted in reference mode");
-});
+}
+export const generateVideoRequest = videoRequestFields.superRefine((request, context) => videoRequestIssues(request, context, false));
 export type GenerateVideoRequest = z.infer<typeof generateVideoRequest>;
+export const quoteVideoRequest = videoRequestFields.superRefine((request, context) => videoRequestIssues(request, context, true));
+
+export function quoteWithoutSourceWarning(request: GenerateVideoRequest): string | null {
+  if (request.mode === "first_frame" && request.first_frame === undefined) {
+    return `No first_frame was sent, so none is checked yet: the price is the same with one, generate_video needs it, and it ` +
+      `refuses a frame more than 2% off ${request.aspect_ratio}`;
+  }
+  if (request.mode === "reference" && request.references === undefined) {
+    return "No references were sent, so none are checked yet: the price is the same with them, and generate_video needs 1 to 4";
+  }
+  return null;
+}
 
 export type GenerationRequest = GenerateImageRequest | GenerateVideoRequest;
 

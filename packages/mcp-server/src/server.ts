@@ -32,6 +32,7 @@ import {
   FACELESS_VOICE_NAMES,
   generateImageRequest,
   generateVideoRequest,
+  quoteVideoRequest,
   upscaleRequest,
   MODEL_VOICE_MODEL,
   MODEL_VOICE_NAMES,
@@ -568,11 +569,12 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Price one generate_video call without spending credits: its credits (unit_credits per second of duration_s), " +
-        `its width and height, and warnings. ${shotGuide} A reference is as quote_image states it. ${closedTerms}`,
+        `its width and height, and warnings. ${shotGuide} A reference is as quote_image states it. A first_frame or references ` +
+        `can wait for the run: the price is the same, and warnings say what is not checked yet. ${closedTerms}`,
       inputSchema: videoTool,
     },
     async (args) => withFailureReport(async () => ({
-      content: [{ type: "text", text: JSON.stringify(await client.quoteVideo(generateVideoRequest.parse(args))) }],
+      content: [{ type: "text", text: JSON.stringify(await client.quoteVideo(quoteVideoRequest.parse(args))) }],
     })),
   );
 

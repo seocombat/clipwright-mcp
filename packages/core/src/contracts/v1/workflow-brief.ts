@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { makeUgcInput, makeUgcInputShape, ugcSegment } from '../../skills.js';
-import { makeFacelessInput } from '../../faceless-public.js';
+import { facelessWorkflowSelectedSeconds, makeFacelessInput } from '../../faceless-public.js';
 import { MAX_MOVES } from '../../moves.js';
 import { EDIT_STYLE_FIELDS, expandEditStyle, parseStyled } from '../../edit-style.js';
 import { referenceProfileInput, referenceProfileRead } from '../../reference-profile.js';
@@ -35,9 +35,10 @@ const exactFacelessScript = z.string().superRefine((value, context) => {
 }).meta({ minLength, maxLength });
 export const WORKFLOW_CHARACTER_REFERENCE_DESCRIPTION = 'Not taken in a plan: a URL here is refused. Bind the picture as an asset instead.';
 const planCharacterReference = nativeFacelessScript.shape.character_reference.describe(WORKFLOW_CHARACTER_REFERENCE_DESCRIPTION);
+const planDuration = facelessWorkflowSelectedSeconds;
 const workflowFacelessInput = z.discriminatedUnion('input_mode', [
-    nativeFacelessScript.safeExtend({ script: exactFacelessScript, character_reference: planCharacterReference }),
-    nativeFacelessBrief.safeExtend({ character_reference: planCharacterReference })]);
+    nativeFacelessScript.safeExtend({ script: exactFacelessScript, character_reference: planCharacterReference, duration_seconds: planDuration }),
+    nativeFacelessBrief.safeExtend({ character_reference: planCharacterReference, duration_seconds: planDuration })]);
 export const workflowNativeInput = z.discriminatedUnion('skill', [
     z.strictObject({ skill: z.literal('make_ugc'), input: workflowUgcInput }),
     z.strictObject({ skill: z.literal('make_faceless'), input: workflowFacelessInput }),

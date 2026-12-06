@@ -26,7 +26,7 @@ import { diyNext } from "./diy-next.js";
 import { API_ENDPOINTS, type ApiEndpoint, endpointLabel } from "./endpoints.js";
 import { facelessQuoteResponse } from "./faceless-public.js";
 import { feedbackRequest, feedbackResponse } from "./feedback.js";
-import { generateImageRequest, generateVideoRequest, generationModels, generationQuote } from "./generations.js";
+import { generateImageRequest, generateVideoRequest, generationModels, generationQuote, quoteVideoRequest } from "./generations.js";
 import { upscaleQuote, upscaleRequest } from "./upscale.js";
 import { pricesResponse } from "./prices.js";
 import { PUBLIC_API_BASE_URL, PUBLIC_APP_BASE_URL } from "./public-endpoints.js";
@@ -160,7 +160,7 @@ export const OPENAPI_ROUTES: Readonly<Record<string, OpenApiRoute>> = {
     refusals: KEYLESS_QUOTE_REFUSALS, body: named("GenerateImageRequest", generateImageRequest),
     responses: { 200: named("GenerationQuote", generationQuote) } },
   "POST /v1/public/skills/generate_video/quote": { exposure: "public", operationId: "quoteVideoWithoutKey", tag: "Skills", anonymous: true,
-    refusals: KEYLESS_QUOTE_REFUSALS, body: named("GenerateVideoRequest", generateVideoRequest),
+    refusals: KEYLESS_QUOTE_REFUSALS, body: named("QuoteVideoRequest", quoteVideoRequest),
     responses: { 200: named("GenerationQuote", generationQuote) } },
   "GET /v1/actors": { exposure: "public", operationId: "listActors", tag: "Actors", responses: { 200: named("Actors", actorsResponse) } },
   "GET /v1/public/actor-previews/{actor_id}/{version}/{file}": { exposure: "excluded",
@@ -271,7 +271,7 @@ export const OPENAPI_ROUTES: Readonly<Record<string, OpenApiRoute>> = {
   "POST /v1/skills/generate_image/run": { exposure: "public", operationId: "generateImage", tag: "Skills",
     body: named("GenerateImageRequest", generateImageRequest), responses: { 202: Run, 200: Run } },
   "POST /v1/skills/generate_video/quote": { exposure: "public", operationId: "quoteVideo", tag: "Skills",
-    body: named("GenerateVideoRequest", generateVideoRequest), responses: { 200: named("GenerationQuote", generationQuote) } },
+    body: named("QuoteVideoRequest", quoteVideoRequest), responses: { 200: named("GenerationQuote", generationQuote) } },
   "POST /v1/skills/generate_video/run": { exposure: "public", operationId: "generateVideo", tag: "Skills",
     body: named("GenerateVideoRequest", generateVideoRequest), responses: { 202: Run, 200: Run } },
   "POST /v1/skills/upscale/quote": { exposure: "public", operationId: "quoteUpscale", tag: "Skills",

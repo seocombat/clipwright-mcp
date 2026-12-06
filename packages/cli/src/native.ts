@@ -5,7 +5,7 @@ import {
   adGuideQuery, analyzeCreatorRequest, analyzeReferenceRequest, ASSET_BYTES_ROUTE_VIDEO_MAX_BYTES, ASSET_ROLES, assetListQuery, type AssetPutMediaType, type AssetRole,
   checkFilmInput, createAssetRequest, createCutInput, createFilmDraftInput, filmCutInput, filmCutPreviewInput, filmCutRunInput,
   filmEditInput, filmGuideQuery, filmKitQuery, filmRenderInput, filmVoiceInput, findTrendsInput, generateImageRequest,
-  generateVideoRequest, makeUgcInput, putFilmFilesInput, takeCheckInput, takeFramesInput, updateCutInput, uploadIntentRequest,
+  generateVideoRequest, makeUgcInput, putFilmFilesInput, quoteVideoRequest, takeCheckInput, takeFramesInput, updateCutInput, uploadIntentRequest,
 } from "@clipwright/core";
 import { ClipwrightResponseError, type ClipwrightClient } from "@clipwright/sdk";
 import { Option, type Command } from "commander";
@@ -229,7 +229,7 @@ export function registerNativeCommands(program: Command, registry: Registry): vo
   startCommand(program, registry, { name: "generate-image", description: "generate one image (paid); --wait waits for it, --output saves it",
     schema: generateImageRequest, quote: (sdk, body) => sdk.quoteImage(as(body)),
     start: (sdk, body, attempt) => sdk.generateImage(as(body), { attempt }), keyed: true, wait: "run", idOf: runId, fileOf: runFile });
-  quoteCommand(program, registry, "quote-video", "price one clip without spending credits", generateVideoRequest,
+  quoteCommand(program, registry, "quote-video", "price one clip without spending credits", quoteVideoRequest,
     (sdk, body) => sdk.quoteVideo(as(body)));
   startCommand(program, registry, { name: "generate-video", description: "generate one clip (paid); --wait waits for it, --output saves it",
     schema: generateVideoRequest, quote: (sdk, body) => sdk.quoteVideo(as(body)),

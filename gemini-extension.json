@@ -1,6 +1,6 @@
 {
   "name": "clipwright",
-  "version": "0.91.0",
+  "version": "0.92.0",
   "description": "Short videos, faceless explainers, single images and clips from your agent, through the hosted Clipwright™ MCP server. Clipwright quotes the price for free, renders on its servers and returns the file.",
   "mcpServers": {
     "clipwright": { "type": "http", "url": "https://mcp.clipwright.io/mcp" }

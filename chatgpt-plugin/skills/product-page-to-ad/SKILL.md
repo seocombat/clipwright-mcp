@@ -26,7 +26,7 @@ site, or the product's name and details pasted in. Instead:
 | Confirmation that the user sells it | yes | none |
 | Presenter and voice | no | you suggest two or three of each |
 | Length | no | to fit the script |
-| Captions | no | you ask |
+| Captions | no | on; off when the user asks |
 
 ## Rules
 
@@ -99,8 +99,12 @@ Then let the user choose; mark the option you recommend:
 3. **Hook.** Write five to ten opening lines for the first three seconds and
    let the user pick one.
 
-Ask whether they want captions. If they do, offer three or four styles, one
-line each, and link https://clipwright.io/captions.
+Captions are on: pass `captions: true` to `quote_ugc`. Most viewers start
+without sound, so the hook's words show on screen as they are spoken. Pass
+`captions: false` only when the user asks for none. If `quote_ugc` refuses
+captions for the chosen voice, offer another voice or none. If the user
+wants another look, offer three or four styles, one line each, and link
+https://clipwright.io/captions.
 
 ## Step 5: the script and the card
 

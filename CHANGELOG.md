@@ -16,6 +16,28 @@ a customer reading it should not miss what appeared in the product. Like *Server
 they are live from the day the web app was deployed, not from the package release they are
 listed under.
 
+## [Unreleased]
+
+## [0.93.0] - 2026-12-06
+
+### Changed
+
+- *Server-side:* faceless videos start speaking right away. When the voice has to start later, the result tells you
+  how many seconds it waits.
+- *Server-side:* the ad guide now asks for sound in the first moment and for the hook written on screen from the first
+  frame; the faceless video guide asks for sound in the first moment too.
+- *Server-side:* when the hero of an ad speaks English on camera, the finished ad now captions their words on its own.
+  You can turn the captions off for any shot, and the result lists the captions it made so you can correct a word.
+- *Server-side:* the ad's look follows the brief. Ask for a real person and the shots look filmed on a phone; otherwise
+  they stay polished, like a commercial.
+- *Server-side:* your agent now checks a finished video in a way that fits its kind. When you pick the ad format, it
+  names the lowest price an ad can cost, before anything paid starts.
+- *Server-side:* a saved mascot now talks with the mouth drawn on its face; on some mascots the moving mouth sat on a
+  cheek. If the drawn mouth cannot be found, the face stays still and you get a warning.
+- *Server-side:* an explainer film's sound now runs to its last frame, with silence after the voice ends.
+- *Server-side:* the guide's sample films show the words a viewer reads above a scene, not placeholder labels.
+- The explainer guide can be read one part at a time, like the other guides. Update to 0.93.0 to use it.
+
 ## [0.92.0] - 2026-12-06
 
 ### Changed

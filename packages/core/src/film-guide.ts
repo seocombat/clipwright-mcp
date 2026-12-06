@@ -58,6 +58,15 @@ export const FILM_GUIDE_FORMATS = ["explainer", "story", "list", "own_pictures",
 export type FilmGuideFormat = (typeof FILM_GUIDE_FORMATS)[number];
 export const FILM_GUIDE_SECTIONS = ["workflow", "steps", "story", "words", "captions", "voice", "consistency", "pictures", "motion", "density", "repair"] as const;
 export type FilmGuideSection = (typeof FILM_GUIDE_SECTIONS)[number];
+export const EXPLAINER_GUIDE_SECTIONS = ["workflow", "setup", "making", "rules", "example", "frame", "devices", "looks", "sounds", "defects",
+  "split", "dialogue", "checklist", "method"] as const;
+export type ExplainerGuideSection = (typeof EXPLAINER_GUIDE_SECTIONS)[number];
+const isExplainerSection = (section: string): section is ExplainerGuideSection => (EXPLAINER_GUIDE_SECTIONS as readonly string[]).includes(section);
+const isFacelessSection = (section: string): section is FilmGuideSection => (FILM_GUIDE_SECTIONS as readonly string[]).includes(section);
+const EXPLAINER_SECTION_TEXT = "explainer: workflow (read it first: it lists the others), setup, making, rules, example, frame, devices, " +
+  "looks, sounds, defects, split, dialogue, checklist or method (the appendix)";
+export const explainerGuideSection = z.enum(EXPLAINER_GUIDE_SECTIONS).optional()
+  .describe("One part of the guide instead of all of it: workflow first, which lists the others; method is the appendix");
 
 export const RECENT_LOOKS_MAX = 5;
 
@@ -78,10 +87,16 @@ export function guideModesOf(guides: GuideCatalog | undefined): { adGuide: boole
 export const filmGuideQuery = z.strictObject({
   format: z.enum(FILM_GUIDE_FORMATS).optional().describe("The video to make: explainer (the default, a coded film), story, list (facts or " +
     "tips), own_pictures (the user's own pictures) or cartoon (a drawn hero in generated pictures)"),
-  section: z.enum(FILM_GUIDE_SECTIONS).optional()
-    .describe("One part of a story, list, own_pictures or cartoon guide instead of all of it: workflow, steps, or one theme of the craft"),
-}).refine(query => query.section === undefined || (query.format !== undefined && query.format !== "explainer"),
-  { message: "section reads one part of a story, list, own_pictures or cartoon guide: name that format too", path: ["section"] });
+  section: z.enum([...FILM_GUIDE_SECTIONS, ...EXPLAINER_GUIDE_SECTIONS.filter((one): one is Exclude<ExplainerGuideSection, "workflow"> =>
+    one !== "workflow")]).optional()
+    .describe("One part of the format's guide instead of all of it: workflow first, which lists the others"),
+}).superRefine((query, ctx) => {
+  if (query.section === undefined) return;
+  const explainer = query.format === undefined || query.format === "explainer";
+  if (explainer ? !isExplainerSection(query.section) : !isFacelessSection(query.section))
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["section"], message: explainer ? `section of the ${EXPLAINER_SECTION_TEXT}`
+      : `section of a ${query.format} guide: ${FILM_GUIDE_SECTIONS.join(", ")}` });
+});
 export type FilmGuideQuery = z.infer<typeof filmGuideQuery>;
 
 export const FILM_KEPT_SOUNDS_MAX = 60;

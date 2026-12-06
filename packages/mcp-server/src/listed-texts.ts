@@ -252,11 +252,11 @@ export const LISTED_PARTS: Record<string, readonly [string, string]> = {
     "clip's file. With ad_id every clip names its slot. Mistakes to avoid: rendering without the quote's go-ahead; cutting a take you have not looked at; changing the arguments " +
     "after the quote; expecting a zoom (none); music above -6 under a voice-led ad; a music-only cut without music; a caption over the " +
     "product, its print, the hands or the face."],
-  QUOTE_EDIT_DESCRIPTION: [QUOTE_EDIT_DESCRIPTION, "Free. What render_edit would hold for this edit list, and film_sec: the cut's " +
-    "length. Checks every clip, window, voice piece and caption first and names what is wrong; warnings name a check_take verdict on a " +
-    "clip's file. With music.generate, lines show the cut and the music apart. Answers next: render_edit with the same arguments. Show it " +
-    "and wait for the go-ahead. Mistakes to avoid: from and to in the edit's seconds (they are the clip's); captions or music.at in the " +
-    "clip's seconds (they are the edit's); a window with an empty first frame or outside the clean windows; a voice past the cut."],
+  QUOTE_EDIT_DESCRIPTION: [QUOTE_EDIT_DESCRIPTION, "Free. Credits render_edit would hold, and film_sec: the cut's " +
+    "length. Names what is wrong in any clip, window, voice piece or caption; warnings name a clip's check_take verdict. With " +
+    "music.generate, lines show the cut and music apart. Answers next: render_edit with the same arguments. Show it and wait for " +
+    "the go-ahead. Mistakes to avoid: edit seconds in from and to (the clip's); clip " +
+    "seconds in captions or music.at; a window with an empty first frame or outside the clean windows; a voice past the cut."],
   TAKE_FRAMES_DESCRIPTION: [TAKE_FRAMES_DESCRIPTION, "Free. Any delivered video of yours (run_id: a clip, make_faceless, make_ugc, " +
     "film, edit or cut) or video asset (asset_id) as contact sheets: frames at fps (8 to read a whole take, 12 to 24 on a contact), " +
     `labelled with their second, 8 a row, at most 96 frames a call and ${TAKE_FRAMES_PER_HOUR} calls an hour. from and to narrow the seconds; ` +

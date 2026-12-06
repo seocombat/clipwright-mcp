@@ -91,6 +91,9 @@ Call `brand_kit` with no arguments. It's free. If it holds a saved `voice`
 say in one line that you'll write in it, and keep its banned phrases out of
 every script. Clipwright adds a saved sign-off to the end of the narration
 when the script lacks it, so end the script on it yourself and count its words.
+When its `about` names the buyer's main doubt, an ad's hook answers that doubt.
+With a shell, if `content-factory/learnings.md` or an earlier
+`content-factory/<video>/brief.md` exists (step 8 writes them), ask once to read them, and use them.
 
 **Pick the format first.** Before the brief, ask one question: is the video
 about a product the user sells? Skip it when the request already answers it.
@@ -102,7 +105,11 @@ its reason in one line; the user may change it.
   and the video is in English, its hero says the hook and the verdict on
   camera. Do steps 3 and 4, then "An ad or a person on camera". The
   `product-page-to-ad` skill, when it is installed, takes the same path from a
-  product page.
+  product page. Before any paid step, say what an ad costs: a 15-second ad
+  on its cheapest tier needs a cap of about 500 credits, a 30-second one
+  more, and the reel's breakdown in step 3 has its own quote on top. The
+  charge often lands below the cap. If that is more than the user wants to
+  spend, let them choose now; don't swap the format yourself.
 - **A person talking to camera the whole video** (a testimonial, a talking
   head), only when the user asks for one: `make_ugc`, with the choices in
   `get_ad_guide`'s workflow. Same steps as the ad.
@@ -131,18 +138,23 @@ answer you'll use if the user skips it.
 2. **Who watches:** one kind of person (default: people new to the topic).
 3. **The one thing they should take away** (default: the most useful tip in
    the reel you'll pick).
-4. **What they should do at the end**, and any words to avoid (default for an
-   ad: try or buy the product, with its offer if there is one; for a faceless
-   video: "follow for more" or "save this"; nothing to avoid).
+4. **What they should do at the end**, in the exact words, whether those words
+   also go on screen, and any words to avoid (default for an ad: try or buy
+   the product, with its offer if there is one, said and shown on the last
+   frame; for a faceless video: "follow for more" or "save this"; nothing to
+   avoid). For a product, also ask the buyer's main doubt about it (default:
+   the most common complaint on the product page or in the reel's comments).
 
 From a link, read the page if you can and sum up the topic in one line.
 Suggest one to three short search phrases and agree on one.
 
 If no voice was saved, offer once to save this brief as the brand's voice, so
 the next video starts from it here or in any other chat. Saving is free. After
-a yes, call `brand_kit` with `voice` holding `about` (the topic and who
-watches), `caption_cta` (what they should do at the end) and `banned_phrases`
-(the words to avoid).
+a yes, call `brand_kit` with `voice` holding `about` (the topic, who
+watches and, for a product, the buyer's main doubt in one sentence),
+`caption_cta` (what they should do at the end) and `banned_phrases` (the words
+to avoid). No field holds how the call to action looks on screen: with a
+shell, keep it in `content-factory/<video>/brief.md` (step 8).
 
 ## Step 3: reels that took off
 
@@ -154,12 +166,23 @@ it fits this user.
 
 If fewer than three fit, widen it once: a longer time window, or two other
 wordings, each quoted again. Then take the best one you have, or a reel the
-user brings. Don't search a fourth time without asking.
+user brings. Don't search a fourth time without asking. A paid ad the user
+saw, for example in an ad library, works as their reel too: with a direct
+link to its MP4, save it with `create_asset` (`source: { url, kind: "video" }`,
+`role: "other"`, a name, `analysis_only: true`), then give its `asset_id` to
+`quote_analysis` and `analyze_reference` in place of a link.
 
 The user picks one. For an ad, break the pick down: call `quote_analysis`,
 show its price and, after a yes, call `analyze_reference`. Skip it only if the
 user declines, and say so. For a faceless video it is optional: offer it if
 the user wants a closer look.
+
+From the breakdown, name the reel's two or three defining traits: what makes
+it this reel and not any video of its kind. Then show two short lists: what
+carries over (the hook's shape, the order of beats, the pace, the caption
+style, the energy) and what gets swapped (the product, the claims, the brand,
+the words). Show them with the three hooks in step 4: the user's pick of a
+hook confirms them, or they change a line.
 
 ## Step 4: the script
 
@@ -179,16 +202,25 @@ a later offer.
 Then write the script with the picked hook as numbered beats, one line
 each, with its role in brackets: `1. [HOOK] …`, then the middle beats, then
 `N. [CTA] …`. Under it write three numbers: the spoken words, the seconds they
-take (about two and a half words a second in English; slower in most other
-languages) and the length you'll ask for. Fit the length to the format:
-for an ad, 15 to 25 seconds of speech; for a faceless video with its own
-script, about 50 to 90 words. That video lasts as long as its speech,
+take (about three words a second in English; slower in most other
+languages) and the length you'll ask for. Fit the length to the format.
+An ad runs 30 seconds by default, as the ad guide's questions set it, or 15
+seconds for one benefit and one call to action. Write about 95 spoken words
+for 30 seconds and about 47 for 15. These counts are this skill's estimate
+from the length, not numbers the guide gives: the guide checks the voice take
+against the length and asks for a new script when it is more than 15% off.
+A faceless video with its own script runs about 50 to 90 words. That video
+lasts as long as its speech,
 roughly 17 to 38 seconds depending on the voice, so its quote takes the
 length from the words; a picture video can run from about 15 seconds.
 
 Write it to be said out loud: one idea a sentence, short words, numbers as
 words, no lists read aloud, and an ending that tells the viewer what to do.
 A list opens with its number and topic, so the first words read as its title.
+For a hero who speaks on camera, you may also offer the lines as live speech,
+next to the plain ones. Open on a filler, break off one thought and start it
+again, or end on a laugh. It's a choice, not the default, and the pace stays
+brisk.
 Show the whole script with the picked hook and wait for approval. Treat each
 change as a new version, with the three numbers counted again.
 
@@ -225,8 +257,8 @@ new yes.
 `generate_image`, `generate_video` and `make_ugc` return a `run_id`: call
 `get_run` until it is `succeeded` or `failed`. `make_voice`, `render_edit` and
 the other tools that name `get_film_run` return one too: call `get_film_run`
-with it until it is `succeeded` or `failed`. Then hand over as the "Then give
-the user" list at the end of step 8 says.
+with it until it is `succeeded` or `failed`. Then check the video and hand it
+over as step 8 says for an ad cut or a person on camera.
 
 ## Step 5: the voice
 
@@ -278,7 +310,8 @@ Quote its parts as the guide says and show their total next to the price of
 the pictures; say the clips' total is an estimate added up from its parts,
 while the pictures' price is a cap. The user picks; a price is not a go-ahead. For a cartoon, an
 explainer or the clips, follow `get_film_guide` for that format from here
-instead of step 7.
+instead of step 7, reading it by `section`, `workflow` first, then check
+the video as step 8 says for a film or a cut.
 Show the quote as it came, with its `totalCredits`, and say the charge follows
 the finished video and never goes above that total. A way's "from" price is
 where it starts, not the total.
@@ -307,7 +340,22 @@ and fix the input it names.
 ## Step 8: check, then hand over
 
 Look at the video before the user does. If you can, read
-`references/frame-check.md` now. Call `get_run_shots` with the `run_id` and
+`references/frame-check.md` now. The check follows the tool that made the
+video, since each tool answers only for its own kind of run:
+
+- **Still pictures** (`make_faceless`, step 7): the check right below.
+- **A film you rendered** (`render_film`, for an explainer): "A film you
+  rendered" below.
+- **A cut from clips** (`render_cut`, for a cartoon or a list cut from
+  clips): "A cut from clips" below.
+- **An ad cut** (`render_edit`): "An ad cut" below.
+- **A person on camera** (`make_ugc`): read its frames with `take_frames`
+  as below and its `warnings[]` in `get_run`. It has no shot fix: a new
+  video is a new order, quoted first.
+
+### Still pictures
+
+Call `get_run_shots` with the `run_id` and
 `take_frames` with the same `run_id`; both are free. One `take_frames` call
 returns at most 96 frames, so seconds × `fps` must stay under 96: read the
 whole video at `fps: 2` (up to 47 seconds; split a longer one with `from` and
@@ -324,7 +372,14 @@ video's `run_id`, until it succeeds, before you check or hand over. If it ends
 - faces and hands look whole;
 - the captions don't cover the thing the shot is about;
 - the first shot shows what the hook names;
-- the user's own pictures appear where they were placed.
+- the user's own pictures appear where they were placed;
+- the voice starts by 0.3 seconds, since viewers scroll past a quiet opening.
+  You can't hear the video, so read `warnings[]` in the run's `get_run`
+  answer: the line "The narration
+  starts N s into the video." means the voice waits up to N seconds (N is
+  rounded up to a tenth). Tell the user
+  that second and offer to report it with `send_feedback`; a shot fix doesn't
+  move the voice. With no such line, the voice starts within 0.3 seconds.
 
 If a shot fails, tell the user which one and why. To fix it, call
 `quote_revision` with the `run_id` and a change for that shot only, show the
@@ -339,16 +394,79 @@ the check couldn't be done. A fix redraws a picture Clipwright made; if one of
 the user's own pictures looks wrong, say so, and offer a new video with another
 picture, quoted first.
 
-Then give the user:
+### A film you rendered
+
+`quote_revision` and `revise_run` answer only for still pictures, and
+`get_run_shots` only for still pictures and a person on camera. On a film
+`get_run_shots` says `not_found`, which doesn't mean the video is lost. Call `take_frames` with the `run_id` of `render_film`, in the
+same windows (`fps: 2` for the whole film, `fps: 12` for a doubtful moment),
+and check the same list; without `take_frames` among your tools, say the
+frames went unchecked. Read `warnings[]` in that run's `get_film_run`
+answer and repeat them word for word. A film's warnings never carry the line
+about when the narration starts: the film plays the voice from its first
+frame, so the voice starts at its first word's start in the `make_voice`
+take (`get_film_run` with the voice's `run_id` lists every word with its
+start). When that is after 0.3 seconds, use the film guide's fix: a sound on
+the first frame.
+
+To fix a moment, change the film's code with `put_film_files` and look again
+with `check_film` and `preview_stills`, then `quote_render` and, after a
+yes, `render_film`. It starts a new run: check it the same way and hand over
+that `run_id`.
+
+### A cut from clips
+
+`get_run_shots`, `quote_revision` and `revise_run` don't answer for a cut.
+Call `take_frames` with the `run_id` of `render_cut`, in the same windows,
+and check the same list; without `take_frames` among your tools, say the
+frames went unchecked. Then check it on the guide's bar, as its last steps
+say. Read `warnings[]` in the cut's `get_film_run` answer and repeat them word
+for word; they never carry the line about when the narration starts. Time
+the start as the bar's first rule says: the voice's first word on
+`get_film_run`, plus any cold open, lands by 0.3 seconds.
+
+To fix a beat, change the cut sheet (its window, picture or take, or
+caption), check it with `check_cut`, then `quote_cut` and, after a yes,
+`render_cut`. A new take is quoted on its own and waits for a yes. Check the
+new cut the same way and hand over its `run_id`.
+
+### An ad cut
+
+`get_run_shots`, `quote_revision` and `revise_run` don't answer for a cut
+either. Run the ad guide's final check (`get_ad_guide` with
+`section: "final_check"`): it reads the cut with `take_frames` and the
+`run_id` of `render_edit`, and times the first sound as its "Sound starts
+by 0.3 s" step in section `edit` says. Read `warnings[]` in
+the cut's `get_film_run` answer and repeat them word for word; they never
+carry the line about when the narration starts either.
+
+To fix a line, cut again: change the windows, the captions or the voice
+pieces, call `quote_edit`, then `render_edit` on the plan's yes while the
+total stays inside the cap, and after a new yes once it doesn't. A new take
+is a part outside the plan: quote it and wait for a new yes. Check the new
+cut the same way and hand over its `run_id`.
+
+### Hand over
+
+At most two fixes per video on every path. Then give the user:
 
 - the `video_url` written out in full, not hidden behind a word, and the video's length;
 - the credits charged for each run next to its quote;
 - `warnings[]` word for word, if any;
-- a caption of one to three short lines and three to five hashtags.
+- a caption of one to three short lines and three to five hashtags;
+- the second of the frame that makes the best cover, for the platform's cover
+  picker: the product or the hook's subject clear, no caption across it;
+- for an ad the user will run as a paid post, the copy too: three main texts,
+  each from a different angle (the problem, the proof, the offer), three
+  headlines of up to 40 characters and one short description.
 
 With a shell, also save it: offer to download the MP4 into a
 `content-factory/` folder in the user's project, one folder per video named by
-date and topic, with the script and the caption next to it as text files.
+date and topic, with the script and the caption next to it as text files,
+and `content-factory/<video>/brief.md`: who watches, their doubt, the call to action and how it shows
+on screen. Add a few lines to `content-factory/learnings.md`: the hook, the
+look and the length you used, what the user changed and what they liked.
+Step 2 of the next video reads it, beside `brand_kit`.
 Without one, tell the user the link expires after 7 days, so download the file
 now. Remind them to label the video as AI-made where the platform asks for it.
 Then offer the two next steps in "What next".

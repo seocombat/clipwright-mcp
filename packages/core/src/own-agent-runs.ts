@@ -136,7 +136,7 @@ export const filmRenderInput = z.strictObject({
 export type FilmRenderInput = z.infer<typeof filmRenderInput>;
 
 export const FILM_EDIT_WIDTH = 720, FILM_EDIT_HEIGHT = 1280, FILM_EDIT_FPS = 25;
-export const FILM_EDIT_MAX_CLIPS = 24, FILM_EDIT_MAX_PIECES = 24, FILM_EDIT_MAX_CAPTIONS = 160, FILM_EDIT_MAX_HOLD_SEC = 3;
+export const FILM_EDIT_MAX_CLIPS = 24, FILM_EDIT_MAX_PIECES = 24, FILM_EDIT_MAX_CAPTIONS = 320, FILM_EDIT_MAX_HOLD_SEC = 3;
 export const FILM_EDIT_CAPTION_POSITIONS = ["top", "middle", "bottom", "low"] as const;
 export const FILM_EDIT_CAPTION_STYLES = ["outline", "banner", "badge"] as const;
 export const FILM_EDIT_CAPTION_ALIGNS = ["center", "left"] as const;
@@ -156,14 +156,16 @@ const editClip = z.strictObject({
     "what the clip's latest check_take heard, if one ran, else false"),
   volume: z.number().min(EDIT_CLIP_MIN_VOLUME_DB).max(EDIT_CLIP_MAX_VOLUME_DB).optional()
     .describe("With sound: true. dB from the level the edit gives this window's sound: 0 (the default) near the voice, -10 well under it"),
+  caption_position: z.enum([...FILM_EDIT_CAPTION_POSITIONS, "none"]).optional().describe("With sound: true and speech. Where render_edit's own " +
+    "captions of the window's English speech sit, middle if omitted; none: no captions of it"),
   slot: adSlotId.optional().describe("With ad_id: the slot of the ad this clip fills"),
 }).refine(clip => (clip.run_id === undefined) !== (clip.asset_id === undefined), "name the clip by run_id or by asset_id, one of them")
   .refine(clip => clip.to > clip.from, "to must be after from")
   .refine(clip => clip.sound !== true || clip.run_id !== undefined,
     { path: ["sound"], message: "a clip's own sound is kept only from a generate_video run made with audio: true" })
   .refine(clip => clip.sound !== true || clip.speed === 1, { path: ["sound"], message: "a clip's own sound plays at speed 1 only" })
-  .refine(clip => clip.sound === true || (clip.speech === undefined && clip.volume === undefined),
-    { path: ["sound"], message: "speech and volume describe a clip's own sound: they need sound: true" });
+  .refine(clip => clip.sound === true || (clip.speech === undefined && clip.volume === undefined && clip.caption_position === undefined),
+    { path: ["sound"], message: "speech, volume and caption_position describe a clip's own sound: they need sound: true" });
 export const EDIT_AMBIENCE_MIN_VOLUME_DB = -40, EDIT_AMBIENCE_MAX_VOLUME_DB = -18, EDIT_AMBIENCE_DEFAULT_VOLUME_DB = -20, EDIT_AMBIENCE_MIN_SPAN_SEC = 1;
 const editAmbience = z.strictObject({
   run_id: runId.optional().describe("A delivered generate_video run of this account made with audio: true, whose own sound is the place's"),
@@ -420,6 +422,10 @@ export const filmWord = z.strictObject({ text: z.string(), start: z.number(), en
 export const filmTurn = z.strictObject({ speaker: z.string(), start: z.number(), end: z.number() });
 export type FilmTurn = z.infer<typeof filmTurn>;
 
+const madeSpeechCaption = z.strictObject({ text: z.string(), start: z.number(), end: z.number(), position: z.string(), highlight: z.number() });
+export type MadeSpeechCaption = z.infer<typeof madeSpeechCaption> & { position: (typeof FILM_EDIT_CAPTION_POSITIONS)[number] };
+
+
 export const filmRun = z.strictObject({
   run_id: runId,
   skill: z.enum(OWN_AGENT_SKILLS),
@@ -432,7 +438,11 @@ export const filmRun = z.strictObject({
   voice: z.strictObject({ duration_sec: z.number().positive(), film_sec: filmSec.optional(), words: z.array(filmWord), audio_url: z.string().url(),
     turns: z.array(filmTurn).optional() }).optional(),
   film: z.strictObject({ video_url: z.string().url(), duration_sec: z.number().positive(),
-    thumbnail_url: z.string().url().nullable().default(null) }).optional(),
+    thumbnail_url: z.string().url().nullable().default(null),
+    speech_captions: z.array(madeSpeechCaption).optional()
+      .describe("film_edit: the captions render_edit made of spoken windows, in the shape captions takes; absent when it made none. " +
+        "To fix a word, copy them into captions and correct it") })
+    .optional(),
   hero: z.strictObject({ mascot_id: assetId, poses: z.array(z.enum(MASCOT_POSES)), character: z.string().nullable(),
     sheet_url: z.string().url().nullable().default(null) }).optional(),
   take_frames: z.strictObject({ fps: z.number().int().positive(), frames: z.number().int().positive(),

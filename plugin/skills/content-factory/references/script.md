@@ -15,7 +15,16 @@ From the picked reel, note five things and keep them:
 
 Then write new sentences on the user's topic, in the user's words. Never copy
 the reel's sentences, numbers, names or results; if a number matters, use the
-user's own or none.
+user's own or none. Keep the reel's number of spoken lines and the places of
+its silent beats, each line within about three words of the reel's. The
+length you ask for wins: when it runs longer or shorter than the reel, keep
+the same share of lines and silent beats.
+
+Name the reel's two or three defining traits, the things that make it this
+reel and not any video of its kind. Show them with two short lists: what
+carries over (the hook's shape, the order of beats, the pace, the caption
+style, the energy) and what gets swapped (the product, the claims, the brand,
+the words). They go in the same message as the three hooks.
 
 ## Six kinds of hook
 
@@ -46,19 +55,22 @@ Show the script as numbered beats, one line each, with its role:
 5. [CTA] …
 ```
 
-Roles are labels for the user, not words to speak. Three to five beats suit
-an ad of 15 to 25 seconds of speech; four to seven suit a faceless video of
-about 50 to 90 words.
+Roles are labels for the user, not words to speak. Three or four beats suit
+a 15-second ad, five to seven a 30-second ad (the default); four to seven
+suit a faceless video of about 50 to 90 words.
 
 ## Counting
 
 Under the beats write:
 
 - **Words:** the spoken words, counted.
-- **Seconds:** words ÷ 2.5 for English. Most other languages read slower, so
+- **Seconds:** words ÷ 3.2 for English. Most other languages read slower, so
   start from words ÷ 2.2 and let the quote correct you.
-- **Length to ask for:** for an ad, the seconds, rounded up to a whole
-  number. A faceless video with its own script lasts as long as its speech,
+- **Length to ask for:** for an ad, 30 seconds by default (about 95 words),
+  or 15 for one benefit and one call to action (about 47 words). These counts
+  are this skill's estimate, not the guide's: the guide checks the voice take
+  against the length and asks for a new script when it is more than 15% off. A
+  faceless video with its own script lasts as long as its speech,
   roughly 17 to 38 seconds for 50 to 90 words, depending on the voice; its
   quote takes the length from the words, so you may leave it out. A picture
   video can run from about 15 seconds.
@@ -74,3 +86,13 @@ the range that fits: cut or add words, count again and quote again.
 - No "In this video I will…": start with the hook itself.
 - End on an action the viewer can take now.
 - Keep the brand's banned phrases out, and use its sign-off if one is saved.
+- For an ad, the hook answers the buyer's main doubt, and the call to action
+  is written in the user's exact words, also shown on screen when they want.
+
+## Live speech, by choice
+
+A hero who speaks on camera can sound like a person rather than an ad. Offer
+it next to the plain lines; it is never the default. Open one line on a
+filler ("okay so"), break off one thought and start it again, or end on a
+laugh instead of a finished sign-off. Count the extra words. The pace stays
+brisk: a filler takes the place of a pause and adds none.

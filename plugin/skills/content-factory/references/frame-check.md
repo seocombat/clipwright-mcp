@@ -1,7 +1,10 @@
 # Checking the video before hand-over
 
 Read this at step 8. Both looks are free; only a fix costs credits, and only
-after its own quote and a yes.
+after its own quote and a yes. "Look" and "Fix" are for still pictures
+(`make_faceless`); a film you rendered, a cut from clips and an ad cut have
+their own parts at the end, since `quote_revision` answers only for still
+pictures.
 
 ## Look
 
@@ -18,6 +21,10 @@ after its own quote and a yes.
    - A shot you doubt: that shot's span in seconds as `from` and `to` with
      `fps: 12` (up to 7 seconds), or a `crop` on the part you doubt (a hand, a
      label, a face).
+3. The start is read in the `warnings[]` of `get_run`, not on the frames: the line "The
+   narration starts N s into the video." means the voice waits up to N seconds (N is
+   rounded up to a tenth).
+   With no such line, the voice starts within 0.3 seconds.
 
 If `take_frames` answers with a `poll` instead of sheets, the frames aren't
 ready yet: call the tool it names (`get_film_run`) with the `arguments` the
@@ -40,7 +47,9 @@ Look at every frame, not only the first.
 | The hook | the first shot doesn't show what the first sentence names |
 | Own pictures | a picture of the user's is missing or sits over the wrong words |
 
-Small things a viewer won't notice in two seconds don't fail a shot.
+Small things a viewer won't notice in two seconds don't fail a shot. A quiet
+start isn't a shot fix: tell the user the second the warning names and offer
+to report it with `send_feedback`.
 
 ## Fix
 
@@ -61,3 +70,48 @@ Then:
 
 At most two fixes per video. If the second one still fails, hand over the
 better of the two with the problem named.
+
+## A film you rendered (`render_film`)
+
+1. `take_frames` with the `run_id` of `render_film`, in the windows above,
+   and the table above, shot by shot. `get_run_shots` answers `not_found` for
+   a film: the video is not lost.
+2. `warnings[]` in the render's `get_film_run` answer, word for word.
+3. The start: the film plays the voice from its first frame, so the voice
+   starts at its first word's start in the `make_voice` take (`get_film_run`
+   with the voice's `run_id`). A film's warnings never carry the line about
+   when the narration starts. After 0.3 seconds, the film guide's fix: a
+   sound on the first frame.
+
+Fix: change the film's code (`put_film_files`), look again with
+`check_film` and `preview_stills`, then `quote_render`, a yes and
+`render_film`. Check the new run the same way.
+
+## A cut from clips (`render_cut`)
+
+1. `take_frames` with the `run_id` of `render_cut`, in the windows above,
+   and the table above, beat by beat; then the guide's bar, as its last
+   steps say. `get_run_shots` answers `not_found` for a cut.
+2. `warnings[]` in the cut's `get_film_run` answer, word for word. A cut's
+   warnings never carry the line about when the narration starts.
+3. The start, as the bar's first rule says: the voice's first word on
+   `get_film_run`, plus any cold open, lands by 0.3 seconds.
+
+Fix: change the cut sheet, check it with `check_cut`, then `quote_cut`, a
+yes and `render_cut`. A new take is quoted on its own and waits for a yes.
+Check the new cut the same way.
+
+## An ad cut (`render_edit`)
+
+1. The ad guide's final check (`get_ad_guide`, `section: "final_check"`):
+   `take_frames` with the `run_id` of `render_edit`, the first 3 seconds at
+   12 frames a second, and every line ticked with the seconds read.
+2. The start, timed as the guide's "Sound starts by 0.3 s" step in section
+   `edit` says: a narrator by the voice's `at` and its first word, a spoken
+   line or a product sound on the frames. An edit's warnings never carry the
+   line about when the narration starts.
+3. `warnings[]` in the cut's `get_film_run` answer, word for word.
+
+Fix: cut again. Change the windows, the captions or the voice pieces,
+`quote_edit`, then `render_edit` inside the plan's cap or after a new yes.
+A new take is quoted on its own and waits for a yes.

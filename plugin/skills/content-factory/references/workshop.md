@@ -28,7 +28,9 @@ to use before you pass `rights_confirmed: true`.
    if more time has passed before the quote or the render, call `get_asset`
    again for a fresh one.
 
-A vertical picture (9:16) fills the frame best. Saved assets stay on the
+A vertical picture (9:16) fills the frame best. A picture under about 1024
+px on its long side comes out soft: ask the user for a larger one. Saved
+assets stay on the
 account until deleted, so the same product photo serves the next video too:
 `list_assets` finds it.
 
@@ -46,13 +48,17 @@ project:
 
 ```
 content-factory/
+  learnings.md
   2026-12-04-watering-myth/
     video.mp4
     script.md
     caption.txt
+    brief.md
 ```
 
 Download with `curl -L -o video.mp4 '<video_url>'`, before the link expires
 after 7 days. `script.md` holds the approved beats; `caption.txt` holds the
-caption and hashtags. For a week of videos, keep one folder per video, named
-by date as above.
+caption and hashtags; `<video>/brief.md` holds who watches, their doubt, the call to
+action and how it shows on screen. `content-factory/learnings.md` gets a few lines per video:
+the hook, the look and the length, what the user changed and what they liked.
+For a week of videos, keep one folder per video, named by date as above.

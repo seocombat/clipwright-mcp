@@ -156,7 +156,24 @@ same call with the same launch object, never a new key: that returns the run
 already started. When a run fails, show its reason as written; `get_run`
 shows what it charged.
 
-## Step 8: hand over
+## Step 8: check the opening, then hand over
+
+Viewers scroll past a quiet or empty opening, so check the first seconds
+before you hand over:
+
+- Call `take_frames` with the video's `run_id`, `from: 0`, `to: 2` and
+  `fps: 12` (free). The first frame shows what the hook names and, with
+  captions on, the hook's words show as they are spoken. If they don't, tell
+  the user what the opening shows instead. If `take_frames` answers that the frames aren't ready yet,
+  wait for them as its answer says, then look. If `take_frames` isn't among
+  your tools, say the opening went unchecked.
+- You can't hear the video. For still pictures, read the `warnings[]` of
+  the run's `get_run`: the line "The narration starts N s
+  into the video." means the voice waits up to N seconds. Tell the user that
+  second and offer to report it with `send_feedback`. With no such line, the
+  voice starts within 0.3 seconds.
+
+Then give the user:
 
 - the video link written out in full, and its length;
 - one line per paid call (the analysis and the video) with its quote and its

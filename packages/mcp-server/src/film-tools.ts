@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { ClipwrightApiError, type ClipwrightClient } from "@clipwright/sdk";
-import { adId, createAdInput, updateAdInput, agentRetryShape, checkFilmInput, createFilmDraftInput, filmCutInput, filmDraftId, FILM_DRAFTS_PER_ACCOUNT, filmEditInput, filmHeroInput, OWN_EDIT_MAX_SECONDS, TAKE_CHECK_PROMPT_MAX_CHARS, TAKE_FRAMES_PER_HOUR, filmGuideQuery, filmKitQuery, filmRenderInput, filmStillsInput, filmVoiceInput, OWN_FILM_MAX_SECONDS, OWN_FREE_STILLS, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_VOICE_CREDITS_PER_SECOND, OWN_VOICE_MAX_CHARS, OWN_VOICE_MAX_TEMPO, OWN_VOICE_MIN_TEMPO,
+import { adId, createAdInput, updateAdInput, agentRetryShape, checkFilmInput, createFilmDraftInput, filmCutInput, filmDraftId, FILM_DRAFTS_PER_ACCOUNT, filmEditInput, filmHeroInput, OWN_EDIT_MAX_SECONDS, TAKE_CHECK_PROMPT_MAX_CHARS, TAKE_FRAMES_PER_HOUR, explainerGuideSection, filmGuideQuery, filmKitQuery, filmRenderInput, filmStillsInput, filmVoiceInput, OWN_FILM_MAX_SECONDS, OWN_FREE_STILLS, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_VOICE_CREDITS_PER_SECOND, OWN_VOICE_MAX_CHARS, OWN_VOICE_MAX_TEMPO, OWN_VOICE_MIN_TEMPO,
   OWN_STILLS_SINGLE_MAX, putFilmFilesInput, runId, takeCheckInput, takeFramesInput, type FilmRun, filmCutRunInput, OWN_CUT_INCLUDED_SECONDS,
   OWN_CUT_MAX_NEW_SOUNDS, OWN_CUT_MAX_SECONDS, OWN_CUT_MIN_SECONDS, type TakeCheckRequest, createCutInput, CUT_MAX_QUIET_SEC, CUT_PREVIEW_MAX_STILLS,
   cutId, filmCutPreviewInput, guideModesOf, HERO_RUNS_PER_HOUR, OWN_HERO_FREE_POSES_PER_DAY, OWN_HERO_FREE_POSES_WINDOW_HOURS, updateCutInput } from "@clipwright/core";
@@ -128,18 +128,17 @@ export const CHECK_TAKE_PICTURE_DESCRIPTION = " For a faceless take, against pic
 export const GET_FILM_RUN_DESCRIPTION = "Free. One stills, voice, render, edit, hero, take frames or take check run: its state, credits, warnings and what it delivered. " +
   "Waits up to 45 s for an unfinished run; call it again while it works. A delivered stills run answers its " +
   "pictures again, at no charge.";
-const FILM_GUIDE_BODY = "Read it before any other film tool: the explainer guide (each step's tool, the rules the checks refuse, a whole " +
-  "example film), its method appendix, and the scene kit's files get_film_kit serves.";
+const FILM_GUIDE_BODY = "Read it before any other film tool: the explainer guide, its method appendix, and the scene kit's files " +
+  "get_film_kit serves.";
 export const GET_FILM_GUIDE_DESCRIPTION = "Free. Read this first for an explainer: a how-to, how something works, a tool walkthrough, or N " +
   `mistakes or N ways, also with no script yet. ${FILM_GUIDE_BODY}`;
 export const GET_FILM_GUIDE_FACELESS_DESCRIPTION = "Free. Read this first for a cartoon, a story, a list of facts or tips, a kids video, an " +
-  "explainer or a video from own pictures, also with no script yet: each format opens with its workflow, the questions and their " +
-  `defaults. ${FILM_GUIDE_BODY}`;
+  `explainer or a video from own pictures, also with no script yet: each format opens with its workflow. ${FILM_GUIDE_BODY}`;
 export const GET_FILM_KIT_DESCRIPTION = "Free. The scene kit's sources your film imports as scene-kit, with a reference film (films/espresso-hit): " +
   "read index.ts and the reference first, then the drawers whose props you use. path: one file a call; without it, the list of files.";
-export const FACELESS_GUIDE_FORMATS = " format: story, list, own_pictures or cartoon reads how to make that faceless video yourself from " +
-  "make_voice, generate_image and generate_video, with no appendix or kit; section reads one part of it (workflow first). version: the whole guide's version, " +
-  "the same for every section; a cut record keeps the one it was made under.";
+export const FACELESS_GUIDE_FORMATS = " format: story, list, own_pictures or cartoon reads how to make that video yourself from " +
+  "make_voice, generate_image and generate_video; section: one part, workflow first. version: the whole guide's, the same in every " +
+  "section; a cut keeps the one it was made under.";
 export const QUOTE_CUT_DESCRIPTION = "Free. What render_cut would hold for this cut sheet, line by line in items (the cut, seconds over " +
   `${OWN_CUT_INCLUDED_SECONDS}, a described bed, takes' own sound, music), and film_sec: how long it runs. Checks the sheet as check_cut does ` +
   "and names what is wrong by field path. cut_id names the cut record the video belongs to; a record that is not yours is refused (404 " +
@@ -437,8 +436,8 @@ function registerFilmGuideTools(server: McpServer, client: ClipwrightClient, fac
     async (sheet) => withFailureReport(async () => ({ content: [text(await client.checkCut(sheet))] })));
   } else {
     server.registerTool("get_film_guide", { title: "Read the film guide", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-      description: GET_FILM_GUIDE_DESCRIPTION, inputSchema: {} },
-    async () => withFailureReport(async () => ({ content: [text(await client.getFilmGuide())] })));
+      description: GET_FILM_GUIDE_DESCRIPTION, inputSchema: { section: explainerGuideSection } },
+    async ({ section }) => withFailureReport(async () => ({ content: [text(await client.getFilmGuide(section === undefined ? {} : { section }))] })));
   }
   server.registerTool("get_film_kit", { title: "Read the scene kit", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     description: GET_FILM_KIT_DESCRIPTION + GUIDE_FIRST, inputSchema: filmKitQuery.shape },

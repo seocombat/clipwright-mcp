@@ -18,6 +18,33 @@ listed under.
 
 ## [Unreleased]
 
+## [0.94.0] - 2026-12-06
+
+### Added
+
+- The script voice in your brand kit can now hold the buyer's main doubt and how your call to action should look on
+  screen, also from the Brand page. Faceless videos written from a brief, and ads your agent makes with the content
+  factory skill, are written to open by answering that doubt when the video is about the product.
+- *Server-side:* once your agent has read a shot's frames, which is free, the free price check for an edit tells you
+  when a caption would cover a face or writing there, and at which second. Captions the edit adds for a speaker's own
+  words move to a clear spot unless you placed them, and the result says where they went or, with no clear spot, asks
+  you to caption that part yourself.
+
+### Changed
+
+- *Server-side:* when an ad brief asks for a real person or "not an ad", the ad guide now gives it its own shape: one
+  place, a handheld phone selfie, two to four shots, loose natural speech by default and no music.
+- *Server-side:* the ad guide now says how many words a line said on camera can hold in its shot, and sizes a
+  narrator's script to the seconds the narrator speaks over.
+- *Server-side:* an edit with a voiceover now warns you, before you pay, when its first sound starts late. Quiet room
+  sound and music don't count as that first sound.
+- The content factory skill now has your agent write ad copy for Meta as five main texts, five headlines and three
+  descriptions, and point out the ad categories Meta treats with special rules.
+- *Server-side:* the ad guide now asks for a phone photo's small flaws on the stills that phone-style shots start from,
+  as it already did for the shots themselves.
+- The ad guide and the content factory skill now have your agent show you a reel's beats with their seconds before it
+  follows that reel in an ad.
+
 ## [0.93.0] - 2026-12-06
 
 ### Changed

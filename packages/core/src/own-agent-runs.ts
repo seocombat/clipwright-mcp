@@ -157,7 +157,8 @@ const editClip = z.strictObject({
   volume: z.number().min(EDIT_CLIP_MIN_VOLUME_DB).max(EDIT_CLIP_MAX_VOLUME_DB).optional()
     .describe("With sound: true. dB from the level the edit gives this window's sound: 0 (the default) near the voice, -10 well under it"),
   caption_position: z.enum([...FILM_EDIT_CAPTION_POSITIONS, "none"]).optional().describe("With sound: true and speech. Where render_edit's own " +
-    "captions of the window's English speech sit, middle if omitted; none: no captions of it"),
+    "captions of the window's English speech sit; omitted: middle, or moved off a face or lettering take_frames found to a clear place, named in warnings; " +
+    "none: no captions of it"),
   slot: adSlotId.optional().describe("With ad_id: the slot of the ad this clip fills"),
 }).refine(clip => (clip.run_id === undefined) !== (clip.asset_id === undefined), "name the clip by run_id or by asset_id, one of them")
   .refine(clip => clip.to > clip.from, "to must be after from")

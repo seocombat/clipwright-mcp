@@ -69,7 +69,9 @@ Under the beats write:
 - **Length to ask for:** for an ad, 30 seconds by default (about 95 words),
   or 15 for one benefit and one call to action (about 47 words). These counts
   are this skill's estimate, not the guide's: the guide checks the voice take
-  against the length and asks for a new script when it is more than 15% off. A
+  against the seconds the narrator speaks over and asks for a new script when
+  it is more than 15% off. When the hero says the hook and the verdict on
+  camera, count the narrator's words only for the hands shots. A
   faceless video with its own script lasts as long as its speech,
   roughly 17 to 38 seconds for 50 to 90 words, depending on the voice; its
   quote takes the length from the words, so you may leave it out. A picture
@@ -92,7 +94,9 @@ the range that fits: cut or add words, count again and quote again.
 ## Live speech, by choice
 
 A hero who speaks on camera can sound like a person rather than an ad. Offer
-it next to the plain lines; it is never the default. Open one line on a
+it next to the plain lines. It's the default only when the brief asks for a
+real person or "not an ad" (see "A real person, not an ad" in the skill).
+Open one line on a
 filler ("okay so"), break off one thought and start it again, or end on a
 laugh instead of a finished sign-off. Count the extra words. The pace stays
 brisk: a filler takes the place of a pause and adds none.

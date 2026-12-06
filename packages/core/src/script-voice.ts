@@ -13,6 +13,8 @@ const voiceShape = {
   tone: text(200).optional().describe(`${SCRIPT_TONES.join(", ")}, or your own words.`),
   sign_off: text(200).optional().describe("The closing line every script ends on; added when a script lacks it."),
   caption_cta: text(200).optional().describe("The call to action every post caption you write ends on."),
+  buyer_doubt: text(300).optional().describe("The buyer's main doubt about the product, in one sentence; an ad's hook answers it."),
+  cta_style: text(200).optional().describe("How the call to action shows on screen: its words, where it sits and how it looks."),
   banned_phrases: z.array(text(80)).max(MAX_BANNED_PHRASES).optional()
     .describe("Words no script may say; one in a script is taken out and named in warnings[]."),
   default_format: z.enum(SCRIPT_FORMATS).optional()
@@ -21,7 +23,7 @@ const voiceShape = {
     .describe("Each script also gets a version in this language, written beside it."),
 };
 
-export const scriptVoice = z.strictObject(voiceShape).superRefine((voice, context) => {
+function voiceRules(voice: { [K in keyof typeof voiceShape]?: z.infer<(typeof voiceShape)[K]> }, context: z.RefinementCtx): void {
   if (Object.values(voice).every(value => value === undefined)) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: [], message: "voice needs at least one field; null clears it" });
   }
@@ -31,8 +33,10 @@ export const scriptVoice = z.strictObject(voiceShape).superRefine((voice, contex
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["sign_off"], message: `the sign-off says "${phrase}", a banned phrase` });
     }
   }
-});
+}
+export const scriptVoice = z.strictObject(voiceShape).superRefine(voiceRules);
 export type ScriptVoice = z.infer<typeof scriptVoice>;
+export const storedScriptVoice = z.object(voiceShape).superRefine(voiceRules);
 
 export const mcpScriptVoice = z.record(z.string(), z.unknown())
   .describe(`The script voice to save: ${Object.keys(voiceShape).join(", ")}; {} clears it.`);
@@ -128,6 +132,8 @@ export const SCRIPT_VOICE_NOTE_HEAD = "Script voice of this account: ";
 export function voiceBriefNote(voice: ScriptVoice): string | undefined {
   const parts = [
     voice.about === undefined ? undefined : `Speaker and audience: ${voice.about}.`,
+    voice.buyer_doubt === undefined ? undefined : "The buyer's main doubt about the product, which the opening answers when the video " +
+      `is about it: ${voice.buyer_doubt}${/[.!?…]$/u.test(voice.buyer_doubt) ? "" : "."}`,
     voice.tone === undefined ? undefined : `Tone: ${voice.tone}.`,
     voice.sign_off === undefined ? undefined : `End the narration with exactly: "${voice.sign_off}".`,
     voice.banned_phrases?.length ? `Never use these words or phrases: ${voice.banned_phrases.map(phrase => `"${phrase}"`).join(", ")}.` : undefined,

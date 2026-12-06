@@ -91,9 +91,12 @@ Call `brand_kit` with no arguments. It's free. If it holds a saved `voice`
 say in one line that you'll write in it, and keep its banned phrases out of
 every script. Clipwright adds a saved sign-off to the end of the narration
 when the script lacks it, so end the script on it yourself and count its words.
-When its `about` names the buyer's main doubt, an ad's hook answers that doubt.
+When it holds `buyer_doubt`, the buyer's main doubt, an ad's hook answers that
+doubt. When it holds `cta_style`, the call to action shows on screen that way.
 With a shell, if `content-factory/learnings.md` or an earlier
 `content-factory/<video>/brief.md` exists (step 8 writes them), ask once to read them, and use them.
+Without one, ask once whether the user kept notes from an earlier video
+(step 8 gives them a short block to keep), and use them if they paste them.
 
 **Pick the format first.** Before the brief, ask one question: is the video
 about a product the user sells? Skip it when the request already answers it.
@@ -150,11 +153,13 @@ Suggest one to three short search phrases and agree on one.
 
 If no voice was saved, offer once to save this brief as the brand's voice, so
 the next video starts from it here or in any other chat. Saving is free. After
-a yes, call `brand_kit` with `voice` holding `about` (the topic, who
-watches and, for a product, the buyer's main doubt in one sentence),
-`caption_cta` (what they should do at the end) and `banned_phrases` (the words
-to avoid). No field holds how the call to action looks on screen: with a
-shell, keep it in `content-factory/<video>/brief.md` (step 8).
+a yes, call `brand_kit` with `voice` holding `about` (the topic and who
+watches), `buyer_doubt` (for a product, the buyer's main doubt in one
+sentence), `caption_cta` (what they should do at the end), `cta_style` (how
+the call to action shows on screen, when the user said) and `banned_phrases`
+(the words to avoid). A saved voice missing one of these gets it the same way
+after a yes: send the whole voice with the new field added, since a save
+replaces every field of it.
 
 ## Step 3: reels that took off
 
@@ -178,7 +183,10 @@ user declines, and say so. For a faceless video it is optional: offer it if
 the user wants a closer look.
 
 From the breakdown, name the reel's two or three defining traits: what makes
-it this reel and not any video of its kind. Then show two short lists: what
+it this reel and not any video of its kind. Show its beat map with seconds,
+one line a beat (for example "0-2 s hook: close-up, she gasps at the open
+bag; 2-5 s: the label tilted to the lens; 5-8 s, no words: the pour"), so the
+user sees the timing you will follow. Then show two short lists: what
 carries over (the hook's shape, the order of beats, the pace, the caption
 style, the energy) and what gets swapped (the product, the claims, the brand,
 the words). Show them with the three hooks in step 4: the user's pick of a
@@ -208,7 +216,14 @@ An ad runs 30 seconds by default, as the ad guide's questions set it, or 15
 seconds for one benefit and one call to action. Write about 95 spoken words
 for 30 seconds and about 47 for 15. These counts are this skill's estimate
 from the length, not numbers the guide gives: the guide checks the voice take
-against the length and asks for a new script when it is more than 15% off.
+against the seconds the narrator speaks over and asks for a new script when it
+is more than 15% off. When the ad's hero says the hook and the verdict on
+camera, the narrator speaks only over the hands shots: count the narrator's
+words for those seconds alone, at about three words a second. A line the hero
+says on camera holds about 2.5 words a second of its shot, less the last half
+second: about 6 words in a 3-second shot, 8 in a 4-second one. A longer line
+runs past its shot and is said again after it, and the new take costs credits
+again.
 A faceless video with its own script runs about 50 to 90 words. That video
 lasts as long as its speech,
 roughly 17 to 38 seconds depending on the voice, so its quote takes the
@@ -219,8 +234,18 @@ words, no lists read aloud, and an ending that tells the viewer what to do.
 A list opens with its number and topic, so the first words read as its title.
 For a hero who speaks on camera, you may also offer the lines as live speech,
 next to the plain ones. Open on a filler, break off one thought and start it
-again, or end on a laugh. It's a choice, not the default, and the pace stays
-brisk.
+again, or end on a laugh. It's a choice, not the default (except in the case
+below), and the pace stays brisk.
+
+A real person, not an ad: when the brief asks for a real person or "not an
+ad", the video gets its own shape. Keep it to one place, a handheld selfie and
+two to four shots, with live speech as the default. Use the room's own sound
+and no music bed. Leave out a staged unboxing or doorstep delivery, a polished
+grade and acted reactions. The hook still shows in the first 1.5 seconds, the
+captions stay on and off the product's label, and the cut ends on the spoken
+call to action, with the shortest end hold the edit allows and no silent tail
+after it.
+
 Show the whole script with the picked hook and wait for approval. Treat each
 change as a new version, with the three numbers counted again.
 
@@ -436,9 +461,11 @@ new cut the same way and hand over its `run_id`.
 either. Run the ad guide's final check (`get_ad_guide` with
 `section: "final_check"`): it reads the cut with `take_frames` and the
 `run_id` of `render_edit`, and times the first sound as its "Sound starts
-by 0.3 s" step in section `edit` says. Read `warnings[]` in
-the cut's `get_film_run` answer and repeat them word for word; they never
-carry the line about when the narration starts either.
+by 0.3 s" step in section `edit` says. Read `warnings[]` in the cut's
+`get_film_run` answer and repeat them word for word. A cut with a voice whose
+first sound starts after 0.3 seconds carries the line "the first sound starts
+at N s"; room tone doesn't count as that sound. `quote_edit` gives the same
+line before you pay, so fix it there.
 
 To fix a line, cut again: change the windows, the captions or the voice
 pieces, call `quote_edit`, then `render_edit` on the plan's yes while the
@@ -456,9 +483,16 @@ At most two fixes per video on every path. Then give the user:
 - a caption of one to three short lines and three to five hashtags;
 - the second of the frame that makes the best cover, for the platform's cover
   picker: the product or the hook's subject clear, no caption across it;
-- for an ad the user will run as a paid post, the copy too: three main texts,
-  each from a different angle (the problem, the proof, the offer), three
-  headlines of up to 40 characters and one short description.
+- for an ad the user will run as a paid post, the copy too, in the shape Meta
+  mixes per view: five main texts, five headlines of up to 40 characters and
+  three short descriptions (one proof point each). Give each main text its
+  own angle, so the five are different bets: a story of what happened, the
+  numbers before and after, a fresh hook, a short one with one claim and the
+  call to action, and proof from reviews or the maker; the buyer's doubt
+  answered fits in place of one. If the product touches credit, jobs,
+  housing, or social or political issues, tell the user the ad must run in
+  Meta's special ad category, which limits targeting. If the copy promises
+  income or results, tell them it needs a disclaimer. Flag both; don't guess.
 
 With a shell, also save it: offer to download the MP4 into a
 `content-factory/` folder in the user's project, one folder per video named by
@@ -468,7 +502,11 @@ on screen. Add a few lines to `content-factory/learnings.md`: the hook, the
 look and the length you used, what the user changed and what they liked.
 Step 2 of the next video reads it, beside `brand_kit`.
 Without one, tell the user the link expires after 7 days, so download the file
-now. Remind them to label the video as AI-made where the platform asks for it.
+now. Keep what those files would hold: offer to save the buyer's doubt and
+how the call to action shows in `brand_kit` (step 2), and give the user a
+short block headed "Notes for the next video": the hook, the look and the
+length you used, what they changed and what they liked. They keep it and
+paste it into the next chat. Remind them to label the video as AI-made where the platform asks for it.
 Then offer the two next steps in "What next".
 
 ## What next

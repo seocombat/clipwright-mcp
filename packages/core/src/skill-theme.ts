@@ -237,7 +237,7 @@ export function resolveSkillTheme(manifest: SkillThemeManifest, input: ResolveSk
   for (const [axis, values] of Object.entries(manifest.variation)) {
     const asked = input.overrides?.variation?.[axis];
     if (asked !== undefined && values.includes(asked)) { variation[axis] = asked; continue; }
-    if (asked !== undefined) warnings.push(`variation ${axis}=${String(asked)} is not one of ${values.join(", ")}; the account's own is kept`);
+    if (asked !== undefined) warnings.push(`variation ${axis}=${String(asked)} is not one of ${values.join(", ")}; this film's own is kept`);
     variation[axis] = input.seed === undefined ? values[0]! : values[themeSeedHash(`${input.seed}:${axis}`) % values.length]!;
   }
   const source = input.overrides && (input.overrides.palette || input.overrides.fonts || input.overrides.variation) ? "overrides"

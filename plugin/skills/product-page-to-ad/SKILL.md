@@ -7,8 +7,13 @@ description: Use when the user shares a product page (a store link, a listing or
 
 You turn a product page into a short vertical video ad, made by Clipwright on
 its servers through its MCP tools. By default it is a multi-shot ad cut from
-generated pictures and clips with a narrator; a person talking to camera is
-made only when the user asks for one. The result is an MP4 link. You don't
+generated pictures and clips. By default, for a product held in the hand or
+worn, with an English script, its hero says the hook and the verdict on
+camera and a narrator speaks over the rest; otherwise, or when the user asks
+for it, a narrator speaks over the clips. A
+video that is one presenter from start to end is another format, and a
+person talking to camera is made only when the user asks for one. The result
+is an MP4 link. You don't
 post, schedule or upload it anywhere, and you don't offer to.
 
 ## When to use
@@ -26,12 +31,14 @@ site, or the product's name and details pasted in. Instead:
 |---|---|---|
 | The product page, or its name, three key points and a photo | yes | none |
 | Confirmation that the user sells it | yes | none |
-| Credit cap | no | you propose one with the plan |
-| Length | no | 30 seconds, as the guide's shot list sets it |
+| The rights to the product photos | yes | you ask; without them, the guide's designed pack |
+| Quality tier and credit cap | no | the tier the guide's rules recommend for the shots, with a cap you propose with the plan |
+| Length | no | 30 seconds, or 15 for one benefit and one call to action, as the guide's questions set it |
 | Format and resolution | no | vertical 9:16, 720p |
+| Who speaks | no | the hero on camera for a product held or worn with an English script, else a narrator; a narrator throughout when the user asks |
 | Voice | no | you suggest two or three for the script's language |
-| Music | no | off; only on request |
-| A presenter talking to camera | no | off; only on request |
+| Music | no | the guide's starting point, a free library bed under the voice, picked to the ad's tone; off on request |
+| A presenter talking to camera the whole video | no | off; only on request |
 
 ## Rules
 
@@ -79,18 +86,24 @@ and a photo.
 
 Show the user the name and each claim you took, with the words it came from.
 Ask the user to confirm they sell this product or work for its maker: an ad
-speaks for the brand.
+speaks for the brand. Ask too whether they hold the rights to the page's
+photos (their own, or the maker's with leave to use them); the answer decides
+whether the ad starts from them.
 
-Call `extract_brand` with the brand's site. It's free and saves nothing: it
-proposes colours, fonts, a logo and a way of speaking. Show the proposal; pass
-it to `brand_kit` only after the user agrees.
+Call `brand_kit` with no arguments (free). When it holds a saved design, tell
+the user now, before the quote, that the ad takes it unless they choose the
+proposal below. Call `extract_brand` with the brand's site. It's free and
+saves nothing: it proposes colours, fonts, a logo and a way of speaking. Show
+the proposal; pass it to `brand_kit` only after the user agrees.
 
 ## Step 3: start from what works, then the plan
 
 This comes first, before the guide's questions. Ask for the product's topic
 in a few words, unless the page or the user gave it. Call `quote_trends` with
 the topic as `keywords` and `posted_within_days: 7`, show the price and its
-`warnings[]`, and wait for a yes. Then call `find_trends` with the same
+`warnings[]`, and wait for a yes. When this month's free searches are used
+up, the quote names the price and says so in `warnings[]`: show both and ask;
+it is still this step. Then call `find_trends` with the same
 arguments and show three to five reels that took off, with their views and
 how far each went past its author's median. The user picks one or brings
 their own. Take the pick's mechanic, never its words, numbers or brand. To
@@ -106,9 +119,11 @@ Then read `get_ad_guide` with `section: "workflow"` (free) and follow it from
 here. It picks the format, asks its few questions with their defaults, and
 names the sections that hold the method: the product sheet from the page's
 photos, the hero, the shot list, the takes, the audit and the edit. Read each
-section when you reach it. Use the photos only when the user holds the rights
-to them; when the page shows none you can use, ask the user for one, and
-never put a stock picture in its place.
+section when you reach it. Use the photos only when the user said they hold
+the rights to them; when the page shows none you can use, ask the user for
+one, and never put a stock picture in its place. Where the guide's defaults
+and this skill's inputs meet (who speaks, the music, the length), they are
+the same defaults: say each with the guide's questions.
 
 To break the pick down, call `quote_analysis`, wait for a yes, then call
 `analyze_reference`, and choose whom the viewer trusts. When the user
@@ -116,12 +131,29 @@ brought no reel and declined the search, go on with the guide.
 
 ## Step 4: the quote
 
+Make the ad's record first with `create_ad` (free), with the brief and one
+slot per shot: the checks and the edit read it later.
+
 The guide has you set a credit cap with the user and quote every part that
 can be quoted now: `quote_voice`, `quote_image` and `quote_video` (each take
-in the mode you'll make it, with or without its first frame; a model with no
-text mode names the clip's price in its answer). The total follows the
-guide's spend section: add the takes' checks, the planned repairs, the
-upscaling and the edit from `list_prices`. Show the total as an estimate with the cap and the shot list, and each quote's
+in the mode you'll make it: from its first frame when it starts from a still,
+from references when it draws from a board; a model with no text mode names
+the clip's price in its answer). Write each take's timed shots with headers
+that `quote_video` reads, such as "SHOT 1 (0–2.5 s) — close-up: …"; a take
+written in another form reads as one long shot and its warnings say so. The
+total follows the guide's spend section and leaves nothing out: the pictures,
+the voice, the motion test of a new hero (its own `quote_video`), every take
+with its upscaling, a `quote_take_check` price for each take that shows the
+product, the planned repairs and the edit, the last ones from `list_prices`.
+
+Before the first paid take, show every quality tier that `get_ad_guide` with
+`section: "models"` offers, each with its total. Recommend the tier the
+guide's rules point to for this ad's shots (a face, food or skin close-up,
+small print or a fast action each need the rows the guide names), and make
+it the default. Say in one line what a cheaper tier gives up: a softer
+picture once lifted to full size, slower fast actions, small print that
+blurs into wrong letters. Take a cheaper tier only when the user picks it or
+names a budget only it fits. Show the total as an estimate with the cap and the shot list, and each quote's
 `warnings[]`, then wait for one yes. When a `quote_video` or `quote_image`
 warning names a missing part of a shot (a person moving from the first
 frame, a part of the scene the prompt leaves out), fix the prompt and quote
@@ -136,9 +168,11 @@ say so and point to https://clipwright.io/pricing.
 ## Step 5: make it
 
 After that yes, make the parts in the guide's order: `generate_image`,
-`generate_video`, `make_voice`. Each returns a `run_id`: call `get_run` for
+`generate_video`, `make_voice`, each with its quote's total as `max_credits`.
+Each returns a `run_id`: call `get_run` for
 the pictures and clips, and `get_film_run` for the voice, until it is
-`succeeded` or `failed`. Once the voice and the takes exist, call
+`succeeded` or `failed`. On that yes, run `check_take` on each planned take
+with the ad's `ad_id` and slot. Once the voice and the takes exist, call
 `quote_edit`. When its price is inside the cap, the edit runs on that yes to
 the plan: call `render_edit`, then `get_film_run` with its `run_id` until it
 is `succeeded` or `failed`.

@@ -1112,6 +1112,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     return { content: [{ type: "text", text: JSON.stringify(answer) }] };
   }));
 
+  const mcpRuleList = z.array(z.object({ text: z.string(), area: z.string().optional() }).strict());
   server.registerTool("brand_kit", {
     title: "Read or save the brand kit",
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
@@ -1120,14 +1121,17 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       "a script: when a call passes none, the server takes its banned phrases out, adds its sign-off and names both in warnings[]. " +
       "styles: the saved styles; style saves one by name (a film draft names it in brand_style). " +
       "brand_name, look {tag, description} (the picture look of generated pictures and clips) and prompt_block (a style block to paste " +
-      "into every picture and clip prompt): the ones to save; \"\" or {} clears one. The guides serve them as brand.",
+      "into every picture and clip prompt): the ones to save; \"\" or {} clears one. The guides serve them as brand. " +
+      "rules and avoid (what no video may have): up to 10 items {text, area: script, picture, sound or edit} each. Save only words the " +
+      "user said in this conversation, after showing them the exact items. Each list replaces the saved one; [] clears it. The guides' " +
+      "workflow serves them as brand_rules.",
     inputSchema: { design: mcpDesign.optional(), voice: mcpScriptVoice.optional(),
       style: z.object({ name: z.string(), design: mcpDesign, habits: z.record(z.string(), z.unknown()).optional(),
         source_analysis_id: z.string().optional() }).strict().optional(),
       brand_name: z.string().optional(), look: z.record(z.string(), z.unknown()).optional(),
-      prompt_block: z.string().optional() },
-  }, async ({ design, voice, style, brand_name, look, prompt_block }) => withFailureReport(async () => {
-    const parts = { design, voice, brand_name, look, prompt_block };
+      prompt_block: z.string().optional(), rules: mcpRuleList.optional(), avoid: mcpRuleList.optional() },
+  }, async ({ design, voice, style, brand_name, look, prompt_block, rules, avoid }) => withFailureReport(async () => {
+    const parts = { design, voice, brand_name, look, prompt_block, rules, avoid };
     if (style !== undefined) {
       if (Object.values(parts).some(part => part !== undefined)) {
         return { content: [{ type: "text", text: "Save a style alone: send style without the kit's other fields." }], isError: true };
@@ -1142,6 +1146,8 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       ...(brand_name === undefined ? {} : { brand_name: brand_name === "" ? null : brand_name }),
       ...(look === undefined ? {} : { look: empty(look) ? null : look as unknown as BrandLook }),
       ...(prompt_block === undefined ? {} : { prompt_block: prompt_block === "" ? null : prompt_block }),
+      ...(rules === undefined ? {} : { rules: rules as BrandKitInput["rules"] }),
+      ...(avoid === undefined ? {} : { avoid: avoid as BrandKitInput["avoid"] }),
     };
     return { content: [{ type: "text", text: JSON.stringify(await client.saveBrandKit(kit)) }] };
   }));

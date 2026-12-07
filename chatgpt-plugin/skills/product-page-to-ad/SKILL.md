@@ -63,14 +63,18 @@ Show the user the name and each claim you took, with the words it came from.
 Ask the user to confirm they sell this product or work for its maker: an ad
 speaks for the brand.
 
-Call `extract_brand` with the brand's site. It's free and saves nothing: it
-proposes colours, fonts, a logo and a way of speaking. Show the proposal and
-pass it to `brand_kit` only after the user agrees.
+Call `brand_kit` with no arguments. When it holds a saved design, tell the
+user now, before the card, that the ad takes it unless they choose the
+proposal below. Call `extract_brand` with the brand's site. It's free and
+saves nothing: it proposes colours, fonts, a logo and a way of speaking. Show
+the proposal and pass it to `brand_kit` only after the user agrees.
 
 ## Step 3: start from what works
 
 Ask for the product's topic in a few words, unless the page gave it. Call
-`quote_trends` with the topic as `keywords` and `posted_within_days: 7`. After
+`quote_trends` with the topic as `keywords` and `posted_within_days: 7`. When
+this month's free searches are used up, the card shows the price; it is
+still this step. After
 the user confirms in the card, read the result with `get_trend_search` and
 show three to five reels that took off, with their views and how far each
 went past its author's usual views. The user picks one or brings their own.
@@ -96,8 +100,8 @@ Then let the user choose; mark the option you recommend:
    presenter `succeeded`, pass `quote_ugc` its `actor_id`.
 2. **Voice.** Play the `preview_url` of two or three voices from
    `list_voices`. Keep any voice the user names.
-3. **Hook.** Write five to ten opening lines for the first three seconds and
-   let the user pick one.
+3. **Hook.** Write several opening lines that fit the brief, each of a
+   different hook shape, and let the user pick one.
 
 Captions are on: pass `captions: true` to `quote_ugc`. Most viewers start
 without sound, so the hook's words show on screen as they are spoken. Pass
@@ -112,8 +116,15 @@ Write the script from the page's claims, in the presenter's voice. Use only
 claims the page makes. Show the whole script and wait for approval; treat
 each change as a new version.
 
-Call `quote_ugc` with the approved script and the user's choices. Show the
-card. Its price is an estimate: the charge follows the finished video's
+Call `quote_ugc` with the approved script and the user's choices. Leave
+`presenter_engine` out unless the user names one: the server then picks the
+engine it recommends for this video, and you quote that. Quote each other
+`presenter_engine` it offers as well and show every total side by side, the
+recommended one first and marked as the default. Say in one line what the
+cheaper one gives up. Never pick a cheaper option on your own to lower the
+price, even when the user leaves quality open: take it only when the user
+picks it or names a budget only it fits. Show the cards.
+Its price is an estimate: the charge follows the finished video's
 length and never goes above the most the card shows. Say so. Show the quote's
 `warnings[]` with it.
 

@@ -110,8 +110,10 @@ its reason in one line; the user may change it.
   `product-page-to-ad` skill, when it is installed, takes the same path from a
   product page. Before any paid step, say what an ad costs: a 15-second ad
   on its cheapest tier needs a cap of about 500 credits, a 30-second one
-  more, and the reel's breakdown in step 3 has its own quote on top. The
-  charge often lands below the cap. If that is more than the user wants to
+  more, and the reel's breakdown in step 3 has its own quote on top. That is
+  the floor, not the tier to use: the plan recommends the tier the guide's
+  rules point to for the ad's shots and quotes it. The charge often lands
+  below the cap. If that is more than the user wants to
   spend, let them choose now; don't swap the format yourself.
 - **A person talking to camera the whole video** (a testimonial, a talking
   head), only when the user asks for one: `make_ugc`, with the choices in

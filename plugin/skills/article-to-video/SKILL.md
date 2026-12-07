@@ -5,7 +5,8 @@ description: Use when the user shares an article, blog post, newsletter or PDF (
 
 # Article to video
 
-You turn an article into a short vertical video, 30 to 60 seconds, made by
+You turn an article into a short vertical video, as long as the user asks
+(when they leave it to you, the brief and the platform set it), made by
 Clipwright on its servers through its MCP tools. By default it is a faceless
 video: narration over pictures, with captions. The result is an MP4 link. You
 don't post, schedule or upload it anywhere, and you don't offer to.
@@ -27,7 +28,7 @@ link or as text. Instead:
 | The article, as a link or as text | yes | none |
 | Whose article it is | yes | none; someone else's is a source, named in the video |
 | Audience and the one takeaway | no | you propose both |
-| Length | no | 30 to 60 seconds, to fit the script |
+| Length | no | the user's; else start near 30 seconds and let the article and the platform move it (15 to 90 fit) |
 | Format and resolution | no | vertical 9:16, 720p |
 | Voice | no | you suggest two or three for the script's language |
 | Music | no | off; only on request |
@@ -74,13 +75,14 @@ away, unless the user already said.
 
 Ask whose article it is. The user's own piece can be retold closely. Someone
 else's article is a source: retell its facts in your own words, name the
-source on screen or in the caption, and never read its sentences out as the
-user's.
+source in the post's caption or in the last spoken line, and never read its
+sentences out as the user's.
 
 If the user has no angle for the video or no reel to follow, find one before
 the format. Call `quote_trends` with the article's topic as `keywords` and
 `posted_within_days: 7`, show the price and its `warnings[]`, and wait for a
-yes. Then call `find_trends` with the same arguments and show three to five
+yes. When this month's free searches are used up, the quote names the price
+and says so in `warnings[]`: show both and ask; it is still this step. Then call `find_trends` with the same arguments and show three to five
 reels that took off, with their views and how far each went past its
 author's median. The user picks one or brings their own. Take the pick's
 mechanic, never its words. Skip this only when the user explicitly declines,
@@ -90,7 +92,8 @@ unanswered, ask again and wait; don't go on to the format.
 ## Step 3: the format
 
 Call `quote_faceless` with `input_mode: "brief"`, a one-line summary of the
-piece and a `duration_seconds` between 30 and 60. It's free. It names the ways
+piece and the length the user asked for as `duration_seconds`, or 30 when
+they left it to you. It's free. It names the ways
 this account can make the video, each with an estimate: still pictures, a
 cartoon or an explainer film. Show each way with its
 price and let the user pick. A way's estimate is not a go-ahead.
@@ -106,14 +109,28 @@ with `section: "workflow"`, part "Presenter video", and follow it.
 
 ## Step 4: the script
 
-Write 30 to 60 seconds of plain spoken language from the article, in this
-shape:
+Call `brand_kit` with no arguments (free). When it holds a saved voice, write
+in it and keep its banned phrases out. When it holds a saved design, tell the
+user now, before the quote, that the video takes it (its colours and fonts),
+so they know where the look comes from and can change it.
 
-- Open with an event or a claim the viewer can check, not a set-up.
-- Plant one open question that the video answers near the end.
-- Put one turn before the payoff, where what the viewer expects flips.
-- Keep one through-line from the first line to the last; a long article gives
-  one idea, not a summary.
+Write plain spoken language from the article for the length the user asked
+for. With none asked, start near 30 seconds, a common length for a short
+that holds its viewer, and let the article, the picked reel and the platform
+move it (English runs about three words a second). Write on these
+principles, each for its reason; the article, the audience and the picked
+reel decide how each one plays out, so two videos from this recipe need not
+share a shape:
+
+- Open with something the viewer can check (an event, a claim, a picture),
+  not a set-up: viewers decide in the first seconds.
+- Plant one open question that the video answers later, or another reason to
+  stay: a viewer who wants the answer watches on.
+- Put one turn before the payoff when the material has one, where what the
+  viewer expects flips: it keeps the payoff from falling flat. A list or a
+  how-to may build step by step instead.
+- Keep one through-line; a long article gives one idea, not a summary,
+  because a summary loses the viewer.
 - Never let a picture repeat the narration as writing.
 
 Numbers as words. Use only claims the article makes; keep each one's source
@@ -121,7 +138,8 @@ sentence beside it when you show the script. Don't add figures, dates or
 quotes the article doesn't have: the turn and the question come from its
 facts.
 
-Start with three different opening lines; the user picks one. Show the whole
+Start with a few different opening lines, so the user has a real choice (the
+hook decides most of a short's reach); the user picks one. Show the whole
 script and wait for approval. Treat each change as a new version.
 
 ## Step 5: the quote
@@ -129,11 +147,16 @@ script and wait for approval. Treat each change as a new version.
 Call `list_voices` with `skill: "make_faceless"` and the script's `language`.
 Suggest two or three voices and let the user choose.
 
-Call `quote_faceless` with `input_mode: "script"`, the approved script, the
-chosen `voice` and a `duration_seconds` that fits the script. Pictures from
+Call `quote_faceless` with `input_mode: "script"`, the approved script and
+the chosen `voice`, and leave out `duration_seconds`: the quote then takes
+the length the script reads at that voice, names it as its
+`duration_seconds` and says the words and seconds in `warnings[]`. Show that
+length to the user; when it is off the length they asked for, cut or add a
+line, show the change and quote again. Pictures from
 the article go in `scene_images` only when the user owns them or holds the
 rights. Show the quote as it came, with its `warnings[]`. Its total is the
-most the video can cost.
+most the video can cost. A trend search already paid is charged on its own:
+say so beside this total.
 
 If the quote says the script fits another way better than the one the user
 picked (for example, that it fits an explainer), tell the user in one line
@@ -145,8 +168,10 @@ and point to https://clipwright.io/pricing.
 
 ## Step 6: the render
 
-After a yes, call `make_faceless` with exactly the quoted arguments. It
-returns a `run_id` at once. Call `get_run` until the state is `succeeded` or
+After a yes, call `make_faceless` with exactly the quoted arguments, the
+`duration_seconds` the quote named and the quote's total as `max_credits`,
+so the run is priced as quoted and never charged above it. It returns a
+`run_id` at once. Call `get_run` until the state is `succeeded` or
 `failed`. A failed run is not charged; show its reason as written and fix the
 input it names.
 
@@ -178,5 +203,5 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 | The narration is in the wrong language | Write the script in the video's language and pick a voice for it with `list_voices`. |
 | The pictures don't match the article | Name concrete objects in the script lines; pass `style_reference`, or the user's own `scene_images`, in a new `quote_faceless`. |
 | A name or a term is misread | Spell it the way it is said ("I P X five") and give the user the written form for the caption. |
-| The video runs long or the quote is too high | Cut a line, not the hook; call `quote_faceless` again with a shorter `duration_seconds`. |
+| The video runs long or the quote is too high | Cut a line, not the hook, and call `quote_faceless` again: the shorter script sets the length and the price. |
 | The captions cover the subject | Shorten the caption line and quote again. |

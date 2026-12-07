@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { brandGuideBlock } from "./design.js";
+import { brandGuideBlock, brandRulesBlock } from "./design.js";
+import { guideVariety } from "./variety.js";
 
 
 export const FILM_GUIDE_PATH = "/v1/film-guide";
@@ -105,6 +106,7 @@ const kitVersion =z.string().regex(/^[a-f0-9]{12}$/).describe("The kit's version
 
 export const filmGuide = z.strictObject({
   brand: brandGuideBlock.optional(),
+  brand_rules: brandRulesBlock.optional(),
   guide: z.string().min(1).describe("The explainer guide, Markdown: the steps, the tools and routes, the rules the checks refuse"),
   method: z.string().min(1).describe("Its appendix, Markdown: the craft behind every step; one line for a story, list, own_pictures or cartoon"),
   kit_version: kitVersion,
@@ -118,6 +120,7 @@ export const filmGuide = z.strictObject({
   recent_looks: z.array(z.strictObject({ look: z.string(), format: z.enum(FILM_GUIDE_FORMATS), made_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }))
     .max(RECENT_LOOKS_MAX).optional()
     .describe("The looks this account's latest faceless videos used, newest first; a different look avoids repeating them"),
+  variety: guideVariety.optional(),
 });
 export type FilmGuide = z.infer<typeof filmGuide>;
 

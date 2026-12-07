@@ -80,8 +80,8 @@ brief already answers it.
    setting or holding the product. It goes through its own card.
 2. **Voice.** Play the `preview_url` of two or three voices from
    `list_voices` instead of describing them. Keep any voice the user names.
-3. **Hook.** Write five to ten opening lines for the first three seconds and
-   let the user pick one.
+3. **Hook.** Write several opening lines that fit the brief, each of a
+   different hook shape, and let the user pick one.
 
 Ask whether they want captions. If they do, offer three or four styles, one
 line each, and link https://clipwright.io/captions, where every style plays

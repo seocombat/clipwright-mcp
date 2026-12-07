@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { brandGuideBlock } from "./design.js";
+import { brandGuideBlock, brandRulesBlock } from "./design.js";
 import { guideCatalog } from "./film-guide.js";
+import { guideVariety } from "./variety.js";
 
 
 export const AD_GUIDE_PATH = "/v1/ad-guide";
@@ -18,9 +19,11 @@ export type AdGuideQuery = z.infer<typeof adGuideQuery>;
 
 export const adGuide = z.strictObject({
   brand: brandGuideBlock.optional(),
+  brand_rules: brandRulesBlock.optional(),
   guide: z.string().min(1).describe("The ad guide, Markdown. Without section: the workflow (section workflow), then every other " +
     "section's id and title. With section: that part"),
   version: z.string().regex(/^[a-f0-9]{12}$/).optional().describe("The guide's version: it changes whenever any part of the guide does"),
   guides: guideCatalog.optional(),
+  variety: guideVariety.optional(),
 });
 export type AdGuide = z.infer<typeof adGuide>;

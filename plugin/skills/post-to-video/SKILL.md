@@ -5,8 +5,8 @@ description: Use when the user shares a post or thread from X, Threads or Linked
 
 # Post to video
 
-You turn a post or a thread into a short vertical video, 20 to 45 seconds,
-made by Clipwright on its servers through its MCP tools. Two ways fit: a
+You turn a post or a thread into a short vertical video, as long as the post
+takes to say, made by Clipwright on its servers through its MCP tools. Two ways fit: a
 presenter saying the take to camera, or narration over pictures. The result is
 an MP4 link. You don't post, schedule or upload it anywhere, and you don't
 offer to.
@@ -27,7 +27,7 @@ Instead:
 | The post or thread, pasted or as a link | yes | none |
 | Who wrote it | yes | none; someone else's is a source, named in the video |
 | The way: a presenter or narration over pictures | no | you recommend one |
-| Length | no | 30 to 45 seconds, to fit the script |
+| Length | no | the user's own post: as long as it takes to say; a take you write: the user's, else start near 30 seconds and let the take move it |
 | Format and resolution | no | vertical 9:16, 720p |
 | Voice | no | you suggest two or three for the script's language |
 | Music | no | off; only on request |
@@ -68,10 +68,12 @@ link, try your own web tools; if they get nothing, ask the user to paste the
 post. For a thread, take the author's posts in order and leave out the
 replies.
 
-Ask who wrote the post.
+Ask who wrote the post, unless the request already says ("my post").
 
 - **The user's own post:** its phrasing is the value. Keep the words; trim
-  only to fit the length, and show each cut.
+  only when the user asks for a shorter video, and show each cut. The post
+  sets the length: a post that takes 17 seconds to say makes a 17-second
+  video. Say so; for a longer one, the user adds words of their own.
 - **Someone else's post:** it is a source, not a script. Write the user's own
   take on it in their words, and name the author on screen or in the caption.
   Never voice another person's post as the user's words.
@@ -82,10 +84,14 @@ their handle, keep at most one hashtag, write numbers as words.
 If the user has no angle for the video or no reel to follow, find one before
 the way. Call `quote_trends` with the post's topic as `keywords` and
 `posted_within_days: 7`, show the price and its `warnings[]`, and wait for a
-yes. Then call `find_trends` with the same arguments and show three to five
+yes. When this month's free searches are used up, the quote names the price
+and says so in `warnings[]`: show both and ask; it is still this step. Then
+call `find_trends` with the same arguments and show three to five
 reels that took off, with their views and how far each went past its
 author's median. The user picks one or brings their own. Take the pick's
-mechanic, never its words. Skip this only when the user explicitly declines,
+mechanic, never its words: with the user's own post, the pick shapes the way,
+the opening you suggest and the pace, and the post keeps its words. Skip
+this only when the user explicitly declines,
 and say you skipped it. No answer is not a refusal: if the price goes
 unanswered, ask again and wait; don't go on to the format.
 
@@ -97,12 +103,13 @@ Recommend one and let the user pick:
   first person. Read `get_ad_guide` with `section: "workflow"`, part
   "Presenter video", and follow its five choices: presenter, voice, style,
   hook and music. Then read `get_ad_guide` with `section: "ugc"` for the hook
-  and the devices on the words. A post has no product: skip any suggestion
-  that asks for a move with the product, and use a talking action or a
-  caption device on the claim instead.
+  and the devices on the words. A post has no product, though the quote may
+  still suggest a move with one: skip that suggestion, and on the claim pass
+  `caption_emphasis` to `quote_ugc` or a move from `list_moves` instead.
 - **Narration over pictures** fits a list, steps or facts. Call
-  `quote_faceless` with `input_mode: "brief"`, a one-line summary and a
-  `duration_seconds` between 30 and 45; it's free and names the ways this
+  `quote_faceless` with `input_mode: "brief"`, a one-line summary and the
+  length the post or the user sets as `duration_seconds` (15 to 90 fit); it's
+  free and names the ways this
   account can make it, each with an estimate. Show each with its price and
   let the user pick. For a cartoon or an explainer, follow `get_film_guide`
   for that format. Trial credits don't cover single pictures or clips, which
@@ -112,19 +119,35 @@ Recommend one and let the user pick:
 ## Step 4: the script
 
 When you write the words yourself (a take on someone else's post, or a
-cut), give them this shape:
+cut), write on these principles, each for its reason; the post, its author's
+voice and the picked reel decide how each one plays out, so two videos need
+not share a shape:
 
-- Open with an event or a claim the viewer can check, not a set-up.
-- Plant one open question that the video answers near the end.
-- Put one turn before the payoff, where what the viewer expects flips.
-- Keep one through-line from the first line to the last.
+- Open with something the viewer can check, not a set-up: viewers decide in
+  the first seconds.
+- Plant one open question that the video answers later, or another reason to
+  stay: a viewer who wants the answer watches on.
+- Put one turn before the payoff when the material has one, where what the
+  viewer expects flips: it keeps the payoff from falling flat. A list or a
+  how-to may build step by step instead.
+- Keep one through-line, so the take lands as one point.
 - Never let a picture repeat the narration as writing.
 
-The user's own post keeps its words; fit it to the shape only by trimming.
+The user's own post keeps its words; trim it only as asked.
+A take you write runs the length the user asked for; with none asked, start
+near 30 seconds, a common length for a short, and let the take and the
+platform move it.
 
 Show the whole script with its opening line first and wait for approval.
-Offer two other openings to choose from; picking one costs nothing. Treat each
-change as a new version.
+The post's own first line is the default opening, since it is the author's.
+Offer other openings beside it, each of a different kind (the presenter part
+of the guide asks for five to ten); picking one costs nothing, and picking
+one changes the words of the user's own post, so say so. Treat each change as a new version.
+
+Call `brand_kit` with no arguments (free). When it holds a saved design, tell
+the user now, before the quote, that the video takes it (its colours and
+fonts), so they know where the look comes from; for a presenter, another
+`design` passed to `quote_ugc` replaces it.
 
 ## Step 5: the quote
 
@@ -134,8 +157,10 @@ can land above or below it, so say so.
 
 For pictures: call `list_voices` with `skill: "make_faceless"` and the
 script's `language`, suggest two or three voices and let the user choose.
-Then call `quote_faceless` with `input_mode: "script"`, the approved script,
-the chosen `voice` and a `duration_seconds` that fits.
+Then call `quote_faceless` with `input_mode: "script"`, the approved script
+and the chosen `voice`, and leave out `duration_seconds`: the quote takes the
+length the script reads at that voice, names it as its `duration_seconds`
+and says the words and seconds in `warnings[]`. Show that length to the user.
 
 Show the quote as it came, with its `warnings[]`. If a pictures quote says
 the script fits another way better than the one the user picked (for
@@ -148,7 +173,11 @@ https://clipwright.io/pricing.
 ## Step 6: the render
 
 After a yes, call `make_ugc` or `make_faceless` with exactly the quoted
-arguments. It returns a `run_id` at once. Call `get_run` until the state is
+arguments and the quote's total as `max_credits`: the charge stays at or
+under it, and a call whose reserve is above it is refused before anything
+starts.
+For `make_faceless`, also send the `duration_seconds` its quote named. It
+returns a `run_id` at once. Call `get_run` until the state is
 `succeeded` or `failed`. When a run fails, show its reason as written and fix
 the input it names; `get_run` shows what the run charged.
 
@@ -180,6 +209,6 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 | A paid call's answer is lost | Repeat it with the same arguments and `attempt`: that returns the run already started. |
 | The pictures don't match the post | Name concrete objects in the script lines; pass `style_reference`, or the user's own `scene_images`, in a new `quote_faceless`. |
 | A name or a term is misread | Spell it the way it is said ("I P X five") and give the user the written form for the caption. |
-| The video runs long or the quote is too high | Cut a line, not the hook; call `quote_faceless` again with a shorter `duration_seconds`, or `quote_ugc` with a shorter script. |
+| The video runs long or the quote is too high | Cut a line, not the hook, and call `quote_faceless` or `quote_ugc` again with the shorter script. |
 | The captions cover the subject | For a presenter, call `quote_ugc` with `caption_position: "top"`; for pictures, shorten the caption line. |
 | The lip-sync or the voice is off | Ask the user what they saw; offer `send_feedback` with the `run_id`. |

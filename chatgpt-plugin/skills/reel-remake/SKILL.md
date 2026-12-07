@@ -29,6 +29,8 @@ structure for their own video. Instead:
 | A script | no | you write one on the reel's beats and say which lines are yours |
 | Whom the viewer trusts | no | you argue it from the breakdown |
 | Presenter and voice | no | you suggest two or three of each |
+| Length | no | ask; start from the reel's own and let the user's platform and product move it (a long reel often wants a shorter remake) |
+| Live shots of the presenter | no | the user picks, from the price with and without them |
 
 ## Rules
 
@@ -58,7 +60,20 @@ ChatGPT and sign in, and wait until they're done. With no account yet, they
 sign up at https://clipwright.io/auth/sign-up?ref=chatgpt-plugin. Never ask
 for a key or a password.
 
-## Step 2: break the reel down
+## Step 2: start from what works
+
+Take the reel's topic in a few words; ask the user if the reel and their
+message don't make it clear. Call `quote_trends` with it as `keywords` and
+`posted_within_days: 7`. When this month's free searches are used up, the
+card shows the price; it is still this step. After the user confirms in the
+card, read the result with `get_trend_search` and show three to five reels
+that took off beside the user's own, with their views and how far each went
+past its author's usual views. The user keeps their reel or picks a fresher
+one; that reel is the one you break down next. Skip this only when the user
+explicitly declines, and say you skipped it. No answer is not a refusal: if
+the price goes unanswered, ask again and wait; don't go on to the breakdown.
+
+## Step 3: break the reel down
 
 Ask for the reel's link if the user hasn't given it: an Instagram reel or
 post, a TikTok video or a YouTube video, up to three minutes. A YouTube video
@@ -77,7 +92,7 @@ Read who speaks. When nobody talks on camera in the reel, this app has no
 remake of it: say so, and offer a presenter video on the same mechanic
 through the `clipwright` skill.
 
-## Step 3: whom the viewer trusts
+## Step 4: whom the viewer trusts
 
 Ask what the video is for: the user's product, or a topic. Then decide whom
 this viewer trusts and where: the maker in the workshop, a seller in a shop,
@@ -86,14 +101,31 @@ breakdown (who speaks in the reel and, when the breakdown has them, the
 questions in its comments), show the choice and its reason, and let the user
 change it.
 
-## Step 4: the script
+Call `brand_kit` with no arguments. When it holds a saved design, tell the
+user now, before the card, that the remake takes it (its colours and fonts
+on cards and captions).
 
-Write the user's script on the reel's beats: the same hook type, the same
-order and pacing, and the user's own facts and words. If the user has none,
-write it from a few words of their topic and say which lines are yours. Show
-the whole script and wait for approval.
+## Step 5: the script
 
-## Step 5: the plan
+Write the user's script on what made the reel work: its hook type, the order
+of its beats and its pace are the bar, not a template. The user's own facts
+and words decide the order and the pace; keep the reel's shape where the
+material fits it, change it where it doesn't, and say so. If the user has none,
+write it from a few words of their topic and say which lines are yours.
+Write it for the length the user asked for. For a shorter video than the
+reel, keep the beats that carry the user's message and cut words first;
+merge or drop a beat when the length leaves it no room, and say which.
+
+When two people speak in the reel, the remake has one presenter (the plan's
+warnings say so), because a second speaker's lines would be said by the
+same face. Rewrite the exchange as one person's monologue that keeps the
+tension of its turns, in whatever form fits the user's product and voice:
+for example the presenter voices the doubt and answers it, argues with a
+caption, or quotes a customer. Never write lines for a second speaker.
+
+Show the whole script and wait for approval.
+
+## Step 6: the plan
 
 Follow the breakdown's `next`.
 
@@ -101,7 +133,7 @@ Follow the breakdown's `next`.
   `list_actors` and a voice from `list_voices` (play two or three of their
   previews). Call `plan_reference_remake` with the `analysis_id`, the
   approved `script`, the `actor_id`, the `voice` and the `audience` from
-  step 3. It's free and generates nothing. Show the plan and its
+  step 4. It's free and generates nothing. Show the plan and its
   `warnings[]`: they name what the remake does not reproduce. For the user's
   notes, compile again with `plan_id`, `base_version` and `review_notes`,
   passing every anchor, line edit and move again. When the user accepts a
@@ -112,15 +144,28 @@ Follow the breakdown's `next`.
   number or label that came from the reel itself, not from the user's script
   or product, must go. Compile again with a `line_edits` item for that line;
   a `review_notes` note alone changes nothing.
+
+  Read every scene brief and graphic too: one that shows nothing the script
+  names (an empty icon, a bare shape) is filler that still costs. Name it to
+  the user and, unless they keep it, compile again with a `line_edits` item
+  on its words to drop it.
+
+  The plan adds live shots of the presenter where the reel's presenter
+  gestures, and they are often most of the price. Read each shot's action:
+  with no photo of the user's product in the plan, no shot may have the
+  presenter hold or show an object; compile again with live shots off.
 - **`next` names another action, or there is none:** this app has no remake
   for this reel. Say so, offer a presenter video on the same mechanic, and
   offer `send_feedback`.
 
-## Step 6: the card
+## Step 7: the card
 
 Call `quote_workflow_plan` for the approved revision and show the card with
 its `warnings[]`. The card may offer a second form in which the presenter
-says every line on camera; the user picks in the card.
+says every line on camera; the user picks in the card. When the plan has
+live shots, show the price without them too: compile a revision with live
+shots off, approve it and quote it, and let the user confirm the one they
+want.
 
 When the quote answers that the plan can't start in this app, tell the user
 what it says. Don't look for another way to start it.
@@ -128,13 +173,13 @@ what it says. Don't look for another way to start it.
 A plan quote expires within minutes. If the card says it expired, call
 `quote_workflow_plan` again and show the new card.
 
-## Step 7: after the user confirms
+## Step 8: after the user confirms
 
 The card tells you when the user confirmed and which run started. Read it
 with `get_run` until the state is `succeeded` or `failed`. When a run fails,
 show its reason as written; `get_run` shows what it charged.
 
-## Step 8: hand over
+## Step 9: hand over
 
 - the video link written out in full, and its length;
 - the credits each run charged (the breakdown and the video), as the reads

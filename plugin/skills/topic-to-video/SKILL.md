@@ -28,7 +28,7 @@ own pictures and clips. Instead:
 | A script | no | you write one and say which lines are yours |
 | Audience and the one takeaway | no | you propose both |
 | Own pictures or clips | no | none; the video draws its own |
-| Length | no | 30 to 60 seconds, to fit the script |
+| Length | no | the user's; else start near 30 seconds and let the topic and the platform move it (15 to 90 fit) |
 | Format and resolution | no | vertical 9:16, 720p |
 | Voice | no | you suggest two or three for the script's language |
 | Music | no | off; only on request |
@@ -67,7 +67,9 @@ with trial credits. Never ask for an API key.
 This step comes first, before any script or format. Ask for the topic in a
 few words, unless the user gave it. Call `quote_trends` with the topic as
 `keywords` and `posted_within_days: 7`, show the price and its `warnings[]`,
-and wait for a yes. Then call `find_trends` with the same arguments and show
+and wait for a yes. When this month's free searches are used up, the quote
+names the price and says so in `warnings[]`: show both and ask; it is still
+this step. Then call `find_trends` with the same arguments and show
 three to five reels that took off, with their views and how far each went
 past its author's median.
 
@@ -88,8 +90,9 @@ lines you suggest.
 
 ## Step 3: the ways
 
-Call `quote_faceless` with `input_mode: "brief"`, the topic in one line and a
-`duration_seconds` between 30 and 60. It's free. It names the ways this
+Call `quote_faceless` with `input_mode: "brief"`, the topic in one line and
+the length the user asked for as `duration_seconds`, or 30 when they left it
+to you. It's free. It names the ways this
 account can make the video, each with an estimate: still pictures, a
 cartoon or an explainer film. Show each way with its
 price and recommend one: still pictures for a story or a list, an explainer
@@ -102,7 +105,20 @@ film from the user's own pictures and clips, read `get_film_guide` with
 `format: "own_pictures"`. Trial credits don't cover single pictures or clips,
 which a cartoon is made of; when its quotes say so in `warnings[]`, offer
 still pictures or point to https://clipwright.io/pricing. The steps below are
-for still pictures.
+for still pictures, with five points that hold on every way:
+
+- Write the script as step 4 says and wait for its approval before the
+  guide's storyboard; the guide's plan then waits for one yes to its total.
+- Check the length for free before any spend: `quote_voice` with the
+  approved script and the chosen voice gives its seconds. When they are off
+  the length the user asked for, cut or add a line and quote again.
+- A cartoon's total counts every picture the plan makes: the hero's sheet,
+  the beats' pictures and the edited frames the guide asks for, each priced
+  with `quote_image`, beside the takes, the voice and the cut. A way's "from"
+  price leaves the edited frames out.
+- Quote each take in the mode you'll make it: from its first frame when it
+  starts from a picture.
+- Pick the voice as step 5 says, by the topic and the audience.
 
 ## Step 4: the script
 
@@ -112,27 +128,49 @@ go on with the defaults if the user leaves it to you. Keep any tone, beats or
 words the user gave. A script the user wrote is kept word for word; suggest
 changes, don't make them.
 
-Write 30 to 60 seconds of plain spoken language, in this shape:
+Call `brand_kit` with no arguments (free). When it holds a saved voice, write
+in it and keep its banned phrases out. When it holds a saved design, tell the
+user now, before the quote, that the video takes it (its colours and fonts),
+so they know where the look comes from and can change it.
 
-- Open with an event or a claim the viewer can check, not a set-up.
-- Plant one open question that the video answers near the end.
-- Put one turn before the payoff, where what the viewer expects flips.
-- Keep one through-line from the first line to the last, one idea per line.
+Write plain spoken language for the length the user asked for. With none
+asked, start near 30 seconds, a common length for a short that holds its
+viewer, and let the topic, the picked reel and the platform move it (a kids'
+story may want longer, a single tip shorter; English runs about three words
+a second). Write on these principles, each for its reason; the topic, the
+audience and the picked reel decide how each one plays out, so two videos
+from this recipe need not share a shape:
+
+- Open with something the viewer can check or see, not a set-up: viewers
+  decide in the first seconds.
+- Plant one open question that the video answers later, or another reason to
+  stay: a viewer who wants the answer watches on.
+- Put one turn before the payoff when the material has one, where what the
+  viewer expects flips: it keeps the payoff from falling flat. A list or a
+  how-to may build step by step instead.
+- Keep one through-line, one idea per line, so the viewer can follow by ear.
 - Never let a picture repeat the narration as writing.
 
 Numbers as words. Don't invent figures,
 studies or quotes: check a fact you're not sure of with your web tools and
-show its source, or leave it out. Start with three different opening lines;
-the user picks one. Show the whole script and wait for approval. Treat each
+show its source, or leave it out. Start with a few different opening lines, so
+the user has a real choice; the user picks one. Show the whole script and wait for approval. Treat each
 change as a new version.
 
 ## Step 5: the quote
 
 Call `list_voices` with `skill: "make_faceless"` and the script's `language`.
-Suggest two or three voices and let the user choose.
+Suggest two or three voices whose descriptions fit the topic and the
+audience, recommend one, and let the user choose. Choose by the audience,
+not by habit: young children usually follow a calmer, warmer voice better
+than a brisk one, while a fast tip list may want the brisk one.
 
-Call `quote_faceless` with `input_mode: "script"`, the approved script, the
-chosen `voice` and a `duration_seconds` that fits the script. The user's own
+Call `quote_faceless` with `input_mode: "script"`, the approved script and
+the chosen `voice`, and leave out `duration_seconds`: the quote then takes
+the length the script reads at that voice, names it as its
+`duration_seconds` and says the words and seconds in `warnings[]`. Show that
+length to the user; when it is off the length they asked for, cut or add a
+line, show the change and quote again. The user's own
 pictures go in `scene_images` only when they hold the rights to them. Show the
 quote as it came, with its `warnings[]`. Its total is the most the video can
 cost.
@@ -147,8 +185,10 @@ and point to https://clipwright.io/pricing.
 
 ## Step 6: the render
 
-After a yes, call `make_faceless` with exactly the quoted arguments. It
-returns a `run_id` at once. Call `get_run` until the state is `succeeded` or
+After a yes, call `make_faceless` with exactly the quoted arguments, the
+`duration_seconds` the quote named and the quote's total as `max_credits`,
+so the run is priced as quoted and never charged above it. It returns a
+`run_id` at once. Call `get_run` until the state is `succeeded` or
 `failed`. A failed run is not charged; show its reason as written and fix the
 input it names.
 
@@ -177,6 +217,6 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 | A paid call's answer is lost | Repeat it with the same arguments and `attempt`: that returns the run already started. |
 | The pictures don't match the topic | Name concrete objects in the script lines; pass `style_reference`, or the user's own `scene_images`, in a new `quote_faceless`. |
 | A name or a term is misread | Spell it the way it is said ("I P X five") and give the user the written form for the caption. |
-| The video runs long or the quote is too high | Cut a line, not the hook; call `quote_faceless` again with a shorter `duration_seconds`. |
+| The video runs long or the quote is too high | Cut a line, not the hook, and call `quote_faceless` again: the shorter script sets the length and the price. |
 | The captions cover the subject | Shorten the caption line and quote again. |
 | The narration is in the wrong language | Write the script in the video's language and pick a voice for it with `list_voices`. |

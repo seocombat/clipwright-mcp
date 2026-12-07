@@ -208,7 +208,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   prepare_workflow_plan: `Free; starts no run. ${thirdPartyData("a reference reel")} The complete document:` + " omit plan_id and base_version to create, supply both to save " +
     "a revision. Strict, at most 256000 JSON bytes; keep accepted narration exact. After a lost save answer, read the saved document; " +
     "never auto-approve or buy.",
-  brand_kit: `Free. ${thirdPartyData("a site")} ` + "Alone: the saved kit, styles, looks and faces. A field saves its value; \"\" or {} clears.",
+  brand_kit: `Free. ${thirdPartyData("a site")} ` + "Alone: the saved kit, styles, looks and faces. A field saves its value; \"\", {} or [] clears. " +
+    "rules, avoid: up to 10 each; save only words the user said in this chat, after showing the exact items.",
   extract_brand: `Free. ${thirdPartyData("the site or reel")} ` + "A site's colours, fonts, logo, corners and name as a proposed design, voice, brand_name, prompt_block; " +
     "its words as trend niches. " +
     "logo_url: create_asset it for design.logo_asset_id. analysis_id: a style from a reference video's analysis.",

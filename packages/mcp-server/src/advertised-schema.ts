@@ -22,7 +22,8 @@ export const COPIED_FIELDS: Record<string, Record<string, string>> = {
     "/properties/motion_style": "The motion_style object of quote_ugc input.",
     "/properties/cast": "As quote_ugc shot cast.",
   },
-  brand_kit: { "/properties/design": "The design object of quote_ugc input." },
+  brand_kit: { "/properties/design": "The design object of quote_ugc input.",
+    "/properties/style/properties/design": "The design object of quote_ugc input." },
   quote_ugc: { "/properties/motion_style": "Free drawing style of captions, templates and scenes; describe_tool quote_ugc motion_style " +
     "lists the styles and spans." },
 };

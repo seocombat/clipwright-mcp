@@ -18,6 +18,25 @@ listed under.
 
 ## [Unreleased]
 
+## [0.95.0] - 2026-12-07
+
+### Added
+
+- Your brand kit can now hold rules for every video and a list of things your videos never do. Your agent follows
+  them in every ad and faceless video; you can also see both lists on the Brand page and delete an item there.
+
+### Changed
+
+- *Server-side:* your videos now look less alike. The guides vary an ad's opening, light and caption style, and a
+  faceless video's look, from one video to the next on your account, and show your agent your latest videos so it can
+  avoid repeating them. Your own words, your brand and your rules always come first.
+- *Server-side:* once your brand is saved, your ads keep the same presenter and voice from one video to the next. Ask
+  for someone else in a video and that video gets them.
+- All recipe skills now start with a search for videos that took off on your topic, show every quality option with
+  its price instead of choosing the cheapest for you, and offer opening lines of different kinds.
+- *Dashboard:* the content factory page now shows an explainer and an ad made with the skill, and links to the
+  skill's source.
+
 ## [0.94.0] - 2026-12-06
 
 ### Added

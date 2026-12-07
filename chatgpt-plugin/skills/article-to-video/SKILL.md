@@ -5,8 +5,9 @@ description: Use when the user shares an article, blog post, newsletter or PDF (
 
 # Article to video
 
-You turn an article into a short vertical video, 30 to 60 seconds: a
-presenter tells its main point to camera. Clipwright makes it on its
+You turn an article into a short vertical video, as long as the user asks
+(when they leave it to you, the brief and the platform set it): a presenter tells its main
+point to camera. Clipwright makes it on its
 servers. The result is an MP4 link. You don't post, schedule or upload it
 anywhere, and you don't offer to.
 
@@ -27,7 +28,7 @@ link or as text. Instead:
 | Whose article it is | yes | none; someone else's is a source, named in the video |
 | Audience and the one takeaway | no | you propose both |
 | Presenter and voice | no | you suggest two or three of each |
-| Length | no | 30 to 60 seconds, to fit the script |
+| Length | no | the user's; else start near 30 seconds and let the article and the platform move it |
 | Captions | no | you ask |
 
 ## Rules
@@ -67,11 +68,13 @@ away, unless the user already said.
 
 Ask whose article it is. The user's own piece can be retold closely. Someone
 else's article is a source: retell its facts in your own words, name the
-source on screen or in the caption, and never read its sentences out as the
-user's.
+source in the post's caption or in the last spoken line, and never read its
+sentences out as the user's.
 
 If the user has no angle for the video, find one first. Call `quote_trends`
-with the article's topic as `keywords` and `posted_within_days: 7`. After the
+with the article's topic as `keywords` and `posted_within_days: 7`. When
+this month's free searches are used up, the card shows the price; it is
+still this step. After the
 user confirms in the card, read the result with `get_trend_search` and show
 three to five reels that took off, with their views and how far each went
 past its author's usual views. The user picks one or brings their own. Take
@@ -86,21 +89,33 @@ Let the user choose; mark the option you recommend:
    previews.
 2. **Voice.** Play the `preview_url` of two or three voices from
    `list_voices`. Keep any voice the user names.
-3. **Hook.** Write three different opening lines; the user picks one.
+3. **Hook.** Write a few different opening lines, so the user has a real
+   choice; the user picks one.
 
 Ask whether they want captions. If they do, offer three or four styles, one
 line each, and link https://clipwright.io/captions.
 
 ## Step 4: the script
 
-Write 30 to 60 seconds of plain spoken language from the article, in this
+Call `brand_kit` with no arguments. When it holds a saved design, tell the
+user now, before the card, that the video takes it (its colours and fonts).
+
+Write plain spoken language from the article for the length the user asked
+for. With none asked, start near 30 seconds, a common length for a short
+that holds its viewer, and let the article and the platform move it. Write
+on these principles, each for its reason; the article, the audience and the
+picked reel decide how each one plays out, so two videos need not share a
 shape:
 
-- Open with an event or a claim the viewer can check, not a set-up.
-- Plant one open question that the video answers near the end.
-- Put one turn before the payoff, where what the viewer expects flips.
-- Keep one through-line from the first line to the last; a long article gives
-  one idea, not a summary.
+- Open with something the viewer can check, not a set-up: viewers decide in
+  the first seconds.
+- Plant one open question that the video answers later, or another reason to
+  stay: a viewer who wants the answer watches on.
+- Put one turn before the payoff when the material has one, where what the
+  viewer expects flips: it keeps the payoff from falling flat. A list or a
+  how-to may build step by step instead.
+- Keep one through-line; a long article gives one idea, not a summary,
+  because a summary loses the viewer.
 
 Write numbers as words. Use only claims the article makes, and keep each
 one's source sentence beside it when you show the script. Don't add figures,

@@ -78,8 +78,8 @@ only when the brief already answers it.
    url, or the url `upload_image` returns.
 2. **Voice.** Play the `preview_url` of two or three voices from `list_voices`
    instead of describing them. Keep any voice the user names.
-3. **Hook.** Write five to ten opening lines for the first three seconds and let
-   the user pick one to three. Quote each picked script with `quote_ugc`.
+3. **Hook.** Write several opening lines that fit the brief, each of a
+   different hook shape, and let the user pick one to three. Quote each picked script with `quote_ugc`.
 
 ## A product link in the brief
 

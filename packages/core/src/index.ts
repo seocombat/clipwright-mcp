@@ -12,6 +12,7 @@ export * from "./film-styles.js";
 export * from "./film-drafts.js";
 export * from "./film-guide.js";
 export * from "./ad-guide.js";
+export * from "./variety.js";
 export * from "./own-agent-runs.js";
 export * from "./film-cut.js";
 export * from "./ads.js";

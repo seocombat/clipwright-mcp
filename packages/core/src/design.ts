@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { adHero, storedAdHero } from "./ad-hero.js";
 import { assetId } from "./asset-identity.js";
 import { filmLookDescription, filmLookTag } from "./film-look.js";
 import { MOTION_STYLE_IDS } from "./motion-styles.js";
@@ -158,6 +159,8 @@ export type BrandRule = z.infer<typeof brandRule>;
 export const brandRuleList = z.array(brandRule).max(BRAND_RULES_MAX);
 const RULES_NOTE = "Rules for every video of this account, in the user's own words; save only what the user said";
 const AVOID_NOTE = "What no video of this account may have, in the user's own words; save only what the user said";
+const PRESENTER_NOTE = "The hero a saved brand's ads keep; the first finished ad with a hero fills an empty one, the first finished split " +
+  "ad its narrator";
 
 export const BRAND_KIT_PATH = "/v1/brand-kit";
 export const brandKitInput = z.object({
@@ -169,13 +172,15 @@ export const brandKitInput = z.object({
   prompt_block: brandPromptBlock.nullable().optional().describe(`${PROMPT_BLOCK_NOTE}; null clears it, omitted keeps it.`),
   rules: brandRuleList.nullable().optional().describe(`${RULES_NOTE}. The whole list: it replaces the saved one; null or [] clears it, omitted keeps it.`),
   avoid: brandRuleList.nullable().optional().describe(`${AVOID_NOTE}. The whole list: it replaces the saved one; null or [] clears it, omitted keeps it.`),
+  presenter: adHero.nullable().optional().describe(`${PRESENTER_NOTE}; null clears it, omitted keeps it.`),
 }).strict().refine(value => Object.values(value).some(part => part !== undefined),
-  { message: "pass design, voice, mascot_id, brand_name, look, prompt_block, rules, avoid or any of them; null clears one" });
+  { message: "pass design, voice, mascot_id, brand_name, look, prompt_block, rules, avoid, presenter or any of them; null clears one" });
 export type BrandKitInput = z.infer<typeof brandKitInput>;
 export const brandKit = z.object({ design: design.nullable(), voice: scriptVoice.nullable().default(null), mascot_id: assetId.nullable().default(null),
   brand_name: brandName.nullable().default(null), look: brandLook.nullable().default(null).describe(BRAND_LOOK_NOTE),
   prompt_block: brandPromptBlock.nullable().default(null).describe(PROMPT_BLOCK_NOTE),
   rules: brandRuleList.default([]).describe(RULES_NOTE), avoid: brandRuleList.default([]).describe(AVOID_NOTE),
+  presenter: storedAdHero.nullable().default(null).describe(PRESENTER_NOTE),
   updated_at: z.string().nullable(),
   looks: z.array(designLookEntry), fonts: z.array(z.enum(DESIGN_FONT_FAMILIES)) });
 export type BrandKit = z.infer<typeof brandKit>;

@@ -15,7 +15,7 @@ import { LIVE_SHOT_FRAMINGS, LIVE_SHOT_KINDS, LIVE_SHOT_PRODUCT_PLACEMENTS, LIVE
 import { countWords } from "./pacing.js";
 import { EDIT_STYLE_NAMES, EDIT_STYLE_SOURCES, STYLE_FIELD_DEFAULTS } from "./edit-style-names.js";
 import { pauseTrim, VOICE_PACE_MAX, VOICE_PACE_MIN } from "./reference-voice.js";
-import { AD_PAUSE_TRIM, isAdStyleUgcInput } from "./ad-pause-trim.js";
+import { AD_PAUSE_TRIM } from "./ad-pause-trim.js";
 import { generationShot, negationIn, shotIssues } from "./generation-shot.js";
 import { runSpeech, sceneBible, sceneDirectionMark, shotStart, speechActions, storedSceneProposal } from "./scene-bible.js";
 import { lexicalTokens, quoteOccurrences } from "./semantic-inserts.js";
@@ -154,8 +154,7 @@ export const UGC_COMPOSITION_VERSION = 2;
 
 export const END_HOLD_MIN_S = 0.2;
 export const END_HOLD_MAX_S = 5;
-export const AD_END_HOLD_S = 0.5;
-export const AD_END_HOLD_WARNING = `end_hold_s: the last frame holds ${AD_END_HOLD_S} s after the last word, an ad's default; pass end_hold_s to change it`;
+export const AD_END_HOLD_WARNING = "end_hold_s: the last frame holds 0.5 s after the last word, an ad's default; pass end_hold_s to change it";
 
 export function compositionVersionOf(storedInput: unknown): 1 | 2 {
   return storedInput !== null && typeof storedInput === "object" &&
@@ -261,7 +260,7 @@ function facelessRoute({ ownAgent, explainer, facelessDiy }: InstructionModes): 
 export interface InstructionModes { ownAgent: boolean; explainer: boolean; adGuide: boolean; facelessDiy: boolean }
 export const ROUTER_HEAD = "Pick the format first, then follow its workflow:";
 export const AD_ROUTE = "- An ad or product video: by default a multi-shot ad from generated clips (generate_image, generate_video, " +
-  "make_voice, render_edit); read get_ad_guide section workflow first. Held or worn, English: talking hero.";
+  "make_voice, render_edit); read get_ad_guide section workflow first. Held or worn, English: voice layout rotates.";
 export const PRESENTER_ROUTE = "- An ad, a product video or a person talking to camera: make_ugc, with the five choices below.";
 export function formatRouter(modes: InstructionModes): string {
   return [ROUTER_HEAD,
@@ -1009,7 +1008,7 @@ export const makeUgcInputShape = {
     `templates, scenes, shots: ${AD_PAUSE_TRIM.sentence_end_s} sentence, ${AD_PAUSE_TRIM.comma_s} comma.`),
   end_hold_s: z.number().min(END_HOLD_MIN_S).max(END_HOLD_MAX_S).optional().describe("Seconds the last frame stays after the last word: the " +
     "presenter freezes and every layer on screen then stays. Production seconds, not presenter seconds. Needs script and long-form qualification. " +
-    `Default ${AD_END_HOLD_S} with shots, or with templates or scenes beside inserts, overlays, windows or framing.`),
+    "Default none: an ad ends on its last word, so it loops."),
   webhook_url: z.string().url().max(MAX_URL_LENGTH).optional(),
   disclosure_overlay: z.boolean().optional(),
   visible_ai_label: z.boolean().optional().describe(
@@ -1337,12 +1336,6 @@ export function isNarratedUgcInput(input: { segments?: unknown; inserts?: unknow
   return input.segments === undefined && (input.inserts !== undefined || input.overlays !== undefined || input.layout_windows !== undefined ||
     input.framing !== undefined || input.call !== undefined || input.interview !== undefined || input.presenter_gaze !== undefined ||
     input.end_hold_s !== undefined || input.shots !== undefined);
-}
-
-export function withAdEndHold<T extends MakeUgcInput>(input: T): T & { end_hold_source?: "ad_default" } {
-  if (input.end_hold_s !== undefined || typeof input.script !== "string" || input.segments !== undefined || !isAdStyleUgcInput(input) ||
-    !isNarratedUgcInput(input)) return input;
-  return { ...input, end_hold_s: AD_END_HOLD_S, end_hold_source: "ad_default" };
 }
 
 export function pinnedInsertAssetOf(input: object, insertId: string, slot?: string): PinnedInsertAsset | undefined {

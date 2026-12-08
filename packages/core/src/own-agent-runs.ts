@@ -218,7 +218,7 @@ export const filmEditInput = z.strictObject({
   captions: z.array(editCaption).max(FILM_EDIT_MAX_CAPTIONS).default([])
     .describe("Burned-in captions, each in its style: outline (default), banner or badge"),
   hold: z.number().min(0).max(FILM_EDIT_MAX_HOLD_SEC).default(0)
-    .describe("Seconds the last frame is held at the end, for the packshot"),
+    .describe("Keep 0: a held last frame is refused; end on the last shot's motion"),
   music: editMusic.optional().describe("Music from at to the end: a library track (free) or one made for the cut (paid on delivery); " +
     "under a voice it plays lower"),
   ambience: editAmbience.optional().describe("Free: the place's quiet room sound, a stretch of one of your clips' own sound repeated " +

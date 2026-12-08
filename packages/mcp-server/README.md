@@ -22,8 +22,8 @@ serve the same tools.
 ### Hosted server, no key
 
 Add the URL to your client. On first use the client opens a browser, you sign
-in to Clipwright and approve the app. **Claude Code and the device-code flow
-below were verified live on 2026-10-18;** the other commands come from each
+in to Clipwright and approve the app. **Claude Code with `--transport http` and
+the device-code flow below were verified live on 2026-10-18;** the other commands come from each
 client's own documentation and have not been tried with Clipwright yet, except
 ChatGPT: ChatGPT on the web was checked live on 2026-11-20 with free quotes, a
 paid trend search and paid reference breakdowns; adding the server, sign-in and creating the plugin were not
@@ -31,6 +31,11 @@ tested, and neither was the phone app.
 
 - **Claude Code** (verified live): `claude mcp add --transport http clipwright https://mcp.clipwright.io/mcp`,
   then run `/mcp` in a session and sign in.
+- **Claude Code, as a claude.ai connector** (from the client's docs):
+  `claude mcp add --web clipwright https://mcp.clipwright.io/mcp`, then connect it
+  on claude.ai. It then works in claude.ai, Claude Desktop and Claude Code (in a
+  session already open, run `/reload-plugins`).
+  Needs a paid Claude plan; on Team or Enterprise, your organization adds it first.
 - **Claude.ai and Claude Desktop:** Customize → Connectors → + Add → Add custom
   connector, paste the URL, press Add and sign in. In a chat, turn it on from
   + → Connectors.

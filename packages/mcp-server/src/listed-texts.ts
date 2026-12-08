@@ -209,7 +209,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     "a revision. Strict, at most 256000 JSON bytes; keep accepted narration exact. After a lost save answer, read the saved document; " +
     "never auto-approve or buy.",
   brand_kit: `Free. ${thirdPartyData("a site")} ` + "Alone: the saved kit, styles, looks and faces. A field saves its value; \"\", {} or [] clears. " +
-    "rules, avoid: up to 10 each; save only words the user said in this chat, after showing the exact items.",
+    "rules, avoid: up to 10 each; save only words the user said in this chat, after showing the exact items. presenter: the hero a " +
+    "saved brand's ads keep; the first finished ad fills an empty one, the first finished split ad its narrator.",
   extract_brand: `Free. ${thirdPartyData("the site or reel")} ` + "A site's colours, fonts, logo, corners and name as a proposed design, voice, brand_name, prompt_block; " +
     "its words as trend niches. " +
     "logo_url: create_asset it for design.logo_asset_id. analysis_id: a style from a reference video's analysis.",

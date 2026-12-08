@@ -13,6 +13,7 @@ export const VARIETY_AXES = {
     hero: ["a woman in her 20s or 30s, voice narrator_en_kind_girl", "a woman in her 40s or 50s, voice narrator_en_wise_lady",
       "a man in his 20s or 30s, voice narrator_en_brisk_man", "a man in his 40s or 50s, voice narrator_en_brisk_man",
       "a man in his 60s or older, voice narrator_en_storyteller"],
+    voice_layout: ["on_camera", "split", "narrator"],
     light: ["warm window light from the side", "soft overcast daylight", "bright daylight", "low late-afternoon sun", "a clean studio key"],
     caption_style: ["outline", "banner", "badge"],
     caption_emphasis: ["the spoken word boxed", "2 to 4 words, no box"],
@@ -38,12 +39,16 @@ export function varietyOrder(seed: string, axis: string, options: readonly strin
 
 export const BRAND_KEPT_AXES: Readonly<Partial<Record<VarietyGuide, readonly string[]>>> = { ad: ["hero"] };
 
+export const heroEntry = (hero: { person: string; voice: string }): string => `${hero.person}, voice ${hero.voice}`;
+
 export function varietyMenus(guide: VarietyGuide, seed: string, used: Readonly<Record<string, readonly string[]>> = {},
-  brandSeed?: string): GuideVariety["menus"] {
+  brandSeed?: string, keptHero?: string): GuideVariety["menus"] {
   const kept = brandSeed === undefined ? [] : BRAND_KEPT_AXES[guide] ?? [];
-  return Object.entries(VARIETY_AXES[guide] as Readonly<Record<string, readonly string[]>>)
-    .map(([axis, options]) => brandSeed !== undefined && kept.includes(axis) ? { axis, order: varietyOrder(brandSeed, axis, options), kept: true as const }
-      : { axis, order: varietyOrder(seed, axis, options, used[axis] ?? []) });
+  return Object.entries(VARIETY_AXES[guide] as Readonly<Record<string, readonly string[]>>).map(([axis, options]) => {
+    if (brandSeed === undefined || !kept.includes(axis)) return { axis, order: varietyOrder(seed, axis, options, used[axis] ?? []) };
+    const order = varietyOrder(brandSeed, axis, options);
+    return { axis, order: axis === "hero" && keptHero ? [keptHero, ...order.filter(entry => entry !== keptHero)] : order, kept: true as const };
+  });
 }
 
 export function hookShapeOf(shot: string | null | undefined): string | null {
@@ -54,7 +59,7 @@ export function hookShapeOf(shot: string | null | undefined): string | null {
 
 export const guideVariety = z.strictObject({
   menus: z.array(z.strictObject({
-    axis: z.string().min(1).describe("The menu: hook_shape, hero (a hero and the voice pinned to it), light, caption_style, " +
+    axis: z.string().min(1).describe("The menu: hook_shape, hero (a hero and the voice pinned to it), voice_layout, light, caption_style, " +
       "caption_emphasis or look"),
     order: z.array(z.string().min(1)).min(1).describe("Its entries in the order to try them for this video"),
     kept: z.literal(true).optional().describe("The saved brand's own: the same in every video, its pick tagged [default]; another only when the user asks"),

@@ -18,6 +18,31 @@ listed under.
 
 ## [Unreleased]
 
+## [0.96.0] - 2026-12-08
+
+### Added
+
+- *Server-side:* your agent can name the person who presents your ads. Once the first ad with that person is
+  finished, your brand keeps them for the next ads, and you can replace or clear them at any time.
+- *Server-side:* ads where the presenter holds or wears the product now vary who speaks: the person on camera, a
+  voice off screen, or a mix of both.
+- *Server-side:* your agent can see which finished edits used each shot of an ad.
+- *Dashboard:* the Quickstart page shows how to add Clipwright from Claude Code to your claude.ai account as a
+  connector. This needs a paid Claude plan.
+- The setup guides in the packages list the same step.
+
+### Changed
+
+- *Server-side:* presenter videos now end right after the last word, so a video that loops in a feed has no
+  frozen moment before it starts again.
+- *Server-side:* the ad guide now says to end on motion and sound, so ads loop cleanly. A request to hold the last
+  frame of an edit is refused before anything is charged, and the price check points out an ending that is still
+  or goes silent early.
+- *Server-side:* your agent is told to keep the presenter's clothes the same in close-ups of their hands, and a
+  clip check warns when the clothes changed.
+- *Server-side:* when every row of captions would cover a face, the caption check suggests aligning them to the
+  left.
+
 ## [0.95.0] - 2026-12-07
 
 ### Added

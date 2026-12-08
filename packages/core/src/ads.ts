@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { adHero, storedAdHero } from "./ad-hero.js";
 import { adId, adSlotId } from "./ad-ids.js";
 import { assetId } from "./asset-identity.js";
 import { diyBlocked, diyNext } from "./diy-next.js";
@@ -17,13 +18,21 @@ export const DIY_MAX_SLOTS: Readonly<Record<DiyRecordKind, number>> = { ad: FILM
 export const AD_MAX_SLOTS = DIY_MAX_SLOTS.ad;
 export const AD_RECORDS_PER_DAY = 50;
 
+export const AD_VOICE_LAYOUTS = ["on_camera", "split", "narrator"] as const;
+export { AD_HERO_SOURCES, adHero, storedAdHero, type AdHero } from "./ad-hero.js";
+
 export const adBrief = z.strictObject({
   product: z.string().trim().min(1).max(200).describe("The product the ad sells, as the buyer knows it"),
   audience: z.string().trim().min(1).max(300).optional().describe("Who the ad speaks to, and whom they trust on screen"),
   message: z.string().trim().min(1).max(500).optional().describe("The one benefit the ad leads with, and the objection it answers"),
   notes: z.string().trim().min(1).max(2000).optional().describe("Anything else the ad must keep: facts from the product page, the reference it follows"),
+  hero: adHero.optional().describe("The hero and voice locked for this ad"),
+  voice_layout: z.enum(AD_VOICE_LAYOUTS).optional().describe("The voice layout locked for this ad"),
 });
 export type AdBrief = z.infer<typeof adBrief>;
+
+export const storedAdBrief = z.object({ ...adBrief.shape, hero: storedAdHero.optional().catch(undefined),
+  voice_layout: z.enum(AD_VOICE_LAYOUTS).optional().catch(undefined) });
 
 export const adSlot = z.strictObject({
   id: adSlotId,
@@ -41,7 +50,7 @@ export const createAdInput = z.strictObject({ brief: adBrief, slots });
 export type CreateAdInput = z.infer<typeof createAdInput>;
 
 export const updateAdInput = z.strictObject({
-  brief: adBrief.optional().describe("Replaces the brief"),
+  brief: adBrief.optional().describe("Replaces the brief; a recorded hero and voice layout stay unless sent"),
   slots: slots.optional().describe("Replaces the shot list; a slot that already has a checked take stays in it"),
 }).refine(change => change.brief !== undefined || change.slots !== undefined, "send brief, slots or both");
 export type UpdateAdInput = z.infer<typeof updateAdInput>;
@@ -67,7 +76,8 @@ export const adRecord = z.strictObject({
   ad_id: adId,
   brief: adBrief,
   guide_version: z.string(),
-  slots: z.array(z.strictObject({ id: adSlotId, shot: z.string(), people_only: z.boolean(), state: z.enum(AD_SLOT_STATES), takes: z.array(adTake) })),
+  slots: z.array(z.strictObject({ id: adSlotId, shot: z.string(), people_only: z.boolean(), state: z.enum(AD_SLOT_STATES), takes: z.array(adTake),
+    edits: z.array(runId).describe("The render_edit runs that delivered a cut with a take in this slot, checked or not") })),
   edits: z.array(z.strictObject({ run_id: runId, state: z.string(), credits_charged: z.number().int().nonnegative().nullable(), created_at: z.string() })),
   next: diyNext.nullable(),
   blocked: diyBlocked.nullable(),

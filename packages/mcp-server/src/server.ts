@@ -1124,14 +1124,16 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       "into every picture and clip prompt): the ones to save; \"\" or {} clears one. The guides serve them as brand. " +
       "rules and avoid (what no video may have): up to 10 items {text, area: script, picture, sound or edit} each. Save only words the " +
       "user said in this conversation, after showing them the exact items. Each list replaces the saved one; [] clears it. The guides' " +
-      "workflow serves them as brand_rules.",
+      "workflow serves them as brand_rules. presenter {person, voice, source, narrator}: the hero a saved brand's ads keep; the first " +
+      "finished ad fills an empty one, the first finished split ad its narrator; {} clears it.",
     inputSchema: { design: mcpDesign.optional(), voice: mcpScriptVoice.optional(),
       style: z.object({ name: z.string(), design: mcpDesign, habits: z.record(z.string(), z.unknown()).optional(),
         source_analysis_id: z.string().optional() }).strict().optional(),
       brand_name: z.string().optional(), look: z.record(z.string(), z.unknown()).optional(),
-      prompt_block: z.string().optional(), rules: mcpRuleList.optional(), avoid: mcpRuleList.optional() },
-  }, async ({ design, voice, style, brand_name, look, prompt_block, rules, avoid }) => withFailureReport(async () => {
-    const parts = { design, voice, brand_name, look, prompt_block, rules, avoid };
+      prompt_block: z.string().optional(), rules: mcpRuleList.optional(), avoid: mcpRuleList.optional(),
+      presenter: z.record(z.string(), z.unknown()).optional() },
+  }, async ({ design, voice, style, brand_name, look, prompt_block, rules, avoid, presenter }) => withFailureReport(async () => {
+    const parts = { design, voice, brand_name, look, prompt_block, rules, avoid, presenter };
     if (style !== undefined) {
       if (Object.values(parts).some(part => part !== undefined)) {
         return { content: [{ type: "text", text: "Save a style alone: send style without the kit's other fields." }], isError: true };
@@ -1148,6 +1150,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       ...(prompt_block === undefined ? {} : { prompt_block: prompt_block === "" ? null : prompt_block }),
       ...(rules === undefined ? {} : { rules: rules as BrandKitInput["rules"] }),
       ...(avoid === undefined ? {} : { avoid: avoid as BrandKitInput["avoid"] }),
+      ...(presenter === undefined ? {} : { presenter: empty(presenter) ? null : presenter as unknown as BrandKitInput["presenter"] }),
     };
     return { content: [{ type: "text", text: JSON.stringify(await client.saveBrandKit(kit)) }] };
   }));

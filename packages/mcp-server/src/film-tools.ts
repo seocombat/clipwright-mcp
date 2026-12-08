@@ -67,7 +67,7 @@ export const UPDATE_AD_DESCRIPTION = "Free. Replaces the record's brief, its slo
   "every slot you keep. Mistakes to avoid: dropping a slot that has checked takes (refused; reword it instead); a new record when the shot " +
   "list grows.";
 export const GET_AD_DESCRIPTION = "Free. The ad record: each slot's state (no_take, checking, failed, passed), read from its check_take " +
-  "verdicts only, its checked takes with every verdict, the edits, and next: the edit with each slot's latest take that passed on its longest " +
+  "verdicts, its checked takes with every verdict, each slot's edits (the delivered cuts that used it), the record's edits, and next: the edit with each slot's latest take that passed on its longest " +
   "clean window, and the slots still to fill with takes you judged on take_frames. passed: own footage, or the latest verdict on the take's " +
   "file passed. The check is optional: render_edit cuts any take and says a verdict in warnings. " +
   "Mistakes to avoid: guessing windows when next already has them.";

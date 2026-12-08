@@ -71,6 +71,11 @@ you run yourself.
      session, picks `clipwright` and signs in; the browser asks them to approve
      the app. A `clipwright` server that is already registered and failing is
      removed first: `claude mcp remove clipwright`.
+     To add it to the user's claude.ai account as a connector instead:
+     `claude mcp add --web clipwright https://mcp.clipwright.io/mcp`; the user
+     connects it on claude.ai, then runs `/reload-plugins`. It then works in
+     Claude Code, claude.ai and Claude Desktop. Needs a paid Claude plan; on Team
+     or Enterprise, the organization adds it first.
    - **Claude.ai or Claude Desktop:** Customize → Connectors → Add custom
      connector, paste `https://mcp.clipwright.io/mcp`, connect and sign in.
    - **ChatGPT, on the web:** https://chatgpt.com/plugins → the plus button →
@@ -135,6 +140,7 @@ use the client opens a browser; the account holder signs in and approves the app
 | Client | How to add | Checked |
 |---|---|---|
 | Claude Code | `claude mcp add --transport http clipwright https://mcp.clipwright.io/mcp`, then `/mcp` in a session to sign in | verified live 2026-10-18 |
+| Claude Code, as a claude.ai connector | `claude mcp add --web clipwright https://mcp.clipwright.io/mcp`, then connect it on claude.ai; it then works in Claude Code, claude.ai and Claude Desktop. Paid plan; on Team or Enterprise, the organization adds it first | from the client's docs |
 | Claude.ai, Claude Desktop | Customize → Connectors → Add custom connector, paste the URL | from the client's docs |
 | ChatGPT | on the web: chatgpt.com/plugins → + → Add custom MCP server, the URL, OAuth → Create as a plugin, then install it | from the client's docs, 2026-11-09 |
 | Cursor | `~/.cursor/mcp.json`: `{"mcpServers": {"clipwright": {"url": "https://mcp.clipwright.io/mcp"}}}` | from the client's docs |

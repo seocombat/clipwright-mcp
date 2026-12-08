@@ -113,8 +113,8 @@ export const MCP_UGC_DESCRIPTIONS = {
   visible_ai_label: "Not available right now: a request that sets it is refused.",
   layout_windows: "Text-anchored presenter reframings: split (9:16 only) or card; no overlap with each other or an insert; needs what " +
     "inserts need. A covered or blurred presenter is billed as face time.",
-  end_hold_s: "Seconds the last frame holds after the last word, the presenter frozen and every layer kept; production seconds. Needs " +
-    "script and long-form qualification. Default 0.5 with shots, or with templates or scenes beside inserts, overlays, windows or framing.",
+  end_hold_s: "An explicit end hold: seconds the last frame holds after the last word, the presenter frozen and every layer kept; " +
+    "production seconds. Needs script and long-form qualification. Without it the video ends right after the last word.",
   edit_sounds: "A short sound on every cut (insert, full-frame template, layout window, framing). Needs one of them; template_sounds.edit " +
     "picks it (list_template_sounds). Price unchanged.",
 } as const;

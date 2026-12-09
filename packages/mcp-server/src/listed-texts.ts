@@ -128,7 +128,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     "shot: the clip as framing, subject, beats of 1 to 5 seconds, camera, light and continuity, each written as what the frame shows " +
     "(describe_tool quote_video says how). A reference is " +
     `as quote_image states it. A first_frame or references can wait for the run: the price is the same, and warnings say what is ` +
-    `not checked yet. A generation that fails is charged nothing. ${CLOSED_GENERATIONS}`,
+    `not checked yet. A voice_run_id is read here too: a duration_s under its line plus the lead, rounded up, is refused. A ` +
+    `generation that fails is charged nothing. ${CLOSED_GENERATIONS}`,
   quote_upscale: "Price an upscale without spending credits: a draft clip to 720p, a picture doubled. A failed one costs nothing.",
   upscale: "Upscale a delivered clip (a 480p draft) or picture: a new run, charged once delivered; a failed one costs nothing. Check " +
     "the draft with free take_frames first: flaws stay. An identical request returns its run; attempt 2 starts another.",
@@ -139,7 +140,9 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     `profile_unavailable, source_failed, enqueue_failed). ${thirdPartyData("the creator's account")} untrusted_content lists those fields. wait_seconds (at most 50) holds ` +
     "the answer. Free.",
   generate_video: "Generate one clip from a prompt or a shot. A new run, charged unit_credits per second of duration_s once " +
-    `delivered. Modes: text; first_frame (the requested format within 2%); reference (1 to 4). Poll get_run. ${GENERATION_RULES}`,
+    `delivered. Modes: text; first_frame (the requested format within 2%); reference (1 to 4). On a model listed voice: true, ` +
+    "voice_run_id has the person speak a delivered make_voice line in reference mode with audio: true: one make_voice line per " +
+    `clip, one speaker. Poll get_run. ${GENERATION_RULES}`,
   delete_creator_profile: "Delete a creator profile and what it read, at once; profiling the link again is paid. The charge " +
     "stays; nothing is refunded. Refused with run_not_finished or deletion_held (ask support). Free.",
   generate_image: "Generate one image from a prompt, a new run, charged the quoted credits once delivered; its run_id can be a " +
@@ -204,7 +207,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   delete_actor: "Delete a personal actor; videos made with it stay. Refused while an unfinished run uses it; catalog actors are " +
     "not deletable.",
   list_generation_models: "Models of generate_image and generate_video with modes, formats, durations and unit_credits: " +
-    "credits per image, or per second of a clip. Any combination not listed is refused with unsupported_combination before any charge. Free.",
+    "credits per image, or per second of a clip; voice: true marks a clip model that speaks a make_voice line. Any combination " +
+    "not listed is refused with unsupported_combination before any charge. Free.",
   prepare_workflow_plan: `Free; starts no run. ${thirdPartyData("a reference reel")} The complete document:` + " omit plan_id and base_version to create, supply both to save " +
     "a revision. Strict, at most 256000 JSON bytes; keep accepted narration exact. After a lost save answer, read the saved document; " +
     "never auto-approve or buy.",

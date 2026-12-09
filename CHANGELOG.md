@@ -18,6 +18,24 @@ listed under.
 
 ## [Unreleased]
 
+## [0.97.0] - 2026-12-09
+
+### Added
+
+- *Server-side:* your agent can make clips with HappyWan, a video model that adds its own sound, at 480p and
+  720p. It costs 13 credits a second at 480p and 25 at 720p.
+- *Server-side:* the person in a HappyWan clip can say a voice line you made earlier in Clipwright. We check the
+  words when the clip is ready. If the person does not say your line, the clip fails and you pay nothing. If the
+  check cannot run, you get the clip and pay for it as usual, with a note asking you to listen to it first. An
+  account can make up to five clips with a voice line at once. After three clips in 24 hours fail because the
+  person did not say the line, new clips with a voice line pause until 24 hours after the first of those three;
+  clips without a voice line are not affected.
+
+### Changed
+
+- *Server-side:* Kling 3.0, Kling 4.0 and Kling 4.0 Flash at 720p now cost 21, 39 and 23 credits a second, up
+  from 19, 36 and 22. Kling 4.0 at 1080p stays at 53. Clips already started keep their old price.
+
 ## [0.96.0] - 2026-12-08
 
 ### Added

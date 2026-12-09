@@ -15,8 +15,8 @@ export const GENERATE_VIDEO_RUN_PATH = "/v1/skills/generate_video/run";
 
 export const GENERATION_IMAGE_MODELS = ["seedream-5.0-flash", "seedream-5.5", "flare", "gemini-3-pro-image", "gemini-nano-banana-2.1"] as const;
 export const GENERATION_VIDEO_MODELS = [
-  "seedance-2.0", "seedance-2.0-mini", "seedance-2.0-fast", "seedance-2.5", "seedance-2.5-flash", "kling-3.0", "kling-4.0", "kling-4.0-flash",
-  "gemini-omni-flash-1.1", "gemini-omni-flash-1.2",
+  "seedance-2.0", "seedance-2.0-mini", "seedance-2.0-fast", "seedance-2.5", "seedance-2.5-flash", "happywan", "kling-3.0", "kling-4.0",
+  "kling-4.0-flash", "gemini-omni-flash-1.1", "gemini-omni-flash-1.2",
 ] as const;
 export type GenerationImageModel = (typeof GENERATION_IMAGE_MODELS)[number];
 export type GenerationVideoModel = (typeof GENERATION_VIDEO_MODELS)[number];
@@ -79,7 +79,20 @@ export interface GenerationVideoCapability {
   last_frame?: false;
   last_frame_max_s?: number;
   audio?: true;
+  voice?: true;
   rows: readonly GenerationVideoRow[];
+}
+
+export const GENERATION_VOICE_LINE_MIN_SEC = 2;
+export const GENERATION_VOICE_LEAD_SEC = 0.3;
+export const GENERATION_VOICE_TAIL_WARN_SEC = 1.3;
+
+export function generationVoiceLineMaxSec(capability: Pick<GenerationVideoCapability, "duration_s">): number {
+  return Math.round((capability.duration_s.max - GENERATION_VOICE_LEAD_SEC) * 10) / 10;
+}
+
+export function generationVoiceMinDuration(lineSec: number): number {
+  return Math.ceil(lineSec + GENERATION_VOICE_LEAD_SEC - 1e-9);
 }
 
 type GenerationCapabilities = {
@@ -190,19 +203,30 @@ export const GENERATION_CAPABILITIES: GenerationCapabilities = deepFreeze({
     rows: [...referenceVertical(video("480p", 480, 854, 17, H264, { vertical: true, horizontal: true })),
       ...referenceVertical(video("720p", 720, 1280, 38, H264, { vertical: true, horizontal: true }))],
   },
+  happywan: {
+    kind: "video",
+    fps: GENERATION_VIDEO_FPS,
+    modes: { text: true, first_frame: true, reference: true },
+    duration_s: { min: 4, max: 15 },
+    last_frame: false,
+    audio: true,
+    voice: true,
+    rows: [...referenceVertical(video("480p", 480, 854, 13, H264, { vertical: true, horizontal: true })),
+      ...referenceVertical(video("720p", 720, 1280, 25, H264, { vertical: true, horizontal: true }))],
+  },
   "kling-3.0": {
     kind: "video",
     fps: GENERATION_VIDEO_FPS,
     modes: { text: true, first_frame: true, reference: true },
     duration_s: { min: 3, max: 15 },
-    rows: referenceVertical(video("720p", 720, 1280, 19, H264, { vertical: true, horizontal: true })),
+    rows: referenceVertical(video("720p", 720, 1280, 21, H264, { vertical: true, horizontal: true })),
   },
   "kling-4.0": {
     kind: "video",
     fps: GENERATION_VIDEO_FPS,
     modes: { text: true, first_frame: true, reference: true },
     duration_s: { min: 3, max: 30 },
-    rows: [...referenceVertical(video("720p", 720, 1280, 36, H264, { vertical: true, horizontal: true })),
+    rows: [...referenceVertical(video("720p", 720, 1280, 39, H264, { vertical: true, horizontal: true })),
       ...video("1080p", 1080, 1920, 53, H264, { vertical: true, horizontal: true })],
   },
   "kling-4.0-flash": {
@@ -211,7 +235,7 @@ export const GENERATION_CAPABILITIES: GenerationCapabilities = deepFreeze({
     modes: { text: true, first_frame: true, reference: true },
     duration_s: { min: 3, max: 20 },
     last_frame: false,
-    rows: referenceVertical(video("720p", 720, 1280, 22, H264, { vertical: true, horizontal: true })),
+    rows: referenceVertical(video("720p", 720, 1280, 23, H264, { vertical: true, horizontal: true })),
   },
   "gemini-omni-flash-1.1": {
     kind: "video",
@@ -290,6 +314,12 @@ const SHOT_DESCRIPTION = "The clip as a shot, in place of prompt: framing, subje
 
 const AUDIO_DESCRIPTION = "Keep the model's own sound (words in prompt spoken, effects): models listed audio: true, same price. Else silent.";
 
+const VOICE_DESCRIPTION = `A delivered make_voice run of this account: the person in the clip speaks it. One make_voice line per clip, one ` +
+  `speaker, ${GENERATION_VOICE_LINE_MIN_SEC} seconds up to the model's longest clip less ${GENERATION_VOICE_LEAD_SEC}. Models listed ` +
+  `voice: true, reference mode, audio: true; duration_s at least the line plus ${GENERATION_VOICE_LEAD_SEC} s, rounded up. Same price. ` +
+  "The words are checked when the clip is delivered: a clip that does not say the line fails at no charge. If the check cannot " +
+  "run, the clip is delivered and charged, with a note to listen to it first.";
+
 const videoRequestFields = z.strictObject({
   prompt: prompt.optional().describe("What the clip shows, in your words; or pass shot instead."),
   shot: generationShot.optional().describe(SHOT_DESCRIPTION),
@@ -304,6 +334,7 @@ const videoRequestFields = z.strictObject({
   references: z.array(generationReference).min(1).max(GENERATION_MAX_REFERENCES).optional(),
   camera: z.enum(GENERATION_CAMERAS).optional().describe(GENERATION_CAMERA_DESCRIPTION),
   audio: z.boolean().optional().describe(AUDIO_DESCRIPTION),
+  voice_run_id: runId.optional().describe(VOICE_DESCRIPTION),
   max_credits: maxCreditsField,
 });
 
@@ -311,6 +342,11 @@ function videoRequestIssues(request: z.infer<typeof videoRequestFields>, context
   const issue = (path: string, message: string) => context.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
   const capability = GENERATION_CAPABILITIES[request.model];
   if (request.audio === true && capability.audio !== true) issue("audio", `${request.model} makes no sound`);
+  if (request.voice_run_id !== undefined) {
+    if (capability.voice !== true) issue("voice_run_id", `${request.model} takes no voice: one make_voice line per clip goes to models listed voice: true`);
+    else if (request.mode !== "reference") issue("voice_run_id", "voice_run_id is only accepted in reference mode");
+    else if (request.audio !== true) issue("voice_run_id", "voice_run_id needs audio: true, the clip's sound carries the voice");
+  }
   const { min, max } = capability.duration_s;
   if (request.duration_s < min || request.duration_s > max) {
     issue("duration_s", `${request.model} takes ${min} to ${max} seconds`);
@@ -367,6 +403,7 @@ export function findCapabilityRow(request: GenerationRequest): GenerationMatch |
     const { min, max } = capability.duration_s;
     if (!capability.modes[request.mode] || request.duration_s < min || request.duration_s > max) return null;
     if (request.audio === true && capability.audio !== true) return null;
+    if (request.voice_run_id !== undefined && (capability.voice !== true || request.mode !== "reference" || request.audio !== true)) return null;
     if (request.last_frame !== undefined && capability.last_frame === false) return null;
     if (request.last_frame !== undefined && request.duration_s > (capability.last_frame_max_s ?? max)) return null;
     if (capability.duration_values && !capability.duration_values.includes(request.duration_s)) return null;
@@ -429,6 +466,8 @@ const listedModel = z.strictObject({
   min_references: z.number().int().positive().optional()
     .describe("Present on a picture model that only cleans up pictures it is given: the fewest references a request takes."),
   audio: z.literal(true).optional().describe("Present on a clip model that keeps its own sound on audio: true, at the same price."),
+  voice: z.literal(true).optional().describe("Present on a clip model that speaks one make_voice line per clip (voice_run_id) in " +
+    "reference mode with audio: true, at the same price; the words are checked when the clip is delivered."),
   rows: z.array(listedRow).min(1),
 });
 
@@ -458,6 +497,7 @@ export function listGenerationModels(options: { audio?: boolean } = {}): ListedG
       duration_s: { ...capability.duration_s },
       ...(capability.duration_values ? { duration_values: [...capability.duration_values] } : {}),
       max_references: modes.includes("reference") ? GENERATION_MAX_REFERENCES : 0,
-      ...(options.audio === true && capability.audio === true ? { audio: true as const } : {}), rows }];
+      ...(options.audio === true && capability.audio === true ? { audio: true as const } : {}),
+      ...(options.audio === true && capability.voice === true && modes.includes("reference") ? { voice: true as const } : {}), rows }];
   });
 }

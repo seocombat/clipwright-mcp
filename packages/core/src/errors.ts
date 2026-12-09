@@ -479,6 +479,8 @@ const BARE_ERROR_CODES = [
   "url_fetch_refused",
   "url_import_disabled",
   "voice_busy",
+  "voice_clips_busy",
+  "voice_clips_paused",
 ] as const;
 
 export type BareApiErrorCode = (typeof BARE_ERROR_CODES)[number];

@@ -2,6 +2,9 @@
   "shortfall": {
     "fi": {
       "female": 2
+    },
+    "no": {
+      "female": 1
     }
   },
   "voices": [
@@ -4538,6 +4541,7 @@
       "notice_period_days": 730,
       "featured": false,
       "rank": 7,
+      "retired_at": "2026-12-06T00:00:00.000Z",
       "refreshed_at": "2026-11-09T10:23:38.935Z"
     },
     {

@@ -8,6 +8,8 @@ export const PUBLIC_SITE_BASE_URL = "https://clipwright.io";
 
 export const PUBLIC_MCP_URL = "https://mcp.clipwright.io/mcp";
 
+export const PUBLIC_CHATGPT_MCP_URL = "https://chatgpt.clipwright.io/mcp";
+
 export const MCP_SERVER_TITLE = "Clipwright.io";
 export const MCP_SERVER_ICONS = [
   { src: `${PUBLIC_SITE_BASE_URL}/brand/clipwright-512.png`, mimeType: "image/png", sizes: ["512x512"] },

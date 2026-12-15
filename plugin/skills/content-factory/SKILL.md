@@ -78,7 +78,7 @@ stop until they're done:
 - **Claude on the web or in Claude Desktop:** Customize → Connectors → Add
   custom connector → `https://mcp.clipwright.io/mcp`, then sign in.
 - **ChatGPT:** chatgpt.com/plugins → Add → Add custom MCP server →
-  `https://mcp.clipwright.io/mcp`, then sign in.
+  `https://chatgpt.clipwright.io/mcp`, then sign in.
 
 Then ask the user to start a new chat (or restart the app they run you in)
 and say "make my first video" again. In ChatGPT, where these instructions were

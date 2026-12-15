@@ -18,6 +18,30 @@ listed under.
 
 ## [Unreleased]
 
+## [0.98.0] - 2026-12-15
+
+### Added
+
+- *Server-side:* in ChatGPT, Clipwright can now start paid steps, such as presenter videos and images, not only quote
+  them. Connect it at https://chatgpt.clipwright.io/mcp, and confirm each paid step in the card ChatGPT shows. Claude,
+  Cursor and other agents keep using https://mcp.clipwright.io/mcp.
+- *Server-side:* if you sign up and have not connected an agent a day later, we send you one email with the steps to
+  connect it.
+
+### Changed
+
+- *Dashboard:* sign-up asks for your password once.
+- *Dashboard:* the plan or pack you choose on the Pricing page is already picked when you reach Billing, also when you
+  sign up first.
+- *Dashboard:* plan and pack cards on the Pricing page show the price and credits only, without a count of videos.
+  Billing no longer converts your credits into seconds of presenter video.
+
+### Fixed
+
+- *Server-side:* when the voice service is briefly busy, a voice step tries again a few times before the run fails.
+- *Server-side:* the hosted MCP server works again with agents that use the newest version of MCP, ChatGPT included.
+  Before, some of them could connect but then saw every request refused.
+
 ## [0.97.0] - 2026-12-09
 
 ### Added

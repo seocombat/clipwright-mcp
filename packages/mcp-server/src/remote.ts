@@ -1,5 +1,5 @@
 import { Client } from "@modelcontextprotocol/client";
-import { CLIENT_INFO_META_KEY, createMcpHandler, InMemoryTransport, isLegacyRequest, JSONRPC_VERSION, PROTOCOL_VERSION_META_KEY,
+import { CLIENT_CAPABILITIES_META_KEY, CLIENT_INFO_META_KEY, createMcpHandler, InMemoryTransport, isLegacyRequest, JSONRPC_VERSION, PROTOCOL_VERSION_META_KEY,
   ProtocolErrorCode, type Tool, WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";
 import { ClipwrightClient } from "@clipwright/sdk";
 
@@ -55,7 +55,9 @@ export async function handleRemoteRequest(client: ClipwrightClient, request: Req
 
 export const MODERN_CLIENT_NAME = /^[a-z0-9][a-z0-9.-]{0,39}$/;
 
-export interface ModernRequest { client: string | undefined; protocolVersion: string }
+const MODERN_REVISION = "2026-07-28";
+
+export interface ModernRequest { client: string | undefined; protocolVersion: string; served: boolean }
 
 export async function modernRequestOf(request: Request, parsedBody: unknown): Promise<ModernRequest | undefined> {
   const message = parsedBody as { method?: unknown; params?: { _meta?: Record<string, unknown> } } | null | undefined;
@@ -63,8 +65,48 @@ export async function modernRequestOf(request: Request, parsedBody: unknown): Pr
   if (await isLegacyRequest(request, parsedBody)) return undefined;
   const meta = message.params?._meta;
   const info = meta?.[CLIENT_INFO_META_KEY] as { name?: unknown } | undefined;
-  const claimed = meta?.[PROTOCOL_VERSION_META_KEY] ?? request.headers.get("mcp-protocol-version");
-  return { client: typeof info?.name === "string" ? info.name : undefined, protocolVersion: typeof claimed === "string" ? claimed : "unknown" };
+  const inBody = meta?.[PROTOCOL_VERSION_META_KEY], header = request.headers.get("mcp-protocol-version");
+  const claimed = inBody ?? header;
+  const agreed = inBody === undefined || header === null || inBody === header;
+  return { client: typeof info?.name === "string" ? info.name : undefined, protocolVersion: typeof claimed === "string" ? claimed : "unknown",
+    served: message.method !== "initialize" && claimed === MODERN_REVISION && agreed };
+}
+
+export type Completed = "version-header" | "method-header" | "name-header" | "meta-version" | "capabilities";
+const NAME_SOURCE: ReadonlyMap<string, string> = new Map([["tools/call", "name"], ["prompts/get", "name"], ["resources/read", "uri"],
+  ["tasks/get", "taskId"], ["tasks/update", "taskId"], ["tasks/cancel", "taskId"]]);
+const HEADER_SAFE = /^[\x21-\x7e](?:[\x20-\x7e]*[\x21-\x7e])?$/;
+export const nameHeader = (name: string): string =>
+  HEADER_SAFE.test(name) && !(name.startsWith("=?base64?") && name.endsWith("?=")) ? name : `=?base64?${Buffer.from(name, "utf8").toString("base64")}?=`;
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+export function completeModernRequest(sent: Headers, body: unknown): { headers: Headers; body: unknown; completed: Completed[] } {
+  const headers = new Headers(sent), completed: Completed[] = [];
+  const message = body as { id?: unknown; method: string; params?: unknown };
+  if (message.id === undefined) return { headers, body, completed };
+  const fill = (what: Completed, header: string, value: string | undefined): void => {
+    if (value === undefined || headers.has(header)) return;
+    headers.set(header, value);
+    completed.push(what);
+  };
+  const params = message.params === undefined ? {} : message.params;
+  const source = NAME_SOURCE.get(message.method), name = source === undefined || !isObject(params) ? undefined : params[source];
+  fill("version-header", "mcp-protocol-version", MODERN_REVISION);
+  fill("method-header", "mcp-method", HEADER_SAFE.test(message.method) ? message.method : undefined);
+  fill("name-header", "mcp-name", typeof name === "string" ? nameHeader(name) : undefined);
+  if (!isObject(params) || (params._meta !== undefined && !isObject(params._meta))) return { headers, body, completed };
+  const meta = { ...params._meta };
+  if (meta[PROTOCOL_VERSION_META_KEY] === undefined) {
+    meta[PROTOCOL_VERSION_META_KEY] = MODERN_REVISION;
+    completed.push("meta-version");
+  }
+  if (meta[CLIENT_CAPABILITIES_META_KEY] === undefined) {
+    meta[CLIENT_CAPABILITIES_META_KEY] = {};
+    completed.push("capabilities");
+  }
+  const info = meta[CLIENT_INFO_META_KEY];
+  if (!isObject(info) || typeof info.name !== "string" || typeof info.version !== "string") delete meta[CLIENT_INFO_META_KEY];
+  return { headers, body: { ...message, params: { ...params, _meta: meta } }, completed };
 }
 
 export const LISTENS_PER_ACCOUNT = 4;

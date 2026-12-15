@@ -77,6 +77,23 @@ export function durationPartsTariffFor(engine: "heygen" | "heygen_avatar6_turbo"
   return Object.freeze({ ...PARTS_DURATION_TARIFF, presenterEngine: engine });
 }
 
+export const PLAIN_VIDEO_PRESENTER = "heygen" satisfies ShortPresenterEngine;
+export interface PlainRates {
+  rate: number;
+  rateDefault: number;
+  minimum: number;
+}
+
+export function plainRates(tariff: DurationPartsTariff = PARTS_DURATION_TARIFF): PlainRates {
+  const turbo = tariff.presenterCreditsPerSecond.heygen_avatar6_turbo;
+  if (turbo === undefined) throw new RangeError("the tariff names no Avatar 6 Turbo presenter rate");
+  return {
+    rate: tariff.presenterCreditsPerSecond[PLAIN_VIDEO_PRESENTER] + tariff.productionCreditsPerSecond,
+    rateDefault: turbo + tariff.productionCreditsPerSecond,
+    minimum: tariff.minimumCredits,
+  };
+}
+
 export const partsLineSchema = z.object({
   label: z.string().min(1),
   unit: z.enum(["face_second", "second", "still", "track", "scene", "template"]),

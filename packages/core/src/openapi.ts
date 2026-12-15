@@ -29,6 +29,7 @@ import { feedbackRequest, feedbackResponse } from "./feedback.js";
 import { generateImageRequest, generateVideoRequest, generationModels, generationQuote, quoteVideoRequest } from "./generations.js";
 import { upscaleQuote, upscaleRequest } from "./upscale.js";
 import { pricesResponse } from "./prices.js";
+import { publicOfferResponse } from "./public-offer.js";
 import { PUBLIC_API_BASE_URL, PUBLIC_APP_BASE_URL } from "./public-endpoints.js";
 import { healthResponse, publicSkillsResponse } from "./public-responses.js";
 import { analysisQuoteResponse, analyzeReferenceRequest, referenceAnalysis, referenceAnalysisId, referenceAnalysisQuery } from "./reference-analysis.js";
@@ -153,6 +154,8 @@ export const OPENAPI_ROUTES: Readonly<Record<string, OpenApiRoute>> = {
     responses: { 200: named("PublicSkills", publicSkillsResponse) } },
   "GET /v1/public/prices": { exposure: "public", operationId: "listPrices", tag: "Catalogs", anonymous: true,
     responses: { 200: named("Prices", pricesResponse) } },
+  "GET /v1/public/offer": { exposure: "public", operationId: "getPublicOffer", tag: "Catalogs", anonymous: true,
+    responses: { 200: named("Offer", publicOfferResponse) } },
   "POST /v1/public/skills/make_faceless/quote": { exposure: "public", operationId: "quoteMakeFacelessWithoutKey", tag: "Skills", anonymous: true,
     refusals: KEYLESS_QUOTE_REFUSALS, body: named("MakeFacelessInput", serverFacelessInput),
     responses: { 200: named("FacelessQuote", facelessQuoteResponse) } },

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "clipwright",
-  "version": "0.97.0",
+  "version": "0.98.0",
   "description": "Make short videos and images from a script, an article, a product page or a reel you liked. Clipwright renders them on its servers and returns the file.",
   "author": { "name": "Clipwright", "email": "support@clipwright.io", "url": "https://clipwright.io" },
   "homepage": "https://clipwright.io/?ref=chatgpt-plugin",
@@ -34,10 +34,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Price an image",
-              "prompt": "How much would a product photo of a steel water bottle on a beach cost?",
-              "tools_triggered": "quote_image",
-              "expected_behavior": "Show the price in credits for the image and wait for a go-ahead before generating it."
+              "description": "Make an image",
+              "prompt": "Make an image of a steel water bottle on a beach at sunset.",
+              "tools_triggered": "quote_image, confirm_order, get_run",
+              "expected_behavior": "Show the image's price in a card. After the person confirms in the card, render the image and return a link to the file."
             },
             {
               "description": "Price a presenter video",
@@ -46,14 +46,14 @@
               "expected_behavior": "Show the price in credits for the presenter video and ask before starting the render."
             },
             {
-              "description": "List prices",
-              "prompt": "What do Clipwright's videos and images cost?",
-              "tools_triggered": "list_prices",
-              "expected_behavior": "List the prices in credits as the service reports them."
+              "description": "Show recent work",
+              "prompt": "Show the videos and images I made recently.",
+              "tools_triggered": "list_runs",
+              "expected_behavior": "List the account's recent runs with their status and a link to each finished file still stored."
             },
             {
               "description": "Browse voices",
-              "prompt": "Show me the voices I can use for a narrated video.",
+              "prompt": "Show me the voices I can use for a presenter video.",
               "tools_triggered": "list_voices",
               "expected_behavior": "List the available voices with their details."
             },

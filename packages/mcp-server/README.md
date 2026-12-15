@@ -40,8 +40,9 @@ tested, and neither was the phone app.
   connector, paste the URL, press Add and sign in. In a chat, turn it on from
   + → Connectors.
 - **ChatGPT**, on the web: chatgpt.com/plugins → + Add → Add custom
-  MCP server, paste the URL, choose OAuth, then Create as a plugin and install
-  it. In a chat, type `@` and pick it.
+  MCP server, paste `https://chatgpt.clipwright.io/mcp` (ChatGPT's own address,
+  where each paid step is confirmed in the card ChatGPT shows), choose OAuth,
+  then Create as a plugin and install it. In a chat, type `@` and pick it.
 - **Cursor:** in `~/.cursor/mcp.json`,
   `{"mcpServers": {"clipwright": {"url": "https://mcp.clipwright.io/mcp"}}}`.
 - **VS Code:** in `.mcp.json` at the workspace root,

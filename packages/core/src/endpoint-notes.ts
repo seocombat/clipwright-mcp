@@ -35,6 +35,9 @@ export const ENDPOINT_NOTES: Readonly<Record<string, string>> = {
   "GET /v1/public/skills": "Catalogue of skills and their input, without a key.",
   "GET /v1/public/prices":
     "The price of every action in credits: a fixed number per unit, or a formula where the price depends on the input; the quote gives the exact number. Free, without a key.",
+  "GET /v1/public/offer":
+    "The offer in one document: trial credits, credit packs, monthly plans, plain-video credits a second and the least a video costs, " +
+    "how long a video stays downloadable and the default frame, with the day these numbers last changed. Free, without a key.",
   "GET /v1/actors": "Actors saved on the account, with the id make_ugc takes.",
   "GET /v1/public/actor-previews/{actor_id}/{version}/{file}": "A library actor's picture as PNG, the link list_actors and quotes give. Answers without a key.",
   "GET /v1/actors/{id}/defaults": "Reads the saved actor's default policy for people in inserts.",

@@ -18,6 +18,7 @@ import { FILM_EDITS_PATH, FILM_EDITS_QUOTE_PATH, FILM_HEROES_PATH, FILM_HEROES_Q
 import { GENERATION_MODELS_PATH } from "./generations.js";
 import { UPSCALE_QUOTE_PATH, UPSCALE_RUN_PATH } from "./upscale.js";
 import { PRICES_PATH } from "./prices.js";
+import { PUBLIC_OFFER_PATH } from "./public-offer.js";
 import { REFERENCE_ANALYSES_PATH, REFERENCE_ANALYSIS_PATH, REFERENCE_ANALYSIS_QUOTE_PATH } from "./reference-analysis.js";
 import { RUN_MEDIA_PATH } from "./run-media.js";
 import { RUNS_PATH } from "./run-list.js";
@@ -77,6 +78,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
   { method: "POST", path: "/v1/skills/make_ugc/run", billed: true, onQuickstart: true, jsonBody: true, cabinet: false, mcp: true },
   { method: "GET", path: "/v1/public/skills", billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: false },
   { method: "GET", path: PRICES_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: false },
+  { method: "GET", path: PUBLIC_OFFER_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: false },
   ...Object.values(KEYLESS_QUOTE_PATHS).map((path): ApiEndpoint =>
     ({ method: "POST", path, billed: false, onQuickstart: false, jsonBody: true, cabinet: false, mcp: false })),
   { method: "GET", path: "/v1/actors", billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },

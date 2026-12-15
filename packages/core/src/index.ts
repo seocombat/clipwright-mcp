@@ -72,6 +72,7 @@ export * from "./endpoints.js";
 export * from "./endpoint-notes.js";
 export * from "./public-responses.js";
 export * from "./prices.js";
+export * from "./public-offer.js";
 export * from "./agent-rules.js";
 export * from "./feedback.js";
 export * from "./run-static-warnings.js";

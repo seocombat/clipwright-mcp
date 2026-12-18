@@ -18,6 +18,24 @@ listed under.
 
 ## [Unreleased]
 
+## [0.99.0] - 2026-12-18
+
+### Added
+
+- *Server-side:* a new account's first video can start from a free search of reels that are taking off in your niche.
+  Your agent recommends one reel and asks for your yes before each paid step: the breakdown, then the video.
+- *Dashboard:* a new account sees a first-video panel with ready prompts to paste into your agent.
+
+### Changed
+
+- *Server-side:* a breakdown of a reel from your own trend search is priced by the reel's length, as the search measured it.
+  The price you agree to is the most the breakdown can cost.
+
+### Fixed
+
+- *Dashboard:* the connect buttons at the bottom of the home page now return you to your agent's own connect steps after
+  sign-up, like the buttons at the top.
+
 ## [0.98.0] - 2026-12-15
 
 ### Added

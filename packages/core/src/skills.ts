@@ -307,15 +307,28 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
   `Start from what works. Only a topic, no product: ${facelessQuoteStep(modes.ownAgent)} first. ` +
   (modes.adGuide ? "For an ad, take steps 1 and 2 first, then follow get_ad_guide's workflow; if the user declines, go on with the ad. " : "") +
   "Given only a product, a link or a plain script, don't go " +
-  "straight to one talking-head make_ugc; lead this brief. 1. Ask the topic in a few words, run find_trends on it over the " +
-  "last 7 days and show 3 to 5 reels that took off, with views and x_median; if few fit or took off, " +
-  "try 2 or 3 other wordings of the topic, then a longer window. The user picks one or brings their own reel. 2. Break the " +
-  "pick down with analyze_reference. Before the script, decide whom this product's viewer trusts and where: the maker on the " +
+  "straight to one talking-head make_ugc; lead this brief. 1. Ask the topic in a few words and quote_trends it; at 0 credits run " +
+  "find_trends with max_credits: 0 at once, once a brief, else wait for a yes. Recommend one reel that took off, with views, " +
+  "x_median and why it fits; others on request. Ask before another wording or window. " +
+  "2. Pick by its audience and whether its mechanic carries to the product, not x_median alone; x_at_age and takeoff say how it grew; call " +
+  "it gaining now only when speed_now or accel is measured. In a narrow niche, ask to search the same problem in a nearby niche. With no " +
+  "strong fit, say so and go on without one. Never promise views, virality or sales. " +
+  "Break the pick down with analyze_reference after quote_analysis and the user's yes; for a first video, prefer a reel up to 60 s. " +
+  "Before the script, decide whom this product's viewer trusts and where: the maker on the " +
   "factory floor, a seller in a shop, an expert or installer at the customer's home, or a user at home. Argue it from the analysis " +
   "(x to the author, the questions in the comments, who speaks in the reference), show the choice and its reason to the user, " +
   "then pick the presenter, setting and the script's voice to match and pass it as audience. Write the script on the " +
   "reference's mechanic (hook, structure, pacing), never its words: the user's own, or yours from a few words of topic when the user has " +
   `none; with no product, ${facelessQuoteStep(modes.ownAgent)} on the topic instead. ` +
+  "Keep the mechanic visible: its hook in the first 2 s, its structure and pace, on-screen text and caption_emphasis with punch_in. " +
+  "Ask for 1 to 3 of the user's pictures (the product, the storefront, the site) or read them from the product page, and place them " +
+  "where the reference shows the product; scenes only for what the user has no picture of. The presenter " +
+  "speaks where the reference has a person talking; given pictures, never deliver a presenter-only video. Trial credits do not " +
+  "pay for generate_image or generate_video: build the first video from these layers, within the balance, showing each quote line. " +
+  "In plan_reference_remake pass each picture in assets as an asset_id (create_asset, with the rights confirmed) with media_type \"image\", its anchor " +
+  "the script's words it shows on; in a direct make_ugc, as inserts, each with its own id and media_type \"image\", with broll_policy \"anyone\", a plain script whose " +
+  "words their anchor quotes, and an asset_id or a public https media_url. With no picture, use scenes, captions " +
+  "and caption_emphasis instead, never a bare presenter. " +
   "3. Compile it with plan_reference_remake, passing the analysis_id (the analysis's next), not the profile, and show the script for approval. " +
   "A user who brings a reel and asks for a video like it starts at step 2. Turn the user's notes into a revised script " +
   "and compile it again with plan_id, base_version and review_notes; a note about a picture or graphic on a line goes in " +
@@ -324,7 +337,12 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
   "{sentence_end_s: 0.15, comma_s: 0.08} and offer a live shot of the actor on its hook (shots: acting, framed wide or full) with its price " +
   `from quote_ugc.${modes.adGuide ? AD_GUIDE_INSTRUCTION : ""} ` +
   "plan_reference_remake adds live shots where the reference presenter moves; show them on the quote, and drop them if the " +
-  `user declines. If the user declines the brief, go on as asked.${offer}\n\n` +
+  "user declines. After the first video, offer a Version B with another hook on the same analysis: plan_reference_remake with its " +
+  "analysis_id charges no second analysis; read the balance with get_account and quote it again. Follow the user's intent: this brief, " +
+  "one recommendation a step, is the default; a user who wants to choose sees 3 to 5 reels, the hooks and the script and picks; a user " +
+  "with their own script, reel or spec goes straight to that video's quote. When the intent is unclear or the task is an ad, " +
+  "recommend a video with a person in it over a faceless one; make a faceless one when the user asks for it. " +
+  `If the user declines the brief, go on as asked.${offer}\n\n` +
   "Compose the visuals from our catalogue, in a remake and in a direct video alike. Before you compile or quote, read list_moves " +
   "and pick moves by meaning: one for the hook, one for each line of proof (a number, a list, a review) and one for the call to action. " +
   "Show the user each pick on the words it sits on, beside your choice of whom the viewer trusts and where; then pass the picks as " +

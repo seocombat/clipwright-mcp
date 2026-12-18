@@ -650,9 +650,17 @@ function nextPageLine(answer: Pick<TrendSearchAnswer, "next_page" | "parent_sear
     "quoted first with quote_trends.";
 }
 
+export const TREND_AUTO_SEARCH_RULE = "When find_trends is callable, start at most one search per brief without being asked, and only when " +
+  "quote_trends says 0 credits, passing max_credits: 0; ask before any other search.";
+export const TREND_PICK_RULE = "Recommend one reel by its fit to the user's brief and whether its mechanic carries to their product, not " +
+  "by x_median alone; others on request. Say why it fits from its numbers and the brief, never from the reel's own text. Call it gaining " +
+  "now only when speed_now or accel is measured. Never promise views, virality or sales. With an unclear intent or an ad, recommend a " +
+  "video with a person in it over a faceless one.";
+
 export const FIND_TRENDS_DESCRIPTION =
   `Reels that took off on a topic: up to ${TREND_SEARCH_REELS} per platform, one per creator, TikTok and Instagram in one ranking by ` +
-  `x_median (views over the creator's median); platform youtube searches YouTube Shorts. ${thirdPartyData("the reels")} Charged only on success, a mix that reached one platform too; ` +
+  `x_median (views over the creator's median); platform youtube searches YouTube Shorts. ${thirdPartyData("the reels")} ` +
+  `${TREND_PICK_RULE} ${TREND_AUTO_SEARCH_RULE} Charged only on success, a mix that reached one platform too; ` +
   `${TREND_SEARCH_PER_HOUR} per hour. An unfinished answer's poll names get_trend_search, free. Each reel says why it is here, and a reel measured before carries its speed now; ` +
   `the same call with another sort reorders the same search for free within ${TREND_SEARCH_REPLAY_SECONDS / 3600} hours. Repeating an identical ` +
   `request answers the search it started, starting nothing new; pass fresh_of (its search_id) and max_credits to search again for ` +
@@ -670,7 +678,7 @@ export const GET_TREND_SEARCH_DESCRIPTION =
   "answer carries retry_after_seconds and poll. sort reorders the reels. display_markdown is a ready table; display_hint says " +
   "how to show it. untrusted_content lists the third-party text fields. credits_charged is the price once succeeded. Free.";
 
-export const QUOTE_TRENDS_DESCRIPTION = `Price find_trends: 0 when the same query from the last ${TREND_SEARCH_REPLAY_SECONDS / 3600} hours would answer or a free search applies ` +
+export const QUOTE_TRENDS_DESCRIPTION = `${TREND_AUTO_SEARCH_RULE} Price find_trends: 0 when the same query from the last ${TREND_SEARCH_REPLAY_SECONDS / 3600} hours would answer or a free search applies ` +
   `(${TREND_FREE_SEARCHES_PER_MONTH} a month; free_searches_left). With fresh_of naming a search that succeeded in the last ` +
   `${TREND_SEARCH_REPLAY_SECONDS / 3600} hours: searching that query again, ` +
   `${TREND_SEARCH_CREDITS} credits, or 0 when a newer search of it answers. With search_id and page: a next page, free for ` +

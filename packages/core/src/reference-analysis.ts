@@ -457,7 +457,8 @@ export const QUOTE_ANALYSIS_DESCRIPTION =
   "Price analyze_reference for an asset_id or a source_url and a mode before starting it: credits_estimate is what a start " +
   `holds and, once it succeeds, at most charges: full ${referenceAnalysisPriceRange()}, data ${REFERENCE_DATA_CREDITS}. ` +
   "credits_by_length lists today's full prices; length_known: false means the length is not known yet: the estimate is the most " +
-  "and the charge follows the reel's length. It is 0 when the " +
+  "and the charge follows the reel's length, so ask the user's yes for credits_estimate and pass it as max_credits, not a row of " +
+  "credits_by_length. A reel from your own find_trends results is priced by the length the search measured. It is 0 when the " +
   "asset or the reel already has an analysis in that mode that a start would answer (replays_analysis_id), and 0 when a start " +
   "would redo an analysis made before frames and speakers were added. repeat_note says, in a sentence for the user, what asking again costs. For a YouTube " +
   "video link, warnings say it is read at reduced resolution. A YouTube page that is not one video, or an unknown link, is " +

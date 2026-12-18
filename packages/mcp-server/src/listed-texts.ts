@@ -1,6 +1,6 @@
 import {
   AGENT_RULES, ANALYSIS_VIDEO_MAX_SECONDS, ASSET_LIST_MAX_LIMIT, ASSET_VIDEO_MAX_SECONDS, REFERENCE_ANALYSIS_MAX_SECONDS, ASSET_TOOL_PAGE, CANDIDATE_CHARGE_TEXT, CREATOR_PROFILE_CREDITS, MAX_OVERLAYS_AT_ONCE, MUSIC_BED_CREDITS, referenceAnalysisPriceRange, REFERENCE_DATA_CREDITS,
-  REVISION_CHARGE_TEXT, SCENE_CREDITS, SCRIPT_LENGTH_DESCRIPTION, offeredTemplateKinds, thirdPartyData, TREND_FREE_PAGES_PER_DAY, TREND_GALLERY_DAYS, TREND_PAGE_PAID_CREDITS, TREND_PAGE_WINDOW_SECONDS,TREND_SEARCH_CREDITS, TREND_SEARCH_MAX_PAGES, TREND_SEARCH_PER_HOUR, TREND_SEARCH_REELS,
+  REVISION_CHARGE_TEXT, SCENE_CREDITS, SCRIPT_LENGTH_DESCRIPTION, offeredTemplateKinds, thirdPartyData, TREND_AUTO_SEARCH_RULE, TREND_FREE_PAGES_PER_DAY, TREND_PICK_RULE, TREND_GALLERY_DAYS, TREND_PAGE_PAID_CREDITS, TREND_PAGE_WINDOW_SECONDS,TREND_SEARCH_CREDITS, TREND_SEARCH_MAX_PAGES, TREND_SEARCH_PER_HOUR, TREND_SEARCH_REELS,
   YOUTUBE_LINK_MAX_SECONDS, CUT_MAX_QUIET_SEC, CUT_PREVIEW_MAX_STILLS, HERO_RUNS_PER_HOUR, OWN_CUT_MAX_NEW_SOUNDS, OWN_CUT_MAX_SECONDS,
   OWN_CUT_MIN_SECONDS, OWN_EDIT_MAX_SECONDS, OWN_FILM_MAX_SECONDS, OWN_FREE_STILLS, OWN_FREE_STILLS_WINDOW_HOURS, OWN_HERO_FREE_POSES_PER_DAY,
   OWN_HERO_FREE_POSES_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_STILLS_SINGLE_MAX, OWN_VOICE_CREDITS_PER_SECOND, OWN_VOICE_MAX_CHARS,
@@ -76,7 +76,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     "failure, costs nothing. 30 new profiles per hour. Within an hour the same link, or a handle link of a creator already " +
     "profiled, answers the same profile, free. Poll " +
     "get_creator_profile when it says so.",
-  find_trends: `What is taking off in a niche or on a topic, and what to make next. ${thirdPartyData("the reels")} Reels that took off, ` +
+  find_trends: `What is taking off in a niche or on a topic, and what to make next. ${thirdPartyData("the reels")} ` +
+    `${TREND_PICK_RULE} ${TREND_AUTO_SEARCH_RULE} Reels that took off, ` +
     `up to ${TREND_SEARCH_REELS} per platform, one per creator, TikTok and Instagram ranked by x_median, or YouTube Shorts (platform youtube). Charged only on success, a one-platform mix too; ${TREND_SEARCH_PER_HOUR} per hour. poll names get_trend_search, free; sort reorders it free. ` +
     `An identical repeat answers the same search; fresh_of (its search_id) and max_credits search again for ${TREND_SEARCH_CREDITS} credits. ` +
     "Pass fresh_of only when the user asks for a fresh search. " +
@@ -149,7 +150,9 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     `later reference. Poll get_run. ${GENERATION_RULES}`,
   quote_analysis: "Price analyze_reference for an asset_id or source_url and a mode " +
     `(full ${referenceAnalysisPriceRange()}; data ${REFERENCE_DATA_CREDITS}; charged once it ` +
-    "succeeds); for a link of unknown length the most, with credits_by_length listing each length's price; 0 when a start would answer an existing " +
+    "succeeds); for a link of unknown length the most, with credits_by_length listing each length's price; " +
+    "that most is the price to agree and to pass as max_credits, not a row; a reel from your find_trends is priced by its measured length; " +
+    "0 when a start would answer an existing " +
     "analysis or redo an old one free. repeat_note says what asking again costs. For a YouTube video link, warnings say it is read at " +
     "reduced resolution. A YouTube page that is not one video, or an unknown link, is refused. Free.",
   quote_candidate: "Price one shot candidate without spending credits; usable_until is the last moment it can enter a revision. " +

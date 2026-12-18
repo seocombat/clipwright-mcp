@@ -51,7 +51,9 @@ in the step is enough.
    Give the buy link the server's answer carries; when it carries none, give
    https://clipwright.io/pricing. Don't swap in a cheaper format yourself. If
    the user asks for something cheaper, quote it as a new order and wait for
-   a new yes.
+   a new yes. For a multi-shot ad, offer a presenter video on the same idea
+   and the same reel, which trial credits can pay for when the balance
+   covers its quote.
 
 ## Step 1: connect Clipwright
 
@@ -98,10 +100,25 @@ With a shell, if `content-factory/learnings.md` or an earlier
 Without one, ask once whether the user kept notes from an earlier video
 (step 8 gives them a short block to keep), and use them if they paste them.
 
+**Read the user's intent.** Three ways, picked from the first message, with
+no menu to choose from:
+
+- **Smart, the default.** The user brings a product, a topic or a rough idea.
+  You do the research: write the search, pick one reel and say why, adapt its
+  mechanic. The user answers a yes to each paid step and little else.
+- **Creative control.** The user wants to choose the reel, the hook and the
+  details: show three to five reels in step 3 and three hooks in step 4, and
+  let them pick.
+- **Direct.** The user brings their own script, their own reel or an exact
+  spec, or declines the trend search: skip what they already have and go
+  straight to that video's quote.
+
 **Pick the format first.** Before the brief, ask one question: is the video
 about a product the user sells? Skip it when the request already answers it.
 The answer picks the format before any script is written. Say the pick and
-its reason in one line; the user may change it.
+its reason in one line; the user may change it. When the intent is unclear,
+or the video is an ad, recommend a video with a person in it over a faceless
+one; make a faceless video when the user asks for one.
 
 - **An ad or a product video:** by default a multi-shot ad cut from generated
   clips, the way `get_ad_guide` lays it out. When the product is held or worn
@@ -123,7 +140,10 @@ its reason in one line; the user may change it.
 
 On an account with only trial credits (step 1), the ad, a list cut from clips
 and a cartoon need bought credits. When the pick is one of
-them, say so now, before the brief, as rule 7 says.
+them, say so now, before the brief, as rule 7 says. A presenter video or a
+still-picture faceless video built on a reel that took off can be made on
+trial credits when the balance covers its quotes; for an ad, offer the
+presenter video on the same idea ("The first video on trial credits" below).
 
 ### When faceless fits
 
@@ -165,21 +185,36 @@ replaces every field of it.
 
 ## Step 3: reels that took off
 
-Every format starts here. Call `quote_trends` with the phrase and show the
-price. After a yes, call `find_trends`. While it is unfinished, call
-`get_trend_search` with its `poll.arguments` until it succeeds. Show three to five reels: the link, views,
-`x_median` (how far the reel went past its author's usual) and one line on why
-it fits this user.
+Every format starts here. Call `quote_trends` with the phrase. When the quote
+shows 0 credits, call `find_trends` at once with the same phrase and
+`max_credits: 0`, so a search that costs more than the quote said starts
+nothing. Free searches use up the month's allowance, so start at most one
+this way per brief. When the quote shows a price, show it and wait for a yes.
+While the search is unfinished, call `get_trend_search` with its
+`poll.arguments` until it succeeds.
 
-If fewer than three fit, widen it once: a longer time window, or two other
-wordings, each quoted again. Then take the best one you have, or a reel the
-user brings. Don't search a fourth time without asking. A paid ad the user
+In Smart, recommend one reel: the link, views, `x_median` (how far the reel
+went past its author's usual), its age, and two or three short reasons you
+picked it. Pick by fit before numbers: a reel whose audience is the user's
+and whose mechanic carries to the user's product beats one with a higher
+`x_median`. Use `x_at_age` and `takeoff` to say how it grew; say it is still
+gaining only when `speed_now` or `accel` is measured. For a first video,
+prefer a reel up to 60 seconds: its breakdown costs less. Offer the others,
+and the user's own idea, in one line. In Creative control, show three to five
+reels the same way and let the user pick.
+
+Another wording, a longer window or a search in a nearby niche is another
+search: ask before each one, with its quote. In a narrow niche with no fit,
+suggest one search on the same problem in a nearby niche. When nothing fits
+well, say so plainly and go on without a reel, or with one the user brings.
+Never promise views, virality or sales: a reel that took off is a starting
+point to test, not a guarantee. A paid ad the user
 saw, for example in an ad library, works as their reel too: with a direct
 link to its MP4, save it with `create_asset` (`source: { url, kind: "video" }`,
 `role: "other"`, a name, `analysis_only: true`), then give its `asset_id` to
 `quote_analysis` and `analyze_reference` in place of a link.
 
-The user picks one. For an ad, break the pick down: call `quote_analysis`,
+The user takes the pick. For an ad, break it down: call `quote_analysis`,
 show its price and, after a yes, call `analyze_reference`. Skip it only if the
 user declines, and say so. For a faceless video it is optional: offer it if
 the user wants a closer look.
@@ -206,8 +241,9 @@ Start with three different hooks, one line each: an opening sentence and the
 first shot it calls for. Make them three different kinds: a question, a bold
 claim, a moment in the middle of the action, a reaction, a number, or a myth
 to break. The picture follows the opening words, so let the sentence name what
-the viewer sees. The user picks one; this costs nothing. Keep the other two for
-a later offer.
+the viewer sees. In Smart, recommend one and say why; the user may take
+another. In Creative control, the user picks one. This costs nothing. Keep the
+other two for a later offer.
 
 Then write the script with the picked hook as numbered beats, one line
 each, with its role in brackets: `1. [HOOK] …`, then the middle beats, then
@@ -265,6 +301,33 @@ rights to them.
 - **A person on camera** is one run: `quote_ugc`, then `make_ugc`. Its price
   is an estimate: the charge follows the measured video and can land above
   or below it, so say so before the run.
+
+**The first video on trial credits.** Trial credits don't pay for pictures
+or clips made on their own (`generate_image`, `generate_video`), so build the
+first video as one `make_ugc` run that shows what the reel did, not a bare
+talking head:
+
+- its hook in the first 2 seconds, its order of beats and its pace;
+- on-screen text and caption emphasis on the key words, with punch-ins
+  (`caption_emphasis` with `punch_in`, or `framing`);
+- the user's own pictures: ask for one to three (a product photo, the
+  storefront, a screenshot of their site), or read them from their product
+  page, and place them as `inserts` or `overlays` where the reel shows the
+  product;
+- `scenes` only for what the reel shows and the user has no picture of;
+  each scene is its own line on the quote;
+- the presenter speaks where the reel has a person talking.
+
+Inserts and overlays need `broll_policy: "anyone"` and a plain `script`
+whose words their `anchor` quotes. Pass each picture as an `asset_id`
+(`create_asset`, with the rights confirmed) or as a public https
+`media_url`. With no picture at all, lean on `scenes`, on-screen
+text and `caption_emphasis` instead; the video is still never a bare talking
+head.
+
+When the user gave pictures, never deliver a video of the presenter alone.
+Keep the total within the balance from a fresh `get_account`, and show every
+line of the quote before the yes.
 
 For the ad, before any paid call, show the plan: the shot list as a
 storyboard, one line per shot with what it shows and says, the hook's shape
@@ -548,8 +611,15 @@ search; without one, start at step 2. Every paid call is still quoted first
    words "weekly trend check".
 
 Once the video is delivered, also offer a second video of the same script with
-one of the two hooks the user didn't pick, so the user can compare the two. It
-is a new video: steps 6 and 7 again, quoted first and made only after a yes.
+one of the two hooks the user didn't pick, so the user can compare the two:
+a Version B on the same reel. It reuses the reel's breakdown, so the
+breakdown is not charged again: write the new hook on the same breakdown
+and make the video the way the first one was made (the same `make_ugc`
+layers, or `plan_reference_remake` with the same `analysis_id` when the
+first video came from it). It is a new video: steps 6 and 7 again,
+or the ad's or the person's quotes, quoted first and made only after a yes.
+Call `get_account` first and offer it only when the balance covers the new
+quote; never promise a second video in advance.
 
 ## If something goes wrong
 

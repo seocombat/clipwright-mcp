@@ -23,8 +23,10 @@ const userArgs = (args: Record<string, string | undefined>, names: readonly stri
 
 const trendsStep = (listed: (tool: string) => boolean, topic: string): string | false =>
   listed("quote_trends") && listed("find_trends") &&
-  `Offer to look first at reels on ${topic} that took off; the user may skip it. After \`quote_trends\` and the user's yes, run \`find_trends\` ` +
-    "over the last 7 days and show 3 to 5 reels with their views and x_median." +
+  `Look first at reels on ${topic} that took off, unless the user brings a script or a reel or skips it. Quote the search with ` +
+    "`quote_trends`; a priced search, or any further one, waits for the user's yes; when the quote is free, run `find_trends` at once with " +
+    "max_credits: 0, once for this brief. Recommend one reel by its fit to the brief, not x_median alone, with its views, x_median " +
+    "and why it fits; show the others on request." +
     (listed("analyze_reference") ? " A reel the user picks is remade as in the remake_reel prompt." : "");
 
 interface PathPrompt {

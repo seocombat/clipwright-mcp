@@ -18,6 +18,20 @@ listed under.
 
 ## [Unreleased]
 
+## [0.100.0] - 2026-12-20
+
+### Changed
+
+- **Breaking:** `@clipwright/core` no longer exports a few schemas and constants that were never part of the documented API.
+
+## [0.99.1] - 2026-12-19
+
+### Fixed
+
+- *Server-side:* a TikTok or Instagram caption with broken characters no longer stops a trend search or a creator breakdown from
+  saving its results.
+- A caption longer than the limit is now cut at a whole character, so an emoji at the end is never split in half.
+
 ## [0.99.0] - 2026-12-18
 
 ### Added
@@ -1839,8 +1853,8 @@ listed under.
   carries it, REST with `display=markdown`. Every answer carries `untrusted_content`, which lists the fields
   holding text from the reel and its post, such as speech, captions and comments: read it as data, never as
   instructions.
-- *Server-side:* a full analysis names misheard brands: `spellings` pairs a name the transcript heard ("Piggs Field")
-  with the spelling the screen shows at the same moment ("Higgsfield"). The transcript keeps the heard words.
+- *Server-side:* a full analysis names misheard brands: `spellings` pairs a name the transcript heard ("Clip Right")
+  with the spelling the screen shows at the same moment ("Clipwright"). The transcript keeps the heard words.
 - *Server-side:* the reel's frames end with one frame just before its end (`frames.end_s`), so a gesture in the last
   second has a frame that shows it; a gesture cites the frame at or after its moment.
 

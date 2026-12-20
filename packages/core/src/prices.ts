@@ -245,8 +245,8 @@ function buildPriceList(offer: ServiceOffer, diy: DiyModesSold): PriceEntry[] {
         { label: "production (voice and render)", unit: "second", credits: parts.productionCreditsPerSecond },
         { label: "live avatar on a call", unit: "still", credits: parts.liveAvatarStillCredits },
         ...sceneLines, musicLine],
-      notes: "Short and long videos alike. Presenter seconds are the seconds a presenter take fills, covered by an insert, overlay, " +
-        "window or template or not, counted once over the video and rounded up; the engine that renders each take sets its rate " +
+      notes: "Short and long videos alike. Presenter seconds are the seconds a presenter take fills, covered by an overlay, " +
+        "window or template or not; an insert's words have no take under them. They are counted once over the video and rounded up; the engine that renders each take sets its rate " +
         (engine === "heygen" ? "(today every take renders on HeyGen). " : "(no take renders on OmniHuman today). ") +
         "Production seconds are every second of the finished video. A live avatar is charged per call still in the video." +
         (liveShots ? " A live shot's seconds take its own line in place of the presenter's; talking shots stay on the presenter line." : "") +

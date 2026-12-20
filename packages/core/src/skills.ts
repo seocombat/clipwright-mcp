@@ -852,7 +852,7 @@ export const makeUgcInputShape = {
     .refine(inserts => new Set(inserts.map(insert => insert.id)).size === inserts.length, {
       message: "insert IDs must be unique",
     }).optional().describe("Text-anchored image or video inserts over full narration, each covering cover_words spoken words from its anchor; " +
-      "requires long-form qualification on the server and explicit broll_policy=anyone. Captions draw over inserts."),
+      "requires long-form qualification on the server and explicit broll_policy=anyone. Captions hide while an insert is on screen."),
   overlays: z.array(ugcOverlay).min(1).max(MAX_OVERLAYS).optional().describe(OVERLAYS_DESCRIPTION),
   layout_windows: z.array(ugcLayoutWindow).min(1).max(MAX_LAYOUT_WINDOWS).optional()
     .describe("Text-anchored reframings of the presenter: split (9:16 only) or card. Windows may not overlap one another or an insert. " +
@@ -925,7 +925,7 @@ export const makeUgcInputShape = {
   broll_url: z.string().url().max(MAX_URL_LENGTH).optional(),
   broll_policy: brollPolicy.optional(),
   captions: z.boolean().optional().describe(
-    "Burn word-timed captions into the video, over the presenter and over inserts. Not available with segments. " +
+    "Burn word-timed captions into the video, over the presenter; they hide while an insert is on screen. Not available with segments. " +
     "Omitted: as edit_style sets it, otherwise off.",
   ),
   caption_style: z.enum(CAPTION_STYLES).optional().describe(`${CAPTION_STYLE_DESCRIPTION} Omitted: as edit_style sets it, otherwise hormozi.`),
@@ -941,8 +941,8 @@ export const makeUgcInputShape = {
     ),
   caption_mode: z.enum(CAPTION_MODES).optional().describe(
     "full (default when omitted): every spoken word is captioned. highlights: captions appear only around caption_emphasis " +
-    "quotes (lead-in, quote, short tail) and nowhere else; requires caption_emphasis. In both modes captions are hidden while a " +
-    "full-frame insert is on screen or a template meets their band.",
+    "quotes (lead-in, quote, short tail) and nowhere else; requires caption_emphasis. In both modes captions are hidden while an " +
+    "insert is on screen or a template meets their band.",
   ),
   caption_position: z.enum(CAPTION_POSITIONS as [CaptionPosition, ...CaptionPosition[]]).optional().describe(
     "Where captions sit: top, middle, lower or bottom (80% of the height). Omitted means the caption_style's own place. Requires captions=true.",

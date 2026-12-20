@@ -42,14 +42,21 @@ export const KEYLESS_QUOTE_PATHS = {
 export type KeylessQuoteSkill = keyof typeof KEYLESS_QUOTE_PATHS;
 export const OPENAPI_PATH = "/openapi.json";
 
-export interface ApiEndpoint {
-  method: "GET" | "POST" | "DELETE";
+export const API_SCOPES = ["trend_search:quote", "trend_search:start", "trend_search:read_own", "account:read"] as const;
+export type ApiScope = (typeof API_SCOPES)[number];
+export const KEY_SCOPE_REFUSAL_MESSAGE =
+  "this key may not call this route: its scopes do not include it. Nothing was charged and no run was created.";
+
+export interface ApiEndpoint<S extends string = ApiScope> {
+  method: "GET" | "POST" | "PATCH" | "DELETE";
   path: string;
   billed: boolean;
   onQuickstart: boolean;
   jsonBody: boolean;
   cabinet: boolean;
   mcp: boolean;
+  scopes?: readonly S[];
+  scopesRequired?: true;
 }
 
 export const API_ENDPOINTS: readonly ApiEndpoint[] = [
@@ -62,7 +69,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
   { method: "GET", path: "/v1/voices", billed: false, onQuickstart: true, jsonBody: false, cabinet: false, mcp: true },
   { method: "GET", path: TEMPLATE_SOUNDS_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
   { method: "GET", path: MOVES_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
-  { method: "GET", path: "/v1/account", billed: false, onQuickstart: true, jsonBody: false, cabinet: false, mcp: true },
+  { method: "GET", path: "/v1/account", billed: false, onQuickstart: true, jsonBody: false, cabinet: false, mcp: true, scopes: ["account:read"] },
   { method: "POST", path: "/v1/skills/make_ugc/quote", billed: false, onQuickstart: true, jsonBody: true, cabinet: false, mcp: true },
   { method: "GET", path: RUNS_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
   { method: "GET", path: "/v1/runs/:id", billed: false, onQuickstart: true, jsonBody: false, cabinet: true, mcp: true },
@@ -131,9 +138,9 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
   { method: "POST", path: CREATOR_PROFILES_PATH, billed: true, onQuickstart: false, jsonBody: true, cabinet: false, mcp: true },
   { method: "GET", path: CREATOR_PROFILE_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
   { method: "DELETE", path: CREATOR_PROFILE_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
-  { method: "POST", path: TREND_SEARCH_QUOTE_PATH, billed: false, onQuickstart: false, jsonBody: true, cabinet: true, mcp: true },
-  { method: "POST", path: TREND_SEARCHES_PATH, billed: true, onQuickstart: false, jsonBody: true, cabinet: true, mcp: true },
-  { method: "GET", path: TREND_SEARCH_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
+  { method: "POST", path: TREND_SEARCH_QUOTE_PATH, billed: false, onQuickstart: false, jsonBody: true, cabinet: true, mcp: true, scopes: ["trend_search:quote"] },
+  { method: "POST", path: TREND_SEARCHES_PATH, billed: true, onQuickstart: false, jsonBody: true, cabinet: true, mcp: true, scopes: ["trend_search:start"] },
+  { method: "GET", path: TREND_SEARCH_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true, scopes: ["trend_search:read_own"] },
   { method: "GET", path: TREND_NICHES_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
   { method: "POST", path: TREND_NICHES_PATH, billed: false, onQuickstart: false, jsonBody: true, cabinet: true, mcp: true },
   { method: "POST", path: FEEDBACK_PATH, billed: false, onQuickstart: false, jsonBody: true, cabinet: false, mcp: true },
@@ -174,17 +181,25 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
   { method: "GET", path: AD_PATH, billed: false, onQuickstart: false, jsonBody: false, cabinet: false, mcp: true },
 ];
 
-export function endpointLabel(endpoint: ApiEndpoint): string {
+export function endpointLabel(endpoint: ApiEndpoint<string>): string {
   return `${endpoint.method} ${endpoint.path.replace(/:(\w+)/g, "{$1}")}`;
 }
 
-export function matchEndpoint(method: string, path: string): ApiEndpoint | null {
+export function matchEndpoint(method: string, path: string): ApiEndpoint | null;
+export function matchEndpoint<S extends string>(method: string, path: string, registry: readonly ApiEndpoint<S>[]): ApiEndpoint<S> | null;
+export function matchEndpoint(method: string, path: string, registry: readonly ApiEndpoint<string>[] = API_ENDPOINTS): ApiEndpoint<string> | null {
   const segments = path.split("/");
-  return API_ENDPOINTS.find((endpoint) => {
+  return registry.find((endpoint) => {
     const pattern = endpoint.path.split("/");
     return endpoint.method === method && pattern.length === segments.length &&
       pattern.every((part, index) => (part.startsWith(":") ? /^[A-Za-z0-9_-]+$/.test(segments[index]!) : part === segments[index]));
   }) ?? null;
+}
+
+export function keyReaches(endpoint: ApiEndpoint<string> | null, keyScopes: readonly string[] | null): boolean {
+  if (keyScopes === null) return endpoint?.scopesRequired !== true;
+  const needed = endpoint?.scopes ?? [];
+  return needed.length > 0 && needed.every((scope) => keyScopes.includes(scope));
 }
 
 export const QUICKSTART_ENDPOINTS: readonly ApiEndpoint[] = API_ENDPOINTS.filter(

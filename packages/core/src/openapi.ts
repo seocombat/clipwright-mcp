@@ -21,7 +21,7 @@ import { runEdit, saveRunEdit } from "./edit-document.js";
 import { revisionQuote, revisionRequest } from "./edit-revision.js";
 import { runShots } from "./edit-shots.js";
 import { ENDPOINT_NOTES } from "./endpoint-notes.js";
-import { API_ERROR_CODES } from "./errors.js";
+import { PUBLIC_API_ERROR_CODES } from "./errors.js";
 import { diyNext } from "./diy-next.js";
 import { API_ENDPOINTS, type ApiEndpoint, endpointLabel } from "./endpoints.js";
 import { facelessQuoteResponse } from "./faceless-public.js";
@@ -90,7 +90,7 @@ const TAGS = {
 export type OpenApiTag = keyof typeof TAGS;
 
 export const errorEnvelope = z.object({
-  error: z.looseObject({ code: z.enum(API_ERROR_CODES as [string, ...string[]]), message: z.string().min(1),
+  error: z.looseObject({ code: z.enum(PUBLIC_API_ERROR_CODES as [string, ...string[]]), message: z.string().min(1),
     next: diyNext.optional().describe("The one call that fixes this refusal, when there is one") }),
 });
 

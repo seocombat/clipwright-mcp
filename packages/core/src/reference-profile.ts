@@ -204,7 +204,7 @@ const profileTail = {
   segments: z.array(referenceSegment).max(MAX_REFERENCE_SEGMENTS).optional().describe("The transcript as timed segments, each with its speaker."),
   spellings: z.array(z.strictObject({ heard: text(MAX_REFERENCE_LABEL_CHARS), shown: text(MAX_REFERENCE_LABEL_CHARS), start_s: seconds, end_s: seconds }))
     .max(MAX_REFERENCE_SPELLINGS).optional()
-    .describe("Names heard one way while the screen spells them another at the same time, such as heard Piggs Field, shown Higgsfield; " +
+    .describe("Names heard one way while the screen spells them another at the same time, such as heard Clip Right, shown Clipwright; " +
       "transcript and segments keep the heard words."),
   shots: z.array(referenceShot).max(MAX_REFERENCE_SHOTS).optional()
     .describe("The reel cut by cut, measured on its frames: each shot's times, its words, whether it is silent and how it is cut into."),

@@ -505,6 +505,8 @@ export const API_ERROR_CODES: readonly string[] = [
   actorCreationLimitedError.shape.error.shape.code.value,
 ];
 
+export const PUBLIC_API_ERROR_CODES: readonly string[] = API_ERROR_CODES;
+
 export function apiErrorBody(args: { code: BareApiErrorCode; message: string; next?: DiyNext | undefined }): ApiError {
   const next = args.next === undefined ? {} : { next: diyNext.parse(args.next) };
   return apiError.parse({ error: { code: args.code, message: args.message, ...next } });

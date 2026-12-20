@@ -285,11 +285,22 @@ export function xToMedian(views: number | null, median: number | null): number |
   return views === null || median === null || median === 0 ? null : oneDecimal(views / median);
 }
 
-function captionOf(text: string | null): CreatorVideo["caption"] {
-  const trimmed = text?.trim() ?? "";
+const HALF_PAIRS = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
+export function storableText(text: string): string {
+  return text.replaceAll("\u0000", "").replace(HALF_PAIRS, "\uFFFD");
+}
+
+export function captionOf(text: string | null | undefined): CreatorVideo["caption"] {
+  const trimmed = text === null || text === undefined ? "" : storableText(text).trim();
   if (trimmed === "") return null;
-  const chars = Array.from(trimmed);
-  return chars.length > CREATOR_CAPTION_MAX_CHARS ? { text: chars.slice(0, CREATOR_CAPTION_MAX_CHARS).join(""), truncated: true } : { text: trimmed, truncated: false };
+  if (trimmed.length <= CREATOR_CAPTION_MAX_CHARS) return { text: trimmed, truncated: false };
+  let cut = "";
+  for (const char of trimmed) {
+    if (cut.length + char.length > CREATOR_CAPTION_MAX_CHARS) break;
+    cut += char;
+  }
+  return { text: cut, truncated: true };
 }
 
 export const creatorAuthorUrl = (platform: CreatorPlatform, name: string): string =>

@@ -82,10 +82,10 @@ export const MCP_UGC_DESCRIPTIONS = {
     "Omitted: the default voice of the actor's gender (actor_id's or actor_gender's; george for the default actor and for image " +
     "alone). A gemini-3.8-flash-tts voice selects that model; a tts_model not speaking the voice is refused. Not with voice_id.",
   inserts: "Text-anchored image or video inserts over the narration, each over cover_words words from its anchor; need long-form " +
-    "qualification on the server and broll_policy=anyone. Captions draw over them.",
+    "qualification on the server and broll_policy=anyone. Captions hide under them.",
   segments: "Ordered actor and image segments; need long-form qualification on the server and captions=false; image media " +
     "needs broll_policy=anyone.",
-  captions: "Burn word-timed captions in, over the presenter and inserts; not with segments. Omitted: as edit_style sets it, otherwise off.",
+  captions: "Burn word-timed captions in, over the presenter; they hide while an insert is on screen; not with segments. Omitted: as edit_style sets it, otherwise off.",
   edit_style: "house-v1 | calm-v1 | bold-v1 | bare: a named set of captions, caption_style, caption_emphasis and edit_sounds; a field you " +
     "pass wins. Omitted: the server's default style where it applies one. The quote's edit_style_applied names it. Price unchanged.",
   caption_position: "top, middle, lower or bottom (80% of the height); omitted, the caption_style's own place. Requires captions=true.",
@@ -109,7 +109,7 @@ export const MCP_UGC_DESCRIPTIONS = {
   aspect_ratio: "Output format. Omitted: 9:16, or with an image the supported format nearest its shape, even landscape, so pass it with " +
     "image. A source more than 15% off the request is refused (aspect_conflict) before any charge.",
   caption_mode: "full (default): every spoken word. highlights: only around caption_emphasis quotes (lead-in, quote, short tail); requires " +
-    "caption_emphasis. Captions hide under a full-frame insert.",
+    "caption_emphasis. Captions hide under an insert.",
   visible_ai_label: "Not available right now: a request that sets it is refused.",
   layout_windows: "Text-anchored presenter reframings: split (9:16 only) or card; no overlap with each other or an insert; needs what " +
     "inserts need. A covered or blurred presenter is billed as face time.",

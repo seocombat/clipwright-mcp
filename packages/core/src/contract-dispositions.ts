@@ -118,7 +118,7 @@ export const FIELD_DISPOSITIONS = {
   disclosure_overlay: {
     kind: "rejected",
     message:
-      "disclosure_overlay is not supported: the visible label was removed. The output is still marked in the run contract and in the file metadata; label the publication with the platform's own control",
+      "disclosure_overlay is not supported: the visible label was removed. The output is still marked in the run contract and in the file metadata. Use the platform's own AI label when you publish, and check the ad disclosure rules where the video runs: that label may not be enough",
   },
   visible_ai_label: { kind: "implemented", provenBy: "finalization" },
   background: { kind: "implemented", provenBy: "composition" },

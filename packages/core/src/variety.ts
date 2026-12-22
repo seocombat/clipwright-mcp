@@ -19,7 +19,7 @@ export const VARIETY_AXES = {
     caption_emphasis: ["the spoken word boxed", "2 to 4 words, no box"],
   },
   story: { look: ["cinematic_photo", "painted_storybook", "graphic_novel", "documentary_archive", "miniature_diorama", "silhouette",
-    "folk_woodcut", "editorial_collage", "mannequin"] },
+    "folk_woodcut", "editorial_collage", "mannequin", "gouache_dread", "ink_manga"] },
   list: { look: ["photo_chapters", "type_cards", "paper_cut", "desk_top_down", "archive_callouts", "myth_fact_cards", "editorial_collage"] },
   cartoon: { look: ["flat_2d", "paper_puppet", "chalkboard_doodle", "anime_cel", "watercolor_kids", "sticker_pop", "cgi_3d"] },
 } as const satisfies Record<VarietyGuide, Record<string, readonly string[]>>;

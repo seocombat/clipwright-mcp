@@ -18,6 +18,16 @@ listed under.
 
 ## [Unreleased]
 
+## [0.101.0] - 2026-12-22
+
+### Added
+
+- *Server-side:* Story videos can now use two drawn horror styles: painted gouache and black-and-white manga ink. The story guide explains how to make an ordinary scene unsettling.
+
+### Changed
+
+- When a request asks for the old on-screen AI label, the refusal now reminds you to check the ad disclosure rules where your video runs.
+
 ## [0.100.0] - 2026-12-20
 
 ### Changed

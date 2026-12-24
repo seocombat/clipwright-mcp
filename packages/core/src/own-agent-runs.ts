@@ -237,6 +237,10 @@ export const filmEditInput = z.strictObject({
   .refine(edit => edit.ad_id === undefined || edit.clips.every(clip => clip.slot !== undefined), "with ad_id, every clip names its slot");
 export type FilmEditInput = z.infer<typeof filmEditInput>;
 export type FilmEditRequest = z.input<typeof filmEditInput>;
+export function outlineCaptionStartsIn(captions: readonly { start: number; style?: string | undefined }[], window: { start: number; end: number }): boolean {
+  const slack = 0.5 / FILM_EDIT_FPS;
+  return captions.some(c => (c.style ?? "outline") === "outline" && c.start >= window.start - slack && c.start < window.end - slack);
+}
 
 export const TAKE_FRAMES_COLUMNS = 8, TAKE_FRAMES_CELL_WIDTH = 240, TAKE_FRAMES_PER_SHEET = 24;
 export const TAKE_FRAMES_MIN_FPS = 1, TAKE_FRAMES_MAX_FPS = 24, TAKE_FRAMES_DEFAULT_FPS = 8;

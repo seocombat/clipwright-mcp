@@ -128,7 +128,7 @@ one; make a faceless video when the user asks for one.
   `generate_video` call holds every shot, the voice and the room's sound. The
   kinds are: uses it, product only, unboxing, try-on, steps, a story with no
   product, and an app or a site, which needs one real screenshot of its phone
-  view. A tour of several screens is a presenter video instead. Do steps 3 and 4, then "An ad or a person on
+  view. It can also be a skit, a street interview or a podcast clip. A tour of several screens is a presenter video instead. Do steps 3 and 4, then "An ad or a person on
   camera". The `product-page-to-ad` skill, when it is installed, takes the
   same path from a product page. Before any paid step, say what it costs: a
   12-second ad with one retake needs a cap of about 220 credits, and the
@@ -265,8 +265,10 @@ each, with its role in brackets: `1. [HOOK] …`, then the middle beats, then
 take (about three words a second in English; slower in most other
 languages) and the length you'll ask for. Fit the length to the format.
 An ad is a phone clip of 12 seconds by default: write 20 to 28 spoken words,
-said by the person in it while they put the product to the test, with one
-moment of silence. Its last beat needs no `[CTA]`. From 16 to 45 seconds,
+said by the people in it about their own situation, with one moment of
+silence. Nobody recommends the product, and the last beat needs no `[CTA]`. A
+direct sale names the product and its benefit, and ends on the user's own call
+to action. A skit has no spoken words: one line on screen carries the joke. From 16 to 45 seconds,
 it is two or three such clips joined.
 A presenter video lasts as long as its words: 45 to 90 of them make about 15
 to 30 seconds. In a tour of an app or a site, name each screenshot in the
@@ -323,9 +325,13 @@ rights to them.
   person (`generate_image`), then one `generate_video` clip from that picture
   and the product photo, look at it with `take_frames`, and add the captions
   with `render_edit`. It needs no `make_voice`, sheets or storyboard: the
-  person speaks in the clip. Write a small test of the product, not a
-  description of it: the claim is put at risk on camera and the picture shows
-  the result. Show only a result the real product gives.
+  people in it speak. By default the ad is a moment from life that the product
+  settles, with no sales pitch. Say so in one line with the plan, and add that
+  a direct sale is there for the asking. When the user speaks of a discount, a
+  deal, a sale, a price to show in the ad, a launch or buying, or gives a call
+  to action, make the direct sale at once. For a skit, a street interview or a podcast clip, read
+  `section: "ad_scenes"` too: a scene the user names stays that scene, even
+  with a discount. Show only a result the real product gives.
   Ask whether the user wants captions. If so, offer three styles that fit the
   product and the tone, each with its reason, and
   https://clipwright.io/captions, where they play (punch there is for

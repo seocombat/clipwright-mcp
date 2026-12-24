@@ -18,6 +18,19 @@ listed under.
 
 ## [Unreleased]
 
+## [0.103.0] - 2026-12-24
+
+### Added
+
+- *Server-side:* Ask for a skit, a street interview or a podcast clip, and your agent now knows how to stage that kind of ad around your product. It costs the same as any other short phone-style ad.
+- *Server-side:* The ChatGPT app now makes these short phone-style ads too, from a link to your product to the finished video, and you confirm each paid step in the chat.
+- *Dashboard:* The home page shows these three kinds of ad, plus a stealth ad next to a direct sale for the same product. Each has a request you can copy.
+
+### Changed
+
+- *Server-side:* Ask for a short ad in English and your agent now films an everyday scene where your product solves a problem, with no sales pitch. If you mention a sale, a discount or a call to action, you get a direct-sale ad instead, unless you name a scene. After the first ad, your agent offers the other version and tells you its price.
+- *Dashboard:* The groom's shirt ad on the home page now plays without captions. You can open its words under the video.
+
 ## [0.102.0] - 2026-12-24
 
 ### Added

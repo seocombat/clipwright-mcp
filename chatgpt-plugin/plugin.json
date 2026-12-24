@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "clipwright",
-  "version": "0.102.0",
+  "version": "0.103.0",
   "description": "Make short videos and images from a script, an article, a product page or a reel you liked. Clipwright renders them on its servers and returns the file.",
   "author": { "name": "Clipwright", "email": "support@clipwright.io", "url": "https://clipwright.io" },
   "homepage": "https://clipwright.io/?ref=chatgpt-plugin",
@@ -13,13 +13,13 @@
       "interface": {
         "displayName": "Clipwright",
         "shortDescription": "Make short videos and images",
-        "longDescription": "Clipwright makes short vertical videos and images from your brief. Give it a script, an article, a product page, a post or a topic, and it returns an MP4 or an image file.\n\nWhat it makes:\n- A clip of a realistic AI presenter saying your script, for ads, testimonials and talking-head posts.\n- A single image from a prompt.\n- A remake of a reel you liked, after Clipwright breaks it down.\n\nHow it works: you describe what you want, Clipwright shows what it will make, and nothing is rendered until you agree. Rendering runs on Clipwright's servers and takes minutes. When it finishes, you get a link to the file, which expires after 7 days, so download it.\n\nWho it is for: creators, marketers and founders who need short videos for TikTok, Reels or Shorts without filming.\n\nLimits: you need a Clipwright account. Videos are vertical. Clipwright does not publish anywhere; you post the file yourself. Results depend on the script and the pictures you provide, and a run can fail.",
+        "longDescription": "Clipwright makes short vertical videos and images from your brief. Give it a script, an article, a product page, a post or a topic, and it returns an MP4 or an image file.\n\nWhat it makes:\n- A product ad that looks filmed on a phone, from your product page.\n- A clip of a realistic AI presenter saying your script, for ads, testimonials and talking-head posts.\n- A single image from a prompt.\n- A remake of a reel you liked, after Clipwright breaks it down.\n\nHow it works: you describe what you want, Clipwright shows what it will make, and nothing is rendered until you agree. Rendering runs on Clipwright's servers and takes minutes. When it finishes, you get a link to the file, which expires after 7 days, so download it.\n\nWho it is for: creators, marketers and founders who need short videos for TikTok, Reels or Shorts without filming.\n\nLimits: you need a Clipwright account. Videos are vertical. Clipwright does not publish anywhere; you post the file yourself. Results depend on the script and the pictures you provide, and a run can fail.",
         "developerName": "Dimantika",
         "category": "Creativity",
-        "capabilities": ["Presenter videos", "Images", "Reel remakes"],
+        "capabilities": ["Product ad clips", "Presenter videos", "Images", "Reel remakes"],
         "defaultPrompt": [
           "Turn this article into a 30-second vertical video: <link>",
-          "Make a talking-presenter ad for my product from this page: <link>",
+          "Make an ad that looks filmed on a phone for my product from this page: <link>",
           "Make an image of a steel water bottle on a beach at sunset"
         ],
         "websiteURL": "https://clipwright.io",
@@ -52,10 +52,10 @@
               "expected_behavior": "List the account's recent runs with their status and a link to each finished file still stored."
             },
             {
-              "description": "Browse voices",
-              "prompt": "Show me the voices I can use for a presenter video.",
-              "tools_triggered": "list_voices",
-              "expected_behavior": "List the available voices with their details."
+              "description": "Make a product ad as a phone clip",
+              "prompt": "Make an ad that looks filmed on a phone for a plain steel water bottle. I have no photos, so make the pictures yourself.",
+              "tools_triggered": "quote_trends, get_trend_search, get_ad_guide, quote_image, confirm_order, get_run, quote_video, take_frames, quote_edit, get_film_run",
+              "expected_behavior": "Offer to look up reels that took off on the topic, then make a picture of the bottle and one of a person, one vertical clip from them, and an edit of the clip with captions. Each step shows its own card, and nothing starts until the person confirms in it. End with a link to the MP4."
             },
             {
               "description": "Check the account",
@@ -84,7 +84,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Initial release: presenter videos, images, and remakes of reels you liked."
+        "release_notes": "Initial release: product ads that look filmed on a phone, presenter videos, images, and remakes of reels you liked."
       }
     }
   }

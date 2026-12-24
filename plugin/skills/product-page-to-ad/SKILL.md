@@ -35,6 +35,7 @@ site, or the product's name and details pasted in. Instead:
 | Confirmation that the user sells it | yes | none |
 | The rights to the product photos | yes | you ask; without them, ask for a photo they may use |
 | Kind of video | no | uses it; or product only, unboxing, try-on, steps, an app or a site (with one real screenshot of its phone view) |
+| How it sells | no | a moment from life with no sales pitch; or a direct sale; or a skit, a street interview, a podcast clip |
 | Credit cap | no | the guide's cap for one clip with one retake, shown with the plan |
 | Length | no | 12 seconds; up to 45 as two or three clips joined |
 | Format and resolution | no | vertical 9:16, 720p |
@@ -135,8 +136,13 @@ and this skill's inputs meet (who speaks, the music, the length), they are
 the same defaults: say each with the guide's questions.
 
 Pick the one claim that matters most to the buyer and find the everyday
-moment that puts it to the test: the ad shows the result instead of
-describing the product. Ask the user to confirm that the real product gives
+moment where the product settles it: the picture shows the result, and nobody
+in the scene pitches the product. Say in one line with the plan that a direct
+sale is there for the asking. When the user speaks of a discount, a deal, a
+sale, a price to show in the ad, a launch or buying, or gives a call to
+action, make the direct sale at once. For a skit, a street interview or a podcast clip, read
+`section: "ad_scenes"` too: a scene the user names stays that scene, even
+with a discount. Ask the user to confirm that the real product gives
 that result.
 
 When someone speaks in the clip, ask whether the user wants captions. If so,

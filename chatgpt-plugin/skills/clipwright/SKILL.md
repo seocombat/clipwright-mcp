@@ -1,14 +1,15 @@
 ---
 name: clipwright
-description: Use when the user asks Clipwright for a video of a person talking to camera (an ad, a testimonial, a talking head), a single AI image, reels that took off on a topic, or a remake of a reel they liked. Covers the quote and its card, the presenter choices and the closing report.
+description: Use when the user asks Clipwright for a product ad, a video of a person talking to camera (a testimonial, a talking head), a single AI image or clip, reels that took off on a topic, or a remake of a reel they liked. Covers the quote and its card, the presenter choices and the closing report.
 ---
 
 # Clipwright
 
-Clipwright makes vertical videos with a presenter talking to camera, single
-images and personal presenters on its servers, and returns the file. It
-finds reels that took off on a topic and breaks down a reel the user liked.
-It publishes nothing anywhere.
+Clipwright makes product ads that look filmed on a phone, vertical videos
+with a presenter talking to camera, single images and clips, and personal
+presenters on its servers, and returns the file. It finds reels that took off
+on a topic and breaks down a reel the user liked. It publishes nothing
+anywhere.
 
 ## Pick the right skill
 
@@ -21,11 +22,14 @@ When the user starts from one of these, load its skill instead of this one:
 | a post or a thread from X, Threads or LinkedIn | `post-to-video` |
 | a reel they want to remake | `reel-remake` |
 
-A topic, an idea or the user's own script goes through this skill: a
-presenter says it.
+A product ad with no page goes to `product-page-to-ad` too: by default it is
+one phone clip staged as a moment from life, with no sales pitch, and a
+direct sale is there for the asking. A topic, an idea or the user's own
+script goes through this skill: a presenter says it.
 
-A video without a presenter is not available in this app. When the user asks
-for one, say so and offer a presenter video on the same script.
+A story, a list or a lesson told over pictures, with no person speaking on
+screen, is not available in this app. When the user asks for one, say so and
+offer a presenter video on the same script.
 
 ## Connect
 
@@ -47,6 +51,8 @@ card starts one run at most.
 |---|---|
 | A video with a presenter talking to camera | `quote_ugc` |
 | One image | `quote_image` |
+| One clip | `quote_video` |
+| The edit of finished clips, with captions | `quote_edit` |
 | A personal presenter | `quote_actor` |
 | Reels that took off on a topic | `quote_trends` |
 | A breakdown of a reel | `quote_analysis` |
@@ -98,6 +104,13 @@ Call `list_generation_models` to see which formats each model takes, then
 `quote_image` with the prompt, a model and one of its formats. The card
 starts the image.
 
+## One clip
+
+Call `quote_video` with the prompt, a model from `list_generation_models` and
+its length. A picture it starts from is one made here or one from the
+library: `create_asset` saves a picture by its own link once the user says
+they may use it. A photo dropped into this chat does not reach Clipwright.
+
 ## Reels that took off
 
 Call `quote_trends` with the topic as `keywords` and `posted_within_days: 7`.
@@ -130,8 +143,9 @@ you took with the words it came from.
 ## After the user confirms
 
 The card tells you when the user confirmed and which run started. Read the
-run with `get_run`, the trend search with `get_trend_search` and the
-breakdown with `get_reference_analysis`; each read is free. A run is done
+run with `get_run`, an edit with `get_film_run`, the trend search with
+`get_trend_search` and the breakdown with `get_reference_analysis`; each read
+is free. A run is done
 when its state is `succeeded` or `failed`. A null value means unknown, not
 zero.
 

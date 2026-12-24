@@ -40,7 +40,7 @@ prices from the quote or from `list_prices`, never from memory: they change.
 | What | Free quote | Paid call |
 |---|---|---|
 | Short UGC video with a presenter | `quote_ugc` | `make_ugc` |
-| An ad or a UGC video that looks filmed on a phone (read `get_ad_guide` first) | `quote_image`, `quote_video`, `quote_edit` | `generate_image`, `generate_video`, `render_edit` |
+| An ad or a UGC video that looks filmed on a phone, a skit, a street interview or a podcast clip (read `get_ad_guide` first) | `quote_image`, `quote_video`, `quote_edit` | `generate_image`, `generate_video`, `render_edit` |
 | A multi-shot ad from generated clips (read `get_ad_guide` first) | `quote_image`, `quote_video`, `quote_voice`, `quote_edit` | `generate_image`, `generate_video`, `make_voice`, `render_edit` |
 | Faceless video (narration over still pictures) | `quote_faceless` | `make_faceless` |
 | One image | `quote_image` | `generate_image` |

@@ -159,7 +159,7 @@ export interface CreateServerOptions {
 export const GET_AD_GUIDE_DESCRIPTION = "Free. Read this first for an ad, a product video, a UGC video or a testimonial: section workflow " +
   "(also the answer with no section) picks the format, by default a phone clip, else a multi-shot ad, make_ugc for a person talking to " +
   "camera, and lists its questions with their defaults, then names the other sections. section phone_clip: the default ad whole: seven kinds of " +
-  "UGC video, the script, the prompt, the check. section ugc: the rules of an ad made with make_ugc: the " +
+  "UGC video, the script, the prompt, the check. section ad_scenes: the same clip as a skit, a street interview or a podcast clip. section ugc: the rules of an ad made with make_ugc: the " +
   "word → device catalogue (which list_moves names fit which words), the hook, poses, live shots by action, captions, hands and timeline, " +
   "and density. The other sections are the method for making the multi-shot ad yourself shot by shot: " +
   "product and hero sheets, location, state stills, a motion test, the shot list, takes, a frame audit, repair, and the edit with " +

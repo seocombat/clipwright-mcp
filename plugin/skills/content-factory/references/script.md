@@ -55,8 +55,9 @@ Show the script as numbered beats, one line each, with its role:
 5. [CTA] …
 ```
 
-Roles are labels for the user, not words to speak. Three or four beats suit
-a 15-second ad, five to seven a 30-second ad (the default); four to seven
+Roles are labels for the user, not words to speak. A phone clip has a beat
+for each cut, and one of them is silent. In a multi-shot ad, three or four
+beats suit 15 seconds, five to seven the default 30; four to seven
 suit a faceless video of about 50 to 90 words.
 
 ## Counting
@@ -66,7 +67,8 @@ Under the beats write:
 - **Words:** the spoken words, counted.
 - **Seconds:** words ÷ 3.2 for English. Most other languages read slower, so
   start from words ÷ 2.2 and let the quote correct you.
-- **Length to ask for:** for an ad, 30 seconds by default (about 95 words),
+- **Length to ask for:** for an ad, a phone clip of 12 seconds by default (20
+  to 28 words); for a multi-shot ad, 30 seconds by default (about 95 words),
   or 15 for one benefit and one call to action (about 47 words). These counts
   are this skill's estimate, not the guide's: the guide checks the voice take
   against the seconds the narrator speaks over and asks for a new script when

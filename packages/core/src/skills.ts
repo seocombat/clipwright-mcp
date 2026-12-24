@@ -236,9 +236,9 @@ function explainerOffer(ownAgent: boolean, sold: boolean): string {
     "off, passed as character_details; reuse one only when the user asks or the brand has its own. A delivered explainer keeps " +
     "its hero as a mascot (list_assets with mascot true); its id as mascot_id gives the same hero again with no pose pictures made or charged.";
 }
-export const AD_GUIDE_INSTRUCTION = " Before you write an ad's devices and live shots, or make an ad yourself shot by shot with generate_image, " +
-  "generate_video, make_voice and render_edit, read get_ad_guide (free): with no section it answers its workflow and names " +
-  "the other sections; section ugc holds the make_ugc rules.";
+export const AD_GUIDE_INSTRUCTION = " Before you make an ad with generate_image, generate_video and render_edit, or write a make_ugc ad's devices and live " +
+  "shots, read get_ad_guide (free): with no section it answers its workflow and names the other sections; section phone_clip holds the " +
+  "default ad, section ugc the make_ugc rules.";
 export const adMethodInstruction = (adGuide: boolean): string => "Ads: a make_ugc video is the presenter talking unless the request puts " +
   "devices on its words. " + (adGuide ? "get_ad_guide section ugc holds the method: the word → device table (list_moves moves on a number, " +
     "the product's name, the offer, the call to action), the hook, live shots of the actor (shots) and edit_sounds on cuts. "
@@ -259,12 +259,12 @@ function facelessRoute({ ownAgent, explainer, facelessDiy }: InstructionModes): 
 }
 export interface InstructionModes { ownAgent: boolean; explainer: boolean; adGuide: boolean; facelessDiy: boolean }
 export const ROUTER_HEAD = "Pick the format first, then follow its workflow:";
-export const AD_ROUTE = "- An ad or product video: by default a multi-shot ad from generated clips (generate_image, generate_video, " +
-  "make_voice, render_edit); read get_ad_guide section workflow first. Held or worn, English: voice layout rotates.";
+export const AD_ROUTE = "- An ad, product or UGC video: by default a phone clip, every shot and the voice in one generate_video call (generate_image, " +
+  "generate_video, render_edit); read get_ad_guide section workflow first. Over 45 s or not in English: a multi-shot ad.";
 export const PRESENTER_ROUTE = "- An ad, a product video or a person talking to camera: make_ugc, with the five choices below.";
 export function formatRouter(modes: InstructionModes): string {
   return [ROUTER_HEAD,
-    ...modes.adGuide ? [AD_ROUTE, "- A person talking to camera (UGC, a testimonial, a talking head), when asked for one: make_ugc, with the five " +
+    ...modes.adGuide ? [AD_ROUTE, "- One person talking to camera throughout (a testimonial, a talking head), when asked for one: make_ugc, with the five " +
       "choices of get_ad_guide section workflow."] : [PRESENTER_ROUTE],
     facelessRoute(modes),
     "- One image or one clip: generate_image or generate_video directly.",
@@ -284,14 +284,14 @@ export const mcpServerInstructions = ({ ownAgent, explainer, adGuide, facelessDi
 const serverInstructions = (offer: string, modes: InstructionModes): string =>
   "Clipwright makes presenter (UGC) and faceless videos, images and clips on its servers and returns the file; it publishes " +
   "nothing anywhere.\n\n" +
-  "describe_tool answers a tool's or field's full guidance, free: read it before first use, such as quote_ugc templates.\n\n" +
+  "describe_tool gives a tool's or field's full guidance, free: read it before first use, as for quote_ugc templates.\n\n" +
   "Quote first. Call the matching quote tool before every paid tool: quote_ugc before make_ugc, quote_faceless before " +
-  "make_faceless. Show the credits and wait for the user's go-ahead before the paid call; a go-ahead for " +
+  "make_faceless. Show the credits and wait for the user's go-ahead before the paid call (\"up to you\" is not one); a go-ahead for " +
   "this order with unchanged terms needs no second ask. A quote_ugc price is an estimate: the charge follows the " +
-  "measured video and can land above or below it; say so before the run. Take prices from the quote or list_prices, " +
+  "measured video and can land above or below it; say so first. Take prices from the quote or list_prices, " +
   "never from memory.\n\n" +
   "A paid call returns a run_id at once: poll get_run until the state is succeeded or failed. " +
-  "Show display_markdown as it came, unless a card already shows it. A null value means unknown, not zero. On " +
+  "Show display_markdown as is, unless a card shows it. A null value means unknown, not zero. On " +
   "retryable: false, don't repeat the call unchanged: fix the arguments it names, or tell the user. If a paid call's " +
   "answer is lost, repeat it with the same arguments, key and attempt: that returns the run already started. A higher " +
   "attempt starts a new paid run; retryable: true alone never permits one.\n\n" +
@@ -305,7 +305,7 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
   "If no tool fits or a result disappoints, offer to tell Clipwright with " +
   "send_feedback (free; pass run_id). Send it once the user agrees.\n\n" +
   `Start from what works. Only a topic, no product: ${facelessQuoteStep(modes.ownAgent)} first. ` +
-  (modes.adGuide ? "For an ad, take steps 1 and 2 first, then follow get_ad_guide's workflow; if the user declines, go on with the ad. " : "") +
+  (modes.adGuide ? "For an ad, take steps 1 and 2 first, then follow get_ad_guide's workflow, not steps 3 and 4; if the user declines, go on with the ad. " : "") +
   "Given only a product, a link or a plain script, don't go " +
   "straight to one talking-head make_ugc; lead this brief. 1. Ask the topic in a few words and quote_trends it; at 0 credits run " +
   "find_trends with max_credits: 0 at once, once a brief, else wait for a yes. Recommend one reel that took off, with views, " +
@@ -323,8 +323,8 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
   "Keep the mechanic visible: its hook in the first 2 s, its structure and pace, on-screen text and caption_emphasis with punch_in. " +
   "Ask for 1 to 3 of the user's pictures (the product, the storefront, the site) or read them from the product page, and place them " +
   "where the reference shows the product; scenes only for what the user has no picture of. The presenter " +
-  "speaks where the reference has a person talking; given pictures, never deliver a presenter-only video. Trial credits do not " +
-  "pay for generate_image or generate_video: build the first video from these layers, within the balance, showing each quote line. " +
+  "speaks where the reference has a person talking; given pictures, never deliver a presenter-only video. Trial credits " +
+  "pay for generate_image and generate_video in one phone clip only: build any other first video from these layers, within the balance, showing each quote line. " +
   "In plan_reference_remake pass each picture in assets as an asset_id (create_asset, with the rights confirmed) with media_type \"image\", its anchor " +
   "the script's words it shows on; in a direct make_ugc, as inserts, each with its own id and media_type \"image\", with broll_policy \"anyone\", a plain script whose " +
   "words their anchor quotes, and an asset_id or a public https media_url. With no picture, use scenes, captions " +

@@ -11,6 +11,7 @@ import { MASCOT_POSES } from "./mascots.js";
 import { maxCreditsField } from "./max-credits.js";
 import { OWN_AGENT_SKILLS, OWN_FREE_STILLS, OWN_FREE_STILLS_PER_ACCOUNT, OWN_FREE_STILLS_WINDOW_HOURS, OWN_STILLS_MAX_PER_CALL, OWN_STILLS_SINGLE_MAX, OWN_VOICE_MAX_SECONDS } from "./own-agent-price.js";
 import { runId } from "./runs.js";
+import { CAPTION_STYLES, type CaptionStyleName } from "./skills.js";
 import { lexicalWords, withoutAudioTags } from "./speech-words.js";
 import { TTS_MODEL_CHAR_CAP, VOICE_NAME_PATTERN } from "./voices.js";
 
@@ -206,6 +207,8 @@ const editCaption = z.strictObject({
   .refine(caption => caption.highlight === undefined || caption.highlight < caption.text.split(/\s+/).length,
     "highlight names a word the caption does not have");
 
+export const SPEECH_CAPTION_STYLES = CAPTION_STYLES.filter((style): style is Exclude<CaptionStyleName, "punch"> => style !== "punch");
+
 export const filmEditInput = z.strictObject({
   clips: z.array(editClip).min(1).max(FILM_EDIT_MAX_CLIPS)
     .describe("The cut in order, each a window of one of your clips; they play back to back with hard cuts"),
@@ -217,6 +220,10 @@ export const filmEditInput = z.strictObject({
   }).optional().describe("The voice-over; without it the edit is silent"),
   captions: z.array(editCaption).max(FILM_EDIT_MAX_CAPTIONS).default([])
     .describe("Burned-in captions, each in its style: outline (default), banner or badge"),
+  speech_caption_style: z.enum(["none", ...SPEECH_CAPTION_STYLES]).optional().describe("The look of the captions render_edit makes itself from " +
+    "its clips' speech: none turns them all off, a name draws them in that make_ugc caption_style (all but punch; they play at " +
+    "https://clipwright.io/captions). Omitted: white capitals, the spoken word boxed. The place stays each clip's caption_position; " +
+    "the captions you write yourself keep their own style"),
   hold: z.number().min(0).max(FILM_EDIT_MAX_HOLD_SEC).default(0)
     .describe("Keep 0: a held last frame is refused; end on the last shot's motion"),
   music: editMusic.optional().describe("Music from at to the end: a library track (free) or one made for the cut (paid on delivery); " +
@@ -442,7 +449,7 @@ export const filmRun = z.strictObject({
     thumbnail_url: z.string().url().nullable().default(null),
     speech_captions: z.array(madeSpeechCaption).optional()
       .describe("film_edit: the captions render_edit made of spoken windows, in the shape captions takes; absent when it made none. " +
-        "To fix a word, copy them into captions and correct it") })
+        "To fix a word, copy them into captions and correct it; copies are drawn in captions' styles, not in speech_caption_style") })
     .optional(),
   hero: z.strictObject({ mascot_id: assetId, poses: z.array(z.enum(MASCOT_POSES)), character: z.string().nullable(),
     sheet_url: z.string().url().nullable().default(null) }).optional(),

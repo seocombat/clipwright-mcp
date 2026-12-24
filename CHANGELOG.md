@@ -18,6 +18,22 @@ listed under.
 
 ## [Unreleased]
 
+## [0.102.0] - 2026-12-24
+
+### Added
+
+- *Server-side:* Claude can now load Clipwright's skills straight from the hosted server, with nothing to install. They cover turning an article, a post, a product page or a topic into a video, remaking a reel, and starting from a niche with no idea yet. Your Claude app must support skills from connected servers.
+- Three more video models, each with sound if you ask for it. PixVerse V7 costs 9 credits a second and Seedance 2.6 Flash 13, both at 480p. Muse Video 2 costs 8 a second at 720p; its sound is often very quiet, so describe the sound you want and call it loud.
+- *Server-side:* A clip you asked for with sound that comes back silent is free. After three of those in 24 hours, new clips with sound wait until the first of the three is a day old; clips without sound still start.
+- When you edit clips where someone talks, you can now pick the look of the captions, from 23 of the styles presenter videos have, or turn them off. The price stays the same. See the styles at clipwright.io/captions.
+
+### Changed
+
+- *Server-side:* Ask for an ad and your agent now makes a short one that looks filmed on a phone by default: a person uses the product and talks. You can still ask for an ad made shot by shot.
+- *Server-side:* Trial credits now also cover one short phone-style ad: two pictures, one clip of up to 12 seconds and its captions. Any other single picture or clip still needs bought credits. The free quote tells you whether trial credits cover it.
+- *Dashboard:* The home page now shows phone-style ads. Each video waits for you to press play, and you can copy the requests into your agent.
+- *Server-side:* If you ask a model that has no 720p for a size it does not sell, the refusal now names the size it does sell and the price.
+
 ## [0.101.0] - 2026-12-22
 
 ### Added

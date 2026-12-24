@@ -103,6 +103,10 @@ Check the new cut the same way.
 
 ## An ad cut (`render_edit`)
 
+A phone clip: repeat the check in the guide's `phone_clip` section on the
+finished cut with `take_frames`, read the captions against the script, and
+quote `warnings[]` word for word. The steps below are for a multi-shot ad.
+
 1. The ad guide's final check (`get_ad_guide`, `section: "final_check"`):
    `take_frames` with the `run_id` of `render_edit`, the first 3 seconds at
    12 frames a second, and every line ticked with the seconds read.

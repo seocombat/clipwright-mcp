@@ -173,7 +173,7 @@ Each gives the agent a short plan: it quotes every paid step and waits
 for your yes before spending credits. All arguments are optional; the agent asks
 for what is missing.
 
-- `make_ad` — a multi-shot product ad from generated clips, a voice-over and captions. Arguments: `product`, `brief`.
+- `make_ad` — a product ad that looks filmed on a phone: a person uses the product and talks. Arguments: `product`, `brief`.
 - `make_faceless_video` — a story, list, how-to, explainer or cartoon video with no presenter. Arguments: `topic`, `format`.
 - `remake_reel` — a new video on the pattern of a reel you bring. Arguments: `reel`, `product`.
 - `edit_video` — a change to a video you made with Clipwright. Arguments: `video`, `change`.

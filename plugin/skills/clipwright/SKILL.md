@@ -6,7 +6,7 @@ description: Use when the user asks for a UGC ad, a talking-presenter video for 
 # Clipwright
 
 Clipwright renders video and images on its servers and returns the file. It
-does not publish anywhere. This plugin connects the hosted Clipwright MCP
+does not publish anywhere. Its tools come from the hosted Clipwright MCP
 server.
 
 ## Pick the right skill
@@ -32,17 +32,19 @@ credits; more are sold on the Clipwright pricing page.
 ## The rule: quote first
 
 Every paid tool has a free quote. Call the quote before every paid step, show
-the user the credits, and start the paid call only after they agree. Each
-tool's description names the arguments it takes. Take prices from the quote or
-from `list_prices`, never from memory: they change.
+the user the credits, and start the paid call only after they agree to that
+price. "Up to you" or a picked option is not a yes to it: make the choice, name
+its credits and ask. Each tool's description names the arguments it takes. Take
+prices from the quote or from `list_prices`, never from memory: they change.
 
 | What | Free quote | Paid call |
 |---|---|---|
 | Short UGC video with a presenter | `quote_ugc` | `make_ugc` |
+| An ad or a UGC video that looks filmed on a phone (read `get_ad_guide` first) | `quote_image`, `quote_video`, `quote_edit` | `generate_image`, `generate_video`, `render_edit` |
 | A multi-shot ad from generated clips (read `get_ad_guide` first) | `quote_image`, `quote_video`, `quote_voice`, `quote_edit` | `generate_image`, `generate_video`, `make_voice`, `render_edit` |
 | Faceless video (narration over still pictures) | `quote_faceless` | `make_faceless` |
 | One image | `quote_image` | `generate_image` |
-| One silent clip | `quote_video` | `generate_video` |
+| One clip | `quote_video` | `generate_video` |
 | A custom presenter | `quote_actor` | `create_actor` |
 | A reading of a reference ad | `quote_analysis` | `analyze_reference` |
 | A creator's latest 12 videos with x to their median | `quote_creator_profile` | `analyze_creator` |
@@ -84,8 +86,10 @@ only when the brief already answers it.
 ## A product link in the brief
 
 Clipwright takes no product URL. Read the page with your own web tools, write
-the script from the claims the page makes, and quote it. To put the product in
-the presenter's hands, save its picture as an image asset with `create_asset`
+the script from the claims the page makes, and quote it. An ad for a product
+follows `get_ad_guide`: the product photo goes straight into the clip. Only
+for a presenter video the user asked for, put the product in the presenter's
+hands: save its picture as an image asset with `create_asset`
 (the user must hold the rights), then derive a presenter holding it with
 `create_actor` and `from_actor_id`.
 

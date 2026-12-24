@@ -58,7 +58,7 @@ function cardLines(profile: NonNullable<ReferenceAnalysis["reference_profile"]>,
   }
 }
 
-const NO_SCRIPT_MAKES: Readonly<Record<string, string>> = { get_ad_guide: "a multi-shot ad", get_film_guide: "a faceless or cartoon video",
+const NO_SCRIPT_MAKES: Readonly<Record<string, string>> = { get_ad_guide: "an ad or a UGC video", get_film_guide: "a faceless or cartoon video",
   make_faceless: "a faceless video made for you", make_ugc: "a presenter video made for you" };
 export const NO_SCRIPT_LINE_HEAD = "**No script or product of your own?**";
 export const noScriptLine = ({ tools, credits_from }: NonNullable<ReferenceAnalysis["next_no_script"]>): string =>

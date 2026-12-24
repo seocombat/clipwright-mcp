@@ -33,7 +33,8 @@ export const VARIETY_RECENT_MAX = 3;
 export function varietyOrder(seed: string, axis: string, options: readonly string[], recent: readonly string[] = []): string[] {
   const keyed = options.map(option => ({ option, key: themeSeedHash(`${seed}:${axis}:${option}`) }));
   const order = keyed.sort((a, b) => a.key - b.key || (a.option < b.option ? -1 : 1)).map(entry => entry.option);
-  const used = [...new Set(recent.filter(entry => options.includes(entry)))].reverse();
+  const same = axis === "hero" ? (entry: string) => entry.split(", voice ", 1)[0]!.toLowerCase() : (entry: string) => entry;
+  const used = [...new Set(recent.flatMap(entry => options.find(option => same(option) === same(entry)) ?? []))].reverse();
   return [...order.filter(entry => !used.includes(entry)), ...used];
 }
 

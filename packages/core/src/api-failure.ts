@@ -500,8 +500,9 @@ export const UNAUTHORIZED_NEXT_ACTION =
   "signs in again. Then call get_account, which is free, to confirm.";
 
 export const PURCHASE_NEEDED_NEXT_ACTION =
-  "STOP. Do NOT retry: this call needs bought credits, and repeating it gives the same answer. Tell the user to buy a " +
-  `credit pack or pick a plan at ${PUBLIC_BILLING_URL}, then call again. Nothing was charged and no run was created.`;
+  "STOP. Do NOT repeat this call unchanged: trial credits do not cover it. If the message names a picture or clip they do cover and it " +
+  "fits the user's plan, quote that one; otherwise tell the user to buy a credit pack or pick a plan at " +
+  `${PUBLIC_BILLING_URL}, then call again. Nothing was charged and no run was created.`;
 
 const shortBy = (need: { balanceCredits: number; requiredCredits: number }): string =>
   creditsShort(need) > 0 ? ` (${creditsShort(need)} short)` : "";

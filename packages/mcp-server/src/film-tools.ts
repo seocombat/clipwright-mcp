@@ -261,7 +261,7 @@ async function guideAnswer<T>(read: () => Promise<T>, what: string, log: (line: 
 }
 
 export async function stdioModes(client: Pick<ClipwrightClient, "getFilmGuide" | "getAdGuide" | "listPrices">,
-  log: (line: string) => void = console.error): Promise<Required<Omit<CreateServerOptions, "fileAccess" | "cards" | "surface" | "extension">>> {
+  log: (line: string) => void = console.error): Promise<Required<Omit<CreateServerOptions, "fileAccess" | "cards" | "surface" | "extension" | "skills">>> {
   const priced = client.listPrices().then(answer => ({ explainer: sellsExplainer(answer.prices), prices: knownPrices(answer) ?? BASE_PRICES }),
     () => { log("clipwright mcp: could not read the price list; starting with the base prices, without the explainer offer"); return { explainer: false, prices: BASE_PRICES }; });
   const [film, { explainer: sold, prices }] = await Promise.all([guideAnswer(() => client.getFilmGuide(), "film", log), priced]);

@@ -21,13 +21,14 @@ const userArgs = (args: Record<string, string | undefined>, names: readonly stri
   `${FENCE}text`, ...names.map((name) => `${name}: ${fenced(args[name])}`), FENCE,
 ].join("\n");
 
-const trendsStep = (listed: (tool: string) => boolean, topic: string): string | false =>
+const trendsStep = (listed: (tool: string) => boolean, topic: string, picked = "is remade as in the remake_reel prompt"): string | false =>
   listed("quote_trends") && listed("find_trends") &&
   `Look first at reels on ${topic} that took off, unless the user brings a script or a reel or skips it. Quote the search with ` +
     "`quote_trends`; a priced search, or any further one, waits for the user's yes; when the quote is free, run `find_trends` at once with " +
     "max_credits: 0, once for this brief. Recommend one reel by its fit to the brief, not x_median alone, with its views, x_median " +
     "and why it fits; show the others on request." +
-    (listed("analyze_reference") ? " A reel the user picks is remade as in the remake_reel prompt." : "");
+    (listed("analyze_reference") ? ` A reel the user picks ${picked}.` : "");
+const AD_REEL = "gives the ad its hook, order of beats and pace, never its words: break it down with `analyze_reference` (`quote_analysis` first), then go on to step 2";
 
 interface PathPrompt {
   name: string;
@@ -42,26 +43,27 @@ const PROMPTS: readonly PathPrompt[] = [
   {
     name: "make_ad",
     title: "Make an ad",
-    description: "A multi-shot product ad from generated clips, a voice-over and captions. The agent takes your brief, quotes each paid " +
-      "step and waits for your yes, then makes the clips and cuts the ad.",
+    description: "A product ad that looks filmed on a phone: a person uses the product, talks and shows it, with captions. The agent takes " +
+      "your brief, quotes each paid step and waits for your yes, then makes the ad.",
     args: { product: said("The product: its name or a link to its page."), brief: said("Anything already decided: audience, hook, offer, length.") },
-    needs: ["get_ad_guide", "quote_image", "generate_image", "quote_video", "generate_video", "quote_voice", "make_voice", "take_frames",
-      "quote_edit", "render_edit", "get_film_run"],
+    needs: ["get_ad_guide", "quote_image", "generate_image", "quote_video", "generate_video", "take_frames", "quote_edit", "render_edit",
+      "get_film_run"],
     text: (args, listed) => [
       "Make an ad.",
       userArgs(args, ["product", "brief"]),
       "If product is empty, ask the user for the product's name or a link to its page.",
       steps([
-        trendsStep(listed, "the product's topic"),
-        "Read `get_ad_guide` (section workflow) and follow it: by default a multi-shot ad from generated clips; `make_ugc` only for a " +
-          `person talking to camera. Ask its questions and take its defaults for the rest. ${THIRD_PARTY}`,
+        trendsStep(listed, "the product's topic", AD_REEL),
+        "Read `get_ad_guide` (section workflow) and follow it: by default a phone clip (section phone_clip); `make_ugc` only for a " +
+          "person talking to camera, or for a tour of several screens of an app or a site, and then `quote_ugc` and `make_ugc` take the place of the quotes and calls below. " +
+          `Ask its questions and take its defaults for the rest. ${THIRD_PARTY}`,
         listed("upload_image") && listed("create_upload") && "Get the product photo with `upload_image` from a public link, or with " +
           "`create_upload` for a page where the user drops it: a photo attached in the chat does not reach Clipwright. Its upload_id is " +
           "the reference for the pictures.",
-        `${QUOTE_RULE} For this ad: \`quote_image\`, \`quote_video\`, \`quote_voice\` and \`quote_edit\`.`,
-        "After the user's yes, make the pictures with `generate_image`, the clips with `generate_video` and the voice with `make_voice`. " +
+        `${QUOTE_RULE} For this ad: \`quote_image\`, \`quote_video\` and \`quote_edit\`.`,
+        "After the user's yes, make the pictures with `generate_image` and the clip with `generate_video`. " +
           "Look at every take with `take_frames` before you cut it.",
-        "After the user's yes to the edit's quote, cut the ad with `render_edit` and call `get_film_run` until it has succeeded or failed.",
+        "After the user's yes to the edit's quote, add the captions with `render_edit` and call `get_film_run` until it has succeeded or failed.",
         REPORT,
         "For a change after delivery, change the edit list, run `quote_edit`, then, after the user's yes, `render_edit` again.",
       ]),

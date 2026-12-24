@@ -16,7 +16,7 @@ export const GENERATE_VIDEO_RUN_PATH = "/v1/skills/generate_video/run";
 export const GENERATION_IMAGE_MODELS = ["seedream-5.0-flash", "seedream-5.5", "flare", "gemini-3-pro-image", "gemini-nano-banana-2.1"] as const;
 export const GENERATION_VIDEO_MODELS = [
   "seedance-2.0", "seedance-2.0-mini", "seedance-2.0-fast", "seedance-2.5", "seedance-2.5-flash", "happywan", "kling-3.0", "kling-4.0",
-  "kling-4.0-flash", "gemini-omni-flash-1.1", "gemini-omni-flash-1.2",
+  "kling-4.0-flash", "gemini-omni-flash-1.1", "gemini-omni-flash-1.2", "pixverse-v7", "muse-video-2", "seedance-2.6-flash",
 ] as const;
 export type GenerationImageModel = (typeof GENERATION_IMAGE_MODELS)[number];
 export type GenerationVideoModel = (typeof GENERATION_VIDEO_MODELS)[number];
@@ -256,6 +256,33 @@ export const GENERATION_CAPABILITIES: GenerationCapabilities = deepFreeze({
     rows: [...referenceVertical(video("360p", 360, 640, 5, H264, { vertical: true }, OMNI_DRAFT_360P)),
       ...referenceVertical(video("720p", 720, 1280, 12, H264, { vertical: true, horizontal: true }))],
   },
+  "pixverse-v7": {
+    kind: "video",
+    fps: GENERATION_VIDEO_FPS,
+    modes: { text: true, first_frame: true, reference: true },
+    duration_s: { min: 3, max: 15 },
+    last_frame: false,
+    audio: true,
+    rows: referenceVertical(video("480p", 480, 854, 9, H264, { vertical: true, horizontal: true })),
+  },
+  "muse-video-2": {
+    kind: "video",
+    fps: GENERATION_VIDEO_FPS,
+    modes: { text: true, first_frame: true, reference: true },
+    duration_s: { min: 4, max: 15 },
+    last_frame: false,
+    audio: true,
+    rows: referenceVertical(video("720p", 720, 1280, 8, H264, { vertical: true, horizontal: true })),
+  },
+  "seedance-2.6-flash": {
+    kind: "video",
+    fps: GENERATION_VIDEO_FPS,
+    modes: { text: true, first_frame: true, reference: true },
+    duration_s: { min: 4, max: 15 },
+    last_frame: false,
+    audio: true,
+    rows: referenceVertical(video("480p", 480, 854, 13, H264, { vertical: true, horizontal: true })),
+  },
 });
 
 function deepFreeze<T>(value: T): T {
@@ -327,7 +354,8 @@ const videoRequestFields = z.strictObject({
   model: z.enum(GENERATION_VIDEO_MODELS),
   mode: z.enum(GENERATION_VIDEO_MODES),
   aspect_ratio: z.enum(GENERATION_VIDEO_ASPECTS),
-  resolution: z.enum(GENERATION_RESOLUTIONS).default("720p").describe("The clip's resolution; omitted means 720p. Rows and prices per resolution: list_generation_models."),
+  resolution: z.enum(GENERATION_RESOLUTIONS).default("720p").describe("The clip's resolution; omitted means 720p. Some models sell only " +
+    "480p: name it there. Rows and prices per resolution: list_generation_models."),
   duration_s: z.number().int().positive().safe(),
   first_frame: generationReference.optional(),
   last_frame: generationReference.optional(),

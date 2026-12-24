@@ -451,6 +451,7 @@ const BARE_ERROR_CODES = [
   "run_media_in_use",
   "run_not_finished",
   "run_not_found",
+  "sound_clips_paused",
   "source_aspect_mismatch",
   "source_not_usable",
   "take_check_limited",

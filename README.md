@@ -34,7 +34,7 @@ Recipe skills start from what you have:
 |---|---|---|
 | `article-to-video` | an article, blog post, newsletter or PDF | a faceless video of it, or a presenter saying it |
 | `news-to-video` | a topic, for today's news on it | a faceless video from two or three fresh articles |
-| `product-page-to-ad` | a product page or the product's details | a multi-shot ad, or a presenter when you ask for one |
+| `product-page-to-ad` | a product page or the product's details | an ad that looks filmed on a phone, or a presenter when you ask for one |
 | `post-to-video` | a post or thread from X, Threads or LinkedIn | a presenter saying the take, or narration over pictures |
 | `topic-to-video` | a topic, an idea or your own script | a faceless story, list, cartoon or explainer, on your own pictures if you have them |
 | `reel-remake` | a reel you liked | a new video on its hook and beats, in your own words |

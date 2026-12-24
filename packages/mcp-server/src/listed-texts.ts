@@ -19,6 +19,7 @@ const PAID_EDITS_CLOSED = "While paid edits are closed it answers editing_disabl
 const CANDIDATES_CLOSED = "While shot candidates are closed it answers editing_disabled and charges nothing.";
 const CLOSED_GENERATIONS ="While generations are closed it answers generations_disabled or generations_marking_pending and charges nothing.";
 const RESOLUTION = "Omit for 720p, the default; 1080p only if the user asks.";
+export const SMALL_MODELS = "Some models sell only 480p: pass that resolution for them.";
 
 export const adMethodPointer = (guide: boolean): string => "With no templates, moves (list_moves) or live shots (shots) on its words, the " +
   `video is the presenter talking${guide ? "; get_ad_guide section ugc maps script words to these devices."
@@ -29,7 +30,7 @@ export function generateVideoRoute({ ad, film, filmFormats }: ListedGuides): str
   const faceless = filmFormats ? "for a story, list, cartoon or explainer video, read get_film_guide first"
     : film ? "for an explainer, read get_film_guide first; a narrated story, list or cartoon video is one make_faceless run"
       : "a narrated story, list or cartoon video is one make_faceless run";
-  if (ad) return `One clip is one shot. For an ad, read get_ad_guide first; ${faceless}.`;
+  if (ad) return `One clip is one shot, or several when the prompt writes timed cuts. For an ad or UGC, read get_ad_guide first; ${faceless}.`;
   return `One clip is one shot. ${faceless[0]!.toUpperCase()}${faceless.slice(1)}; an ad with a presenter is one make_ugc run.`;
 }
 export const withRoute = (text: string, route: string): string => {
@@ -39,9 +40,9 @@ export const withRoute = (text: string, route: string): string => {
 };
 export function ugcRouteLine(adGuide: boolean, filmGuide: boolean): string {
   const route = "For a talking presenter video.";
-  if (adGuide && filmGuide) return `${route} For a multi-shot ad, read get_ad_guide first; for a story, list, cartoon or explainer, get_film_guide.`;
+  if (adGuide && filmGuide) return `${route} For an ad or a product in use, read get_ad_guide first; for a story, list, cartoon or explainer, get_film_guide.`;
   if (filmGuide) return `${route} For a story, list, cartoon or explainer, read get_film_guide first.`;
-  return adGuide ? `${route} For a multi-shot ad, read get_ad_guide first.` : route;
+  return adGuide ? `${route} For an ad or a product in use, read get_ad_guide first.` : route;
 }
 
 export const LISTED_DESCRIPTIONS: Record<string, string> = {
@@ -86,7 +87,7 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     `then ${TREND_PAGE_PAID_CREDITS} credits; up to ${TREND_SEARCH_MAX_PAGES} pages, search_id and page alone.`,
   trend_niches: `Free. ${thirdPartyData("creators' hashtags")} ` + "Alone: the saved niches, the first the primary, and suggested ones from analysed creators; none: extract_brand " +
     "on the brand's site. niches: the list to save, at most 3, replacing it; [] clears it.",
-  make_ugc: "Make an ad, a UGC video or a product video in which a presenter talks to the camera, from a script: a lip-synced video " +
+  make_ugc: "Make a video in which one presenter talks to the camera, from a script: a lip-synced video " +
     "with an actor, a voice, captions, music, templates, moves, inserts and live shots. The actor is actor_id, image or the default. Format and resolution follow the request " +
     "and the source, defaulting to 720x1280. Captions and emphasis follow edit_style, which the quote names; edit_style \"bare\" adds none. " +
     "Poll get_run with its poll.arguments; a failed run whose video " +
@@ -127,7 +128,7 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     `charged nothing. ${CLOSED_GENERATIONS}`,
   quote_video: "Price one generate_video call without spending credits (unit_credits per second of duration_s). Pass prompt, or " +
     "shot: the clip as framing, subject, beats of 1 to 5 seconds, camera, light and continuity, each written as what the frame shows " +
-    "(describe_tool quote_video says how). A reference is " +
+    `(describe_tool quote_video says how). ${SMALL_MODELS} A reference is ` +
     `as quote_image states it. A first_frame or references can wait for the run: the price is the same, and warnings say what is ` +
     `not checked yet. A voice_run_id is read here too: a duration_s under its line plus the lead, rounded up, is refused. A ` +
     `generation that fails is charged nothing. ${CLOSED_GENERATIONS}`,
@@ -141,7 +142,7 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     `profile_unavailable, source_failed, enqueue_failed). ${thirdPartyData("the creator's account")} untrusted_content lists those fields. wait_seconds (at most 50) holds ` +
     "the answer. Free.",
   generate_video: "Generate one clip from a prompt or a shot. A new run, charged unit_credits per second of duration_s once " +
-    `delivered. Modes: text; first_frame (the requested format within 2%); reference (1 to 4). On a model listed voice: true, ` +
+    `delivered. ${SMALL_MODELS} Modes: text; first_frame (the requested format within 2%); reference (1 to 4). On a model listed voice: true, ` +
     "voice_run_id has the person speak a delivered make_voice line in reference mode with audio: true: one make_voice line per " +
     `clip, one speaker. Poll get_run. ${GENERATION_RULES}`,
   delete_creator_profile: "Delete a creator profile and what it read, at once; profiling the link again is paid. The charge " +

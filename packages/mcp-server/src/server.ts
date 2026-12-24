@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 
 import { McpServer } from "@modelcontextprotocol/server";
+import type { SkillCatalog } from "@modelcontextprotocol/server/ext/skills";
 import { z } from "zod";
 import type { ClipwrightClient } from "@clipwright/sdk";
 import {
@@ -122,7 +123,7 @@ import { registerRunListTool } from "./run-list-tool.js";
 import { BASE_PRICES } from "./offer.js";
 import { fetchImage } from "./images.js";
 import { advertiseSlimTools, describeTool } from "./advertised-schema.js";
-import { adMethodPointer, generateVideoRoute, ugcRouteLine, withRoute } from "./listed-texts.js";
+import { adMethodPointer, generateVideoRoute, SMALL_MODELS, ugcRouteLine, withRoute } from "./listed-texts.js";
 import { answerInvalidArguments, answerUnknownTools } from "./invalid-arguments.js";
 import { registerPrompts } from "./prompts.js";
 import { cardMeta, cardQuoteAnswer, declaresUi, registerCard, type CardOptions } from "./card.js";
@@ -152,11 +153,13 @@ export interface CreateServerOptions {
   cards?: CardOptions;
   surface?: Surface;
   extension?: SurfaceExtension;
+  skills?: SkillCatalog;
 }
 
 export const GET_AD_GUIDE_DESCRIPTION = "Free. Read this first for an ad, a product video, a UGC video or a testimonial: section workflow " +
-  "(also the answer with no section) picks the format, by default a multi-shot ad from generated clips, make_ugc for a person talking to " +
-  "camera, and lists its questions with their defaults, then names the other sections. section ugc: the rules of an ad made with make_ugc: the " +
+  "(also the answer with no section) picks the format, by default a phone clip, else a multi-shot ad, make_ugc for a person talking to " +
+  "camera, and lists its questions with their defaults, then names the other sections. section phone_clip: the default ad whole: seven kinds of " +
+  "UGC video, the script, the prompt, the check. section ugc: the rules of an ad made with make_ugc: the " +
   "word → device catalogue (which list_moves names fit which words), the hook, poses, live shots by action, captions, hands and timeline, " +
   "and density. The other sections are the method for making the multi-shot ad yourself shot by shot: " +
   "product and hero sheets, location, state stills, a motion test, the shot list, takes, a frame audit, repair, and the edit with " +
@@ -569,7 +572,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description:
         "Price one generate_video call without spending credits: its credits (unit_credits per second of duration_s), " +
-        `its width and height, and warnings. ${shotGuide} A reference is as quote_image states it. A first_frame or references ` +
+        `its width and height, and warnings. ${shotGuide} ${SMALL_MODELS} A reference is as quote_image states it. A first_frame or references ` +
         `can wait for the run: the price is the same, and warnings say what is not checked yet. ${closedTerms}`,
       inputSchema: videoTool,
     },
@@ -586,7 +589,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       description: priced("generate_video", withRoute(
         "Generate one clip (silent unless audio: true) from a prompt or a shot, as quote_video explains (paid). It is a new run of skill " +
         "generate_video, charged unit_credits per second of duration_s " +
-        "once it is delivered. Modes: text; first_frame (first_frame, optional last_frame, of the requested aspect ratio " +
+        `once it is delivered. ${SMALL_MODELS} Modes: text; first_frame (first_frame, optional last_frame, of the requested aspect ratio ` +
         "within 2%); reference (1 to 4 references). Poll get_run; once it succeeded, generation.url is the clip. " + generationTerms,
         generateVideoRoute({ ad: options.adGuide === true, film: ownAgent, filmFormats: ownAgent && options.facelessDiy === true }))),
       inputSchema: videoRunTool,
@@ -1326,5 +1329,6 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
   answerUnknownTools(server);
   const fullList = advertiseSlimTools(server, prices);
   if (options.surface !== undefined) tellSurfaceList(server);
+  options.skills?.attach(server);
   return server;
 }

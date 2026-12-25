@@ -200,9 +200,9 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   plan_reference_remake: "Compile a reference remake into a workflow plan from an analysis_id of analyze_reference and the user's " +
     `script; free, starts no run. ${thirdPartyData("the reference reel")} ` +
     "audience: whom the viewer trusts and where (maker, seller, expert at home, user), argued from " +
-    "the analysis; actor, setting and script match it. warnings name what it does not " +
-    "reproduce. Missing media: generate it and compile again. plan_id, base_version and " +
-    "review_notes save the next revision; a note changes nothing by itself: a shot goes in assets[].anchor or line_edits, pauses in " +
+    "the analysis; actor, setting and script match it. warnings name what it leaves " +
+    "out. Make missing media and compile again. plan_id, base_version and " +
+    "review_notes add a revision, earlier ones kept; a note alone changes nothing: a shot goes in assets[].anchor or line_edits, pauses in " +
     "pause_trim, the product in hand and its demo in product. Only an approved revision runs.",
   get_upload: "Read an upload: fresh url, content_digest, size and usable_until. After create_upload: upload_not_finished until " +
     "the PUT lands or the photo is dropped on the page, upload_expired after 24 hours (a page link: 30 minutes). Free.",
@@ -213,8 +213,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   list_generation_models: "Models of generate_image and generate_video with modes, formats, durations and unit_credits: " +
     "credits per image, or per second of a clip; voice: true marks a clip model that speaks a make_voice line. Any combination " +
     "not listed is refused with unsupported_combination before any charge. Free.",
-  prepare_workflow_plan: `Free; starts no run. ${thirdPartyData("a reference reel")} The complete document:` + " omit plan_id and base_version to create, supply both to save " +
-    "a revision. Strict, at most 256000 JSON bytes; keep accepted narration exact. After a lost save answer, read the saved document; " +
+  prepare_workflow_plan: `Free; starts no run. ${thirdPartyData("a reference reel")} The whole document:` + " omit plan_id and base_version to create, supply both to save " +
+    "a revision, earlier ones kept. Strict, up to 256000 JSON bytes; keep accepted narration exact. After a lost save answer, read the saved document; " +
     "never auto-approve or buy.",
   brand_kit: `Free. ${thirdPartyData("a site")} ` + "Alone: the saved kit, styles, looks and faces. A field saves its value; \"\", {} or [] clears. " +
     "rules, avoid: up to 10 each; save only words the user said in this chat, after showing the exact items. presenter: the hero a " +

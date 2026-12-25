@@ -64,6 +64,8 @@ card starts one run at most.
   from `list_prices`, never from memory.
 - A `quote_ugc` price is an estimate: the charge follows the finished video's
   length and never goes above the most the card shows. Say so with the card.
+- Open one card per reply: the chat shows only the last card of a reply, and
+  the user can't confirm the ones before it.
 - To change anything, call the quote again with the new input. That opens a
   new card, and the earlier one stays open until it expires: tell the user
   to confirm only the newest card.

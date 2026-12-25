@@ -7,7 +7,8 @@ export const CHATGPT_INSTRUCTIONS = [
   "nothing anywhere.",
   "Every paid start in this app happens in a quote's card. quote_video, quote_edit, quote_ugc, quote_image, quote_actor, quote_film_hero, " +
   "quote_trends, quote_analysis and quote_workflow_plan answer a card with the price, the most it can charge and what it starts; the person " +
-  "confirms it there. Nothing is charged before that click, and one card starts one run at most.",
+  "confirms it there. Nothing is charged before that click, and one card starts one run at most. The chat shows only the last card of a " +
+  "reply, so open one card per reply and quote the next step after the person answers.",
   "A product ad is by default one phone clip: after the trend search below, read get_ad_guide and follow it from the pictures to the clip and " +
   "the edit with captions, a card for each paid step. Stage it as an overheard moment: life the camera happened to catch, where the product settles it and nobody " +
   "pitches. A direct sale is there for the asking, and comes at once when the request speaks of a discount, a deal, a sale, a price to show in " +

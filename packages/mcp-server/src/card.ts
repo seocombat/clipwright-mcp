@@ -88,7 +88,10 @@ const script = (mediaOrigin: string, extension = ""): string => String.raw`(func
     return node;
   }
   function clear() { while (root.firstChild) root.removeChild(root.firstChild); }
-  function size() { notify("ui/notifications/size-changed", { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight }); }
+  /** The content's own height, never one that counts the frame's: a frame sized by that could grow and never shrink. */
+  function size() {
+    notify("ui/notifications/size-changed", { width: Math.ceil(window.innerWidth), height: Math.ceil(document.documentElement.getBoundingClientRect().height) });
+  }
 
   function safeUrl(href) {
     try { var url = new URL(String(href)); return url.protocol === "https:" ? url.href : null; } catch (error) { return null; }
@@ -359,12 +362,12 @@ const STYLE = `
 :root{--fg:#16181d;--muted:#5b616e;--bg:#ffffff;--line:#d9dce3;--accent:#0b6bcb;--bad:#b42318}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fg:#eceef2;--muted:#a3a9b6;--bg:#16181d;--line:#363a44;--accent:#6cb4ff;--bad:#ff8a80}}
 :root[data-theme=dark]{--fg:#eceef2;--muted:#a3a9b6;--bg:#16181d;--line:#363a44;--accent:#6cb4ff;--bad:#ff8a80}
-body{margin:0;padding:12px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg)}
-p{margin:0 0 8px}ul{margin:0 0 8px;padding-left:20px}h3{font-size:15px;margin:8px 0}
+body{margin:0;padding:12px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg)}
+p{margin:0 0 8px}ul{margin:0 0 8px;padding-left:20px}h3{font-size:17px;margin:8px 0}
 table{border-collapse:collapse;width:100%;margin:0 0 8px;font-variant-numeric:tabular-nums}
 th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}td:last-child,th:last-child{text-align:right}
-code{font:12px ui-monospace,monospace}a{color:var(--accent)}
-.label{font-weight:600}.note{color:var(--muted);font-size:13px}.error{color:var(--bad)}
+code{font:14px ui-monospace,monospace}a{color:var(--accent)}
+.label{font-weight:600}.note{color:var(--muted);font-size:14px}.error{color:var(--bad)}
 .swatch{display:inline-block;width:.9em;height:.9em;margin:0 3px 0 0;vertical-align:-.1em;border:1px solid var(--line);border-radius:3px}
 video{display:block;width:min(100%,270px);height:auto;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:8px;margin:0 auto 8px}
 button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);margin:0 0 8px;cursor:pointer}

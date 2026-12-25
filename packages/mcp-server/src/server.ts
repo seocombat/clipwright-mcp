@@ -828,7 +828,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     "update_asset",
     {
       title: "Rename an asset",
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       description: UPDATE_ASSET_DESCRIPTION,
       inputSchema: { asset_id: assetId, name: createAssetRequest.shape.name.optional(), role: z.enum(ASSET_ROLES).optional() },
     },

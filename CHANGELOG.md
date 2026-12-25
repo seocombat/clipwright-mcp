@@ -18,6 +18,15 @@ listed under.
 
 ## [Unreleased]
 
+## [0.104.0] - 2026-12-25
+
+### Changed
+
+- *Server-side:* In ChatGPT, a picture or clip your trial credits don't cover now shows its price and the reason. Before, you could press Confirm and only then learn that it needed bought credits.
+- *Server-side:* Cards in ChatGPT are now only as tall as what's in them, and their text is larger.
+- *Server-side:* If a video or image model is paused on our side, the failed run now says so and suggests picking another model. You still pay nothing for it.
+- Your app may now ask you before your agent renames or relabels a saved picture or clip, changes an ad or cut plan, or saves new files over a film draft. These steps replace what was there before.
+
 ## [0.103.0] - 2026-12-24
 
 ### Added

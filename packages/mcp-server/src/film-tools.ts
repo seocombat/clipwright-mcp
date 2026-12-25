@@ -295,7 +295,7 @@ export function registerFilmDraftTools(server: McpServer, client: ClipwrightClie
   }, async (input) => withFailureReport(async () => ({ content: [{ type: "text", text: JSON.stringify(await client.createFilmDraft(input)) }] })));
   server.registerTool("put_film_files", {
     title: "Save a film draft's files",
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     description: PUT_FILM_FILES_DESCRIPTION + GUIDE_FIRST,
     inputSchema: { draft_id: filmDraftId, ...putFilmFilesInput.shape },
   }, async ({ draft_id, ...change }) => withFailureReport(async () => ({
@@ -377,7 +377,7 @@ function registerAdDiyTools(server: McpServer, client: ClipwrightClient, waited:
   server.registerTool("create_ad", { title: "Start an ad record", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: CREATE_AD_DESCRIPTION, inputSchema: createAdInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.createAd(input))] })));
-  server.registerTool("update_ad", { title: "Change an ad record", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  server.registerTool("update_ad", { title: "Change an ad record", annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     description: UPDATE_AD_DESCRIPTION, inputSchema: { ad_id: adId, ...updateAdInput.shape } },
   async ({ ad_id, ...change }) => withFailureReport(async () => ({ content: [text(await client.updateAd(ad_id, change))] })));
   server.registerTool("get_ad", { title: "Read an ad record", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
@@ -395,7 +395,7 @@ function registerCutRecordTools(server: McpServer, client: ClipwrightClient, wai
   server.registerTool("create_cut", { title: "Start a cut record", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: CREATE_CUT_DESCRIPTION + GUIDE_FIRST, inputSchema: createCutInput.shape },
   async (input) => withFailureReport(async () => ({ content: [text(await client.createCut(input))] })));
-  server.registerTool("update_cut", { title: "Change a cut record", annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  server.registerTool("update_cut", { title: "Change a cut record", annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     description: UPDATE_CUT_DESCRIPTION + GUIDE_FIRST, inputSchema: { cut_id: cutId, ...updateCutInput.shape } },
   async ({ cut_id, ...change }) => withFailureReport(async () => ({ content: [text(await client.updateCut(cut_id, change))] })));
   server.registerTool("get_cut", { title: "Read a cut record", annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },

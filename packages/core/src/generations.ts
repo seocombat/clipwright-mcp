@@ -469,6 +469,7 @@ export const generationQuote = z.strictObject({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   duration_s: z.number().int().positive().nullable(),
+  trial_excluded: z.literal(true).optional(),
   warnings: z.array(z.string()),
   contract_version: z.string().min(1),
 });

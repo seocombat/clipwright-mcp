@@ -107,6 +107,8 @@ export * from "./generations.js";
 export * from "./generations-output.js";
 export * from "./upscale.js";
 export * from "./reference-profile.js";
+export * from "./reference-why.js";
+export * from "./markdown-quote.js";
 export * from "./reference-bring.js";
 export * from "./reference-lyrics.js";
 export * from "./caption-funnel.js";

@@ -18,6 +18,14 @@ listed under.
 
 ## [Unreleased]
 
+## [0.105.0] - 2026-12-26
+
+### Added
+
+- *Server-side:* An analysis of a reel now says what kind of video it is: a story, humor, education, a review, an ad or something else. It also splits the reel into parts that fit that kind, so a story gets its own setup and payoff.
+- *Server-side:* The analysis also says whether the reel took off compared with its author's usual views, when there is enough to go on. If it did, it may name possible reasons. It keeps what was measured apart from guesses and says what can't be seen from outside. The price is the same.
+- *Server-side:* A YouTube Short is now compared with the channel's other Shorts when there are enough of them, and the analysis reads its top comments.
+
 ## [0.104.0] - 2026-12-25
 
 ### Changed

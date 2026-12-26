@@ -10,7 +10,9 @@ honor comes back in `warnings[]` instead of being dropped silently.
 The agent gets a `run_id` at once and polls until the video URL is ready.
 Clipwright returns the file; it does not publish anywhere. Quotes, voices,
 actors and the account balance are free. Renders spend credits: an account opened
-by signing up starts with 500 trial credits, enough for one breakdown and a 30-second talking-actor ad. Buy more at
+by signing up starts with 500 free credits, no card needed. That covers one short
+phone-style ad of up to 12 seconds, one presenter video or one faceless video. You
+also get 10 free trend searches a month. Buy more credits at
 [clipwright.io/pricing](https://clipwright.io/pricing?ref=npm).
 
 ## Install
@@ -286,7 +288,9 @@ A prompt is listed only when the server offers the tools it needs.
   `list_prices`), is held at the start and charged once it succeeds; a failed
   analysis costs nothing. 10 new analyses per hour.
 - `get_reference_analysis` — the state of an analysis, with its breakdown and
-  warnings once it succeeded, and `next`: `plan_reference_remake` with its
+  warnings once it succeeded; `why`: the reel's genre, its parts and what may
+  stand behind its views, with measured facts, possible reasons and unknowns
+  kept apart; and `next`: `plan_reference_remake` with its
   `analysis_id`, for a video like the reference. The profile and the frame
   links come with `include: ["profile", "frames"]`. Free.
 - `quote_creator_profile` — price of a creator profile for a link: 20 credits,

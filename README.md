@@ -79,8 +79,9 @@ in place of `cw_...`. It needs Node.js 20 or newer. Other hosts, the tool list a
 the environment variables: [`packages/mcp-server/README.md`](packages/mcp-server/README.md).
 
 Quotes, voices, actors and the balance are free. Renders spend credits: an
-account opened by signing up starts with 500 trial credits, enough for one
-breakdown and a 30-second talking-actor ad. Buy more at
+account opened by signing up starts with 500 free credits, no card needed. That
+covers one short phone-style ad of up to 12 seconds, one presenter video or one
+faceless video. You also get 10 free trend searches a month. Buy more credits at
 [clipwright.io/pricing](https://clipwright.io/pricing?ref=github).
 
 ## Build from source

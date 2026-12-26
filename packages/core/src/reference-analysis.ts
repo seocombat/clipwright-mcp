@@ -9,6 +9,7 @@ import { YOUTUBE_HOSTS, youtubeLink, youtubeWatchUrl } from "./youtube-link.js";
 import { filmKitMap, referenceFilmNext } from "./reference-film-kit.js";
 import { MAX_REFERENCE_LABEL_CHARS, MAX_REFERENCE_SEGMENTS, MAX_REFERENCE_TRANSCRIPT_WORDS, referenceHook, referenceLanguage, referenceProfileAnswer, referenceSegment, referenceWord,
   type ReferenceProfileAnswer } from "./reference-profile.js";
+import { referenceWhy } from "./reference-why.js";
 
 
 export const REFERENCE_ANALYSES_PATH = "/v1/reference-analyses";
@@ -184,7 +185,8 @@ export const referenceSource = z.strictObject({
     .describe("The display name; null when the platform gave none."), url: z.string().url() }).nullable()
     .describe("The post's author; null when the platform named none."),
   caption: z.strictObject({ text: z.string().min(1).max(REFERENCE_CAPTION_MAX_CHARS), truncated: z.boolean() }).nullable()
-    .describe(`The author's text under the post, as written, cut at ${REFERENCE_CAPTION_MAX_CHARS} characters; null when the platform gave none.`),
+    .describe(`The author's text under the post, as written, cut at ${REFERENCE_CAPTION_MAX_CHARS} characters; a YouTube video's opens with its title; ` +
+      "null when the platform gave none."),
   author_median: authorMedian,
   author_recent: authorMedian,
   comments_read: z.number().int().nonnegative().nullable(),
@@ -329,6 +331,8 @@ export const referenceAnalysis = z.strictObject({
   reference_profile: referenceProfileAnswer.nullable(),
   data: referenceData.nullable(),
   source: referenceSource.nullable(),
+  why: referenceWhy.nullable().optional()
+    .describe("What kind of reel it is, its parts, and what may stand behind its views: measured lines, hypotheses and unknowns."),
   frames: referenceFrames.nullable(),
   video: z.strictObject({ url: z.string().url(), expires_at: z.string().datetime() }).nullable(),
   retry_after_seconds: z.number().int().positive().nullable(),
@@ -369,6 +373,7 @@ export const referenceAnalysisRead = referenceAnalysis.extend({
   reference_profile: z.record(z.string(), z.unknown()).nullable(),
   error: z.object({ code: z.string(), message: z.string() }).nullable(),
   source: z.record(z.string(), z.unknown()).nullable().optional(),
+  why: z.record(z.string(), z.unknown()).nullable().optional(),
   mode: z.string().optional(),
   data: z.record(z.string(), z.unknown()).nullable().optional(),
   frames: z.record(z.string(), z.unknown()).nullable().optional(),
@@ -414,10 +419,11 @@ export const ANALYZE_REFERENCE_DESCRIPTION =
   "count (analyze_creator's x_median reads another window), the top 50 comments and their code words; a number, caption or " +
   "author the platform did not give is null and named in warnings. A YouTube video link (youtube.com/shorts/<id>, watch?v=<id>, " +
   "youtu.be/<id> or an embed) is read at reduced resolution, so small on-screen text and graphics may be missed; for a full read, " +
-  "upload its MP4 with create_asset and pass its asset_id. Its source has no comment count, top comments or code words, and no " +
-  "author median, recent median or x, each named in warnings. A YouTube playlist, channel, live or music.youtube.com link is refused. " +
+  "upload its MP4 with create_asset and pass its asset_id. Its comment count is null; the medians are over the channel's other Shorts, " +
+  "at least 8 of them, and null for a video that is not a Short; what could not be read is named in warnings. A YouTube playlist, channel, live or music.youtube.com link is refused. " +
   "Once succeeded both modes answer frames and video, the reel as an MP4 (get_reference_analysis lists them; a YouTube video has " +
-  "frames but no MP4). " +
+  "frames but no MP4), and why: the reel's genre, its parts, whether it took off against the author's usual views, and lines on what may " +
+  "stand behind that, each marked measured, hypothesis (a possible reason, not a proven cause) or unknown. " +
   `mode: "data" skips beats and graphics and answers data: duration, size and fps, the timed ` +
   "transcript and segments, scenes between measured cuts with their segments, the hook with the post's caption line and its frame, " +
   "and a 3×3 frame sheet, plus source for a link; no speech gives an empty transcript and a " +
@@ -438,7 +444,8 @@ export const GET_REFERENCE_ANALYSIS_DESCRIPTION =
   `Read an analysis started by analyze_reference. ${thirdPartyData("the reel")} State: queued or analyzing, ` +
   "succeeded with reference_profile (mode full, over REST) " +
   "or data (mode data) and warnings, or failed with error.code and error.message (timed_out, analysis_failed, asset_gone, " +
-  "enqueue_failed); source holds the post's metrics for a source_url. " +
+  "enqueue_failed); source holds the post's metrics for a source_url. why holds the reel's genre, its parts and what may stand behind its " +
+  "views: measured lines, possible reasons, not proven causes, and unknowns; null when it was not read, as warnings say. " +
   `wait_seconds (at most ${REFERENCE_WAIT_MAX_SECONDS}) holds the answer until it finishes; an unfinished answer ` +
   `carries retry_after_seconds. frames lists this page's one-a-second frames (at most ${REFERENCE_FRAMES_PAGE_MAX}; page.next ` +
   "gives the next), the 4×3 sheets over it, key frames and scenes; video is the " +

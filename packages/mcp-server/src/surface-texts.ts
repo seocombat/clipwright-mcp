@@ -1,6 +1,11 @@
 
 import { SPEECH_CAPTION_STYLES, TAKE_FRAMES_PER_HOUR } from "@clipwright/core";
 
+export const CARD_QUOTES: ReadonlySet<string> = new Set(["quote_video", "quote_edit", "quote_ugc", "quote_image", "quote_actor",
+  "quote_film_hero", "quote_trends", "quote_analysis", "quote_workflow_plan"]);
+export const ONE_CARD = "Opens a card, and the chat shows only the last card of a reply: never call a second quote in the same reply, even when " +
+  "several prices are asked for. Say which comes next and quote it after the person answers.";
+
 export const CHATGPT_INSTRUCTIONS = [
   "Clipwright makes product ads that look filmed on a phone, video ads, promos, commercials and reels with a person talking on camera, " +
   "single images and clips, personal actors and film heroes, and finds reels that took off on a topic. It returns the file and publishes " +
@@ -8,7 +13,7 @@ export const CHATGPT_INSTRUCTIONS = [
   "Every paid start in this app happens in a quote's card. quote_video, quote_edit, quote_ugc, quote_image, quote_actor, quote_film_hero, " +
   "quote_trends, quote_analysis and quote_workflow_plan answer a card with the price, the most it can charge and what it starts; the person " +
   "confirms it there. Nothing is charged before that click, and one card starts one run at most. The chat shows only the last card of a " +
-  "reply, so open one card per reply and quote the next step after the person answers.",
+  "reply, so call one of these quotes per reply, even when several prices are asked for, and quote the next after the person answers.",
   "A product ad is by default one phone clip: after the trend search below, read get_ad_guide and follow it from the pictures to the clip and " +
   "the edit with captions, a card for each paid step. Stage it as an overheard moment: life the camera happened to catch, where the product settles it and nobody " +
   "pitches. A direct sale is there for the asking, and comes at once when the request speaks of a discount, a deal, a sale, a price to show in " +
@@ -211,6 +216,9 @@ export function tellValue(value: unknown, absent: RegExp | undefined, names: Rea
   if (typeof row.tool === "string" && names.has(row.tool) && typeof row.quote_tool === "string" && !names.has(row.quote_tool) && "notes" in row) {
     told.notes = CARD_PRICE_NOTE(row.quote_tool);
   }
+  if (key === "" && typeof row.tool === "string" && CARD_QUOTES.has(row.tool) && typeof told.description === "string" && "fields" in row) {
+    told.description = `${told.description} ${ONE_CARD}`;
+  }
   return told;
 }
 
@@ -246,6 +254,7 @@ export function tellListedTool<T extends { name: string; description?: string; i
       return text === "" ? [] : [[key, text]];
     }));
   };
-  return { ...tool, ...tool.description === undefined ? {} : { description: tellText(rewrite(tool.description, CHATGPT_REWRITES[tool.name] ?? []), absent) },
+  const told = tool.description === undefined ? undefined : tellText(rewrite(tool.description, CHATGPT_REWRITES[tool.name] ?? []), absent);
+  return { ...tool, ...told === undefined ? {} : { description: CARD_QUOTES.has(tool.name) ? `${told} ${ONE_CARD}` : told },
     ...tool.inputSchema === undefined ? {} : { inputSchema: fields(tool.inputSchema) } };
 }

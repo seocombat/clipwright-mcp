@@ -54,8 +54,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     "hook and a frame a second. Pass asset_id of an MP4 asset up to 100 MiB, or source_url of an Instagram " +
     `reel or post, a TikTok video or a YouTube video. Both modes read reels up to ${REFERENCE_ANALYSIS_MAX_SECONDS.full} s (a YouTube video, ` +
     `${YOUTUBE_LINK_MAX_SECONDS} s; an asset that is not analysis_only, ${ASSET_VIDEO_MAX_SECONDS} s); a longer one is refused at no charge. ` +
-    "A YouTube video is read at reduced resolution, so small on-screen text and graphics may be missed; for a full read, upload its MP4 with " +
-    "create_asset. Its comments and the author's median are not read. Full is priced by the reel's length; a link of unknown length holds the most and is " +
+    "A YouTube video is read at reduced resolution, so small text and graphics may be missed; for a full read, upload its MP4 with " +
+    "create_asset. why: genre, parts and possible, unproven reasons it took off. Full is priced by the reel's length; a link of unknown length holds the most and is " +
     "charged by the length. Charged once it succeeds; a failed analysis costs nothing. 10 new full and 60 new data analyses per hour. The same asset or full link in the same mode " +
     "answers the same analysis free unless it failed; one made before frames and " +
     "speakers existed is redone free once. Poll get_reference_analysis with wait_seconds: 50.",

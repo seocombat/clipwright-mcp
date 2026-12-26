@@ -268,7 +268,7 @@ function buildPriceList(offer: ServiceOffer, diy: DiyModesSold): PriceEntry[] {
         "Held at the start and charged once the analysis succeeds; a failed one costs nothing. " +
         "Starting it again on the same asset answers the same analysis for free." }),
     paid({ tool: "analyze_reference", route: "POST /v1/reference-analyses", variant: "data mode", unit: "call", credits: REFERENCE_DATA_CREDITS,
-      quote_tool: "quote_analysis", notes: "mode: \"data\": duration, size, timed transcript, hook and a frame sheet, without the vision pass. " +
+      quote_tool: "quote_analysis", notes: "mode: \"data\": duration, size, timed transcript, hook and a frame sheet, without beats or graphics. " +
         "Held at the start and charged once it succeeds; a failed one costs nothing." }),
     paid({ tool: "analyze_creator", route: "POST /v1/creator-profiles", unit: "call", credits: CREATOR_PROFILE_CREDITS,
       quote_tool: "quote_creator_profile", notes: `A creator's latest ${CREATOR_PROFILE_VIDEOS} videos with each one's x to their median views. ` +

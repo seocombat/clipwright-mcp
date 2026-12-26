@@ -23,8 +23,9 @@
 
 4. Check the install by calling `get_account`: it is free and returns the balance.
 
-Rendering spends credits; an account opened by signing up starts with 500 trial
-credits, enough for one breakdown and a 30-second talking-actor ad.
+Rendering spends credits; an account opened by signing up starts with 500 free
+credits, no card needed. That covers one short phone-style ad of up to 12 seconds,
+one presenter video or one faceless video. You also get 10 free trend searches a month.
 Before `make_ugc`, `create_actor` or `make_faceless`, call `quote_ugc`,
 `quote_actor` or `quote_faceless` and show the user the price. `CLIPWRIGHT_CLIENT_ID` is optional; set it only where the
 home directory is shared, cloned or read-only (containers, CI).

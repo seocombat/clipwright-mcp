@@ -5,7 +5,7 @@ import { cutId } from "./cut-ids.js";
 import { diyBlocked, diyNext } from "./diy-next.js";
 import { editMusic } from "./edit-music.js";
 import { EXPLAINER_MAX_PRODUCT_PICTURES, qualifiedImageUrl } from "./faceless-public.js";
-import { filmCutPicture } from "./film-cut.js";
+import { filmCutPicture, filmCutSound } from "./film-cut.js";
 import { FILM_MAX_CHARACTER_PICTURES, filmDraftId, filmSceneImages, filmSceneVideo } from "./film-drafts.js";
 import { MASCOT_POSES } from "./mascots.js";
 import { maxCreditsField } from "./max-credits.js";
@@ -207,6 +207,35 @@ const editCaption = z.strictObject({
   .refine(caption => caption.highlight === undefined || caption.highlight < caption.text.split(/\s+/).length,
     "highlight names a word the caption does not have");
 
+export const FILM_EDIT_MAX_LAYERS = 12, FILM_EDIT_LAYER_MAX_SIDE = 4096, FILM_EDIT_LAYER_MAX_BYTES = 10 * 1024 * 1024;
+export const FILM_EDIT_LAYER_ENTERS = ["none", "fade", "rise"] as const, FILM_EDIT_LAYER_EXITS = ["none", "fade"] as const;
+const layerPlace = z.number().min(-1).max(1);
+const editLayer = z.strictObject({
+  image: filmCutPicture.describe("Your picture, drawn whole and as it is: a PNG, whose transparent parts show the clip, or a JPEG, a solid " +
+    `rectangle; up to 10 MB and ${FILM_EDIT_LAYER_MAX_SIDE} px a side`),
+  x: layerPlace.describe("The file's left edge as a share of the frame's width, −1 to 1: 0 is the frame's left, 0.5 its middle"),
+  y: layerPlace.describe("The file's top edge as a share of the frame's height, −1 to 1"),
+  width: z.number().min(0.01).max(2).describe("The whole file's width, its transparent margins included, as a share of the frame's width, up " +
+    "to 2; the height follows its proportions. A 720×1280 file at x 0, y 0, width 1 covers the frame pixel for pixel"),
+  start: editSecond.describe("The second of the edit it appears"),
+  end: editSecond.describe("The second of the edit it goes, after start; the edit's length keeps it on the last frame"),
+  enter: z.enum(FILM_EDIT_LAYER_ENTERS).default("none").describe("How it appears: none (default), at once; fade; rise, a fade while it moves " +
+    "up into place"),
+  exit: z.enum(FILM_EDIT_LAYER_EXITS).default("none").describe("How it goes: none (default), at once, or fade"),
+}).refine(layer => layer.end > layer.start, "end must be after start");
+export type FilmEditLayer = z.infer<typeof editLayer>;
+
+export const FILM_EDIT_MAX_SFX = 24, FILM_EDIT_SFX_MIN_VOLUME_DB = -18, FILM_EDIT_SFX_MAX_VOLUME_DB = 6;
+const [drawnSound, keptSound, catalogueSound] = filmCutSound.options;
+const editSfx = z.strictObject({
+  at: editSecond.describe("The second of the edit its loudest moment lands on"),
+  sound: z.union([drawnSound, keptSound, catalogueSound], { error: "a sound is { file }, { synth } or { kept }, one of them" })
+    .describe("{ file } from the catalogue, { synth } drawn, or { kept } of your own"),
+  volume: z.number().min(FILM_EDIT_SFX_MIN_VOLUME_DB).max(FILM_EDIT_SFX_MAX_VOLUME_DB).default(0)
+    .describe(`dB from the level every sound is laid at, ${FILM_EDIT_SFX_MIN_VOLUME_DB} to ${FILM_EDIT_SFX_MAX_VOLUME_DB}; under speech it may play lower, and warnings say so`),
+});
+export type FilmEditSfx = z.infer<typeof editSfx>;
+
 export const SPEECH_CAPTION_STYLES = CAPTION_STYLES.filter((style): style is Exclude<CaptionStyleName, "punch"> => style !== "punch");
 
 export const filmEditInput = z.strictObject({
@@ -224,6 +253,11 @@ export const filmEditInput = z.strictObject({
     "its clips' speech: none turns them all off, a name draws them in that make_ugc caption_style (all but punch; they play at " +
     "https://clipwright.io/captions). Omitted: white capitals, the spoken word boxed. The place stays each clip's caption_position; " +
     "the captions you write yourself keep their own style"),
+  layers: z.array(editLayer).max(FILM_EDIT_MAX_LAYERS).optional().describe(`Up to ${FILM_EDIT_MAX_LAYERS} pictures of yours over the ` +
+    "clips and under the captions, a later one over an earlier one: a logo, a card, a screenshot. Free. quote_edit says where each one's " +
+    "visible part lands and what it covers"),
+  sfx: z.array(editSfx).max(FILM_EDIT_MAX_SFX).optional().describe(`Up to ${FILM_EDIT_MAX_SFX} short sounds, each on its second: a tick on a ` +
+    "caption, a whoosh on a cut. Free. They never lower the music; a cut with no other sound plays quieter than usual"),
   hold: z.number().min(0).max(FILM_EDIT_MAX_HOLD_SEC).default(0)
     .describe("Keep 0: a held last frame is refused; end on the last shot's motion"),
   music: editMusic.optional().describe("Music from at to the end: a library track (free) or one made for the cut (paid on delivery); " +
@@ -418,6 +452,8 @@ export const ownAgentQuote = z.strictObject({
   items: z.array(z.strictObject({ item: z.enum(["cut", "extra_seconds", "bed", "take_sound", "music"]), units: z.number().int().nonnegative(),
     credits: z.number().int().nonnegative() })).optional(),
   lines: z.array(ownAgentQuoteLine).optional(),
+  layers: z.array(z.strictObject({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() })).optional()
+    .describe("film_edit with layers: where each layer's visible part lands, in the order sent, in shares of the frame's width and height"),
   warnings: z.array(z.string()),
   next: diyNext.optional(),
 });
@@ -453,7 +489,9 @@ export const filmRun = z.strictObject({
     thumbnail_url: z.string().url().nullable().default(null),
     speech_captions: z.array(madeSpeechCaption).optional()
       .describe("film_edit: the captions render_edit made of spoken windows, in the shape captions takes; absent when it made none. " +
-        "To fix a word, copy them into captions and correct it; copies are drawn in captions' styles, not in speech_caption_style") })
+        "To fix a word, copy them into captions and correct it; copies are drawn in captions' styles, not in speech_caption_style"),
+    layers: z.array(editLayer).optional().describe("film_edit: the picture layers the edit was asked for, in the shape layers takes"),
+    sfx: z.array(editSfx).optional().describe("film_edit: the short sounds the edit was asked for, in the shape sfx takes") })
     .optional(),
   hero: z.strictObject({ mascot_id: assetId, poses: z.array(z.enum(MASCOT_POSES)), character: z.string().nullable(),
     sheet_url: z.string().url().nullable().default(null) }).optional(),

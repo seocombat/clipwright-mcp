@@ -82,8 +82,10 @@ stop until they're done:
   the login.
 - **Claude on the web or in Claude Desktop:** Customize → Connectors → Add
   custom connector → `https://mcp.clipwright.io/mcp`, then sign in.
-- **ChatGPT:** chatgpt.com/plugins → Add → Add custom MCP server →
-  `https://chatgpt.clipwright.io/mcp`, then sign in.
+- **ChatGPT on the web:** chatgpt.com/plugins → Add → Add custom MCP server.
+  Name it Clipwright, paste `https://chatgpt.clipwright.io/mcp` as the Server
+  URL and leave OAuth on. Scroll down, tick "I understand and want to
+  continue", press Create as a plugin, then install it and sign in.
 
 Then ask the user to start a new chat (or restart the app they run you in)
 and say "make my first video" again. In ChatGPT, where these instructions were

@@ -18,6 +18,34 @@ listed under.
 
 ## [Unreleased]
 
+## [0.106.0] - 2026-12-29
+
+### Added
+
+- If you run our MCP server on your own computer or use the SDK, update to 0.106.0 to add your own pictures and short sounds to an edited video.
+- *Server-side:* An analysis of a reel now quotes up to three of the most-liked comments it read. When it can tell, it also says in one sentence what the reel is built on, so you can try the same idea with your own topic. That sentence is our reading of the reel, not a proven cause of its views.
+- *Dashboard:* A new account now starts with an example. Name a topic or a product and see one short video about it that did far better than its creator usually does. Then connect your AI and copy a ready message that asks for your own version. You can skip the search and connect first.
+- *Dashboard:* If you sell a product, you can add its photo before you connect. The ready message then asks for a 12-second ad made from that photo.
+- *Dashboard:* The home page and the MCP page now show a video with eight kinds of scenes. Press one to jump to it.
+- *Dashboard:* You can now start from a ready brief, shown next to an example video. Change the words, choose a scene, add a product photo if you have one, then send it to your AI. Not sure which scene fits? Ask your AI to recommend one and say why.
+- *Dashboard:* Meet Gaffie, the Clipwright dog. He keeps you company while your video is being made.
+- *Server-side:* You can now put your own pictures over an edited video, such as a card with your brand's name and line. You choose where each one sits and when it appears. The price of the edit stays the same.
+- *Server-side:* An edited video can now have short sounds, such as a click or a whoosh. Pick them from our library or reuse sounds saved from your earlier videos. They play quieter than the speech, and the price stays the same.
+- *Dashboard:* One banner now asks whether we may use cookies to measure our ads. Accept, reject, or choose what to allow. Your answer covers the website and the dashboard, and you can change it at any time under Privacy choices. You can sign up whatever you answer.
+
+### Changed
+
+- *Dashboard:* The steps for connecting ChatGPT now match the screens ChatGPT shows today, including the name it asks for and the box you tick.
+- *Dashboard:* The first screen of the MCP page now shows how to start from a video that did well and make your own version, with one button to start.
+- *Server-side:* A possible reason that rests on comments now also says, where it can, what those viewers wrote about. It is left out when too few viewers stand behind it.
+- *Dashboard:* Until your AI is connected, the dashboard now remembers which one you picked and opens its steps when you come back. If you pick one on the MCP page, the Start free button at the top keeps that choice through sign-up.
+- *Server-side:* An analysis no longer tells you to open with the same move. It gave that advice for almost any reel that took off.
+
+### Fixed
+
+- *Server-side:* A reel with little speech is now split into parts by its scenes, not by the few words in it.
+- *Server-side:* An analysis of a reel with more than 60 scenes no longer reports 60 as the total.
+
 ## [0.105.0] - 2026-12-26
 
 ### Added

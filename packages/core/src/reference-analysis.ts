@@ -220,6 +220,10 @@ const dataWords = { transcript: z.array(referenceWord).max(MAX_REFERENCE_TRANSCR
 const dataProbe = { duration_s: z.number().positive(), width: z.number().int().positive(), height: z.number().int().positive(),
   fps: z.number().positive() };
 export const MAX_REFERENCE_SCENES = 60;
+const scenesTotal = z.number().int().nonnegative().nullable().optional()
+  .describe(`All scenes of the reel; scenes lists the first ${MAX_REFERENCE_SCENES}. null when a list that long was kept without the count.`);
+export const scenesTotalOf = (scenes: readonly unknown[], kept: Pick<ReferenceFramesStored, "scenes_total"> | null | undefined): number | null =>
+  scenes.length < MAX_REFERENCE_SCENES ? scenes.length : kept?.scenes_total ?? null;
 const dataScenes = { scenes: z.array(z.strictObject({ start_s: z.number().nonnegative(), end_s: z.number().positive(),
   key_frame_s: z.number().int().nonnegative().describe("The second whose frame shows the scene; frames.scenes signs it."),
   segments: z.array(z.number().int().nonnegative()).describe("Indexes into segments of those that start in this scene.") }))
@@ -229,6 +233,7 @@ export const referenceData = z.strictObject({
   ...dataProbe,
   ...dataWords,
   ...dataScenes,
+  scenes_total: scenesTotal,
   frame_sheet: frameSheet.extend({ url: z.string().url().nullable() }),
 });
 export type ReferenceData = z.infer<typeof referenceData>;
@@ -256,6 +261,7 @@ export const referenceFramesStored = z.strictObject({
   width: z.number().int().positive(), height: z.number().int().positive(),
   sheets: z.number().int().min(1),
   scenes: z.array(referenceScene).max(MAX_REFERENCE_SCENES),
+  scenes_total: z.number().int().positive().optional(),
   end_s: z.number().positive().optional(),
 });
 export type ReferenceFramesStored = z.infer<typeof referenceFramesStored>;
@@ -280,6 +286,7 @@ export const referenceFrames = z.strictObject({
     .describe("The hook frame, then one frame for each beat of a full analysis."),
   scenes: z.array(referenceScene.extend({ url: z.string().url() })).max(MAX_REFERENCE_SCENES)
     .describe("Shots between measured cuts and flashes, each with its key frame."),
+  scenes_total: scenesTotal,
 });
 export type ReferenceFrames = z.infer<typeof referenceFrames>;
 

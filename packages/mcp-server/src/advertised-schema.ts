@@ -26,6 +26,9 @@ export const COPIED_FIELDS: Record<string, Record<string, string>> = {
     "/properties/style/properties/design": "The design object of quote_ugc input." },
   quote_ugc: { "/properties/motion_style": "Free drawing style of captions, templates and scenes; describe_tool quote_ugc motion_style " +
     "lists the styles and spans." },
+  quote_edit: { "/properties/layers": "Pictures over the clips: {image,x,y,width,start,end,enter,exit}; see describe_tool.",
+    "/properties/sfx": "Short sounds: {at,sound,volume}; see describe_tool.",
+    "/properties/speech_caption_style": "none, or a quote_ugc caption_style but punch." },
 };
 
 const MAP_KEYWORDS = ["properties", "patternProperties", "$defs", "definitions", "dependentSchemas"];

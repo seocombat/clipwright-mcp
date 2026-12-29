@@ -230,18 +230,18 @@ export const LISTED_PARTS: Record<string, readonly [string, string]> = {
   CHECK_TAKE_DESCRIPTION: [CHECK_TAKE_DESCRIPTION, "Paid per delivered verdict, after quote_take_check. Judges your generate_video clip " +
     "(run_id) or video asset (asset_id) frame by frame against direction, the shot's part of its prompt (up to 1500 characters): each " +
     "defect with its code, seconds and repair level (asset: a new first frame or reference; action: the prompt's steps; camera: the " +
-    "framing; roll: the same prompt again), whole_take when it cannot be cut out, then clean: the windows without defects, 0.5 s or " +
+    "framing; roll: the same prompt again), whole_take when it cannot be cut out, then clean: defect-free windows of 0.5 s or " +
     "longer. A take with its own sound is heard: a voice that does not fit the speaker is VOICE_MISMATCH, a sound fault that leaves the " +
     "clean windows; render_edit cuts the take silent (no sound: true). product_image: the real product (a link, { run_id }, " +
     "{ upload_id } or { asset_id }); moves: the seconds a hand meets it, looked at first. ad_id and slot join the verdict to that ad " +
     "slot. format: fashion or product (default). motion, free, is advice, never a defect; only a take where nothing moves fails " +
     "(FROZEN_TAKE). speed: true reads a take up to 30 s for SLOW_MOTION (something hanging in the air), billed separately and charged " +
     "only if the whole take is read; it neither fails the take nor " +
-    "narrows the clean windows: cut it, remake it or keep it where a slow beat suits. The check " +
-    "is optional: render_edit and render_cut cut any take and name a verdict in warnings. A check with no verdict costs nothing. Waits up " +
+    "narrows the clean windows: cut, remake or keep it where a slow beat suits. " +
+    "It is optional: render_edit and render_cut cut any take and name a verdict in warnings. A check with no verdict costs nothing. Waits up " +
     "to 45 s; an unfinished run names get_film_run. A passed take answers next (the record, or the edit on its clean window); a failed " +
     "one, its own generate_video repair. Mistakes to avoid: the whole prompt with its shared prefix as direction (send the shot's action " +
-    "and timeline); no product_image for a labelled product; cutting around a whole_take defect; the same request again for an action or " +
+    "and timeline); no product_image for a labelled product; cutting around a whole_take defect; the same request for an action or " +
     "asset fault."],
   QUOTE_TAKE_CHECK_DESCRIPTION: [QUOTE_TAKE_CHECK_DESCRIPTION, "Free. What check_take would hold for this clip, and next: check_take with " +
     "the same arguments. Show it and wait for the go-ahead. Mistakes to avoid: no ad_id and slot for a take of an ad record (its verdict " +
@@ -257,33 +257,33 @@ export const LISTED_PARTS: Record<string, readonly [string, string]> = {
     "made with audio: true, never under the voice), music if asked and captions: one 9:16 720p MP4 at 25 fps, up to " +
     `${OWN_EDIT_MAX_SECONDS} s. music: a library track (free) or one made for the cut (charged only when delivered with it), from music.at ` +
     "to the end, lower under the voice. A clip up to 3% off 9:16 is cropped to fill it; one further off is shown whole with bars; warnings " +
-    "name each. An edit that fails costs nothing. Returns at once; call get_film_run until succeeded (video_url) or failed. Read each take " +
+    "name each. A failed edit costs nothing. Returns at once; call get_film_run until succeeded (video_url) or failed. Read each take " +
     "on take_frames (free) first; check_take is optional, worth it on a product shot or when the user asks; warnings say a verdict on a " +
     "clip's file. With ad_id every clip names its slot. Mistakes to avoid: rendering without the quote's go-ahead; cutting a take you have not looked at; changing the arguments " +
     "after the quote; expecting a zoom (none); music above -6 under a voice-led ad; a music-only cut without music; a caption over the " +
     "product, its print, the hands or the face."],
   QUOTE_EDIT_DESCRIPTION: [QUOTE_EDIT_DESCRIPTION, "Free. Credits render_edit would hold, and film_sec: the cut's " +
-    "length. Names what is wrong in any clip, window, voice piece or caption; warnings name a clip's check_take verdict. With " +
+    "length. Names each fault in a clip, window, voice piece or caption; warnings name a clip's check_take verdict. With " +
     "music.generate, lines show the cut and music apart. Answers next: render_edit with the same arguments. Show it and wait for " +
     "the go-ahead. Mistakes to avoid: edit seconds in from and to (the clip's); clip " +
     "seconds in captions or music.at; a window with an empty first frame or outside the clean windows; a voice past the cut."],
   TAKE_FRAMES_DESCRIPTION: [TAKE_FRAMES_DESCRIPTION, "Free. Any delivered video of yours (run_id: a clip, make_faceless, make_ugc, " +
     "film, edit or cut) or video asset (asset_id) as contact sheets: frames at fps (8 to read a whole take, 12 to 24 on a contact), " +
     `labelled with their second, 8 a row, at most 96 frames a call and ${TAKE_FRAMES_PER_HOUR} calls an hour. from and to narrow the seconds; ` +
-    "crop (x, y, w, h, shares of the frame) enlarges a part, such as a hand on the product. Look at every frame: a hand through the " +
-    "product, a lid lifting untouched, a product changing shape. shots: the stretches between cuts and whips, with subject motion, " +
+    "crop (x, y, w, h, shares of the frame) enlarges a part (a hand on the product). Look at every frame: a hand through the " +
+    "product, a lid lifting untouched, a product changing shape. shots: stretches between cuts and whips, with subject motion, " +
     "camera move and shake. Waits up to 45 s. Your own look before a cut; paid check_take judges a product shot or a take the user wants checked. Mistakes to avoid: " +
-    "calling a take clean from 8 fps alone (read each contact again at 12 to 24 fps with a crop), or a moment no frame shows; checking " +
+    "calling a take clean from 8 fps alone (reread each contact at 12 to 24 fps with a crop), or a moment no frame shows; " +
     "the thumbnail instead of every frame."],
   MAKE_FILM_HERO_DESCRIPTION: [MAKE_FILM_HERO_DESCRIPTION, "Paid per pose published (a head: once, saved whole), after " +
-    "quote_film_hero; a pose whose face shows but whose mouth cannot move with the voice is published with a warning, not charged (one " +
+    "quote_film_hero; a pose whose face shows but mouth cannot move with the voice is published with a warning, not charged (one " +
     `with no face to animate is charged). At most ${HERO_RUNS_PER_HOUR} heroes an hour, none while the account has ` +
     `${OWN_HERO_FREE_POSES_PER_DAY} such uncharged poses from the last ${OWN_HERO_FREE_POSES_WINDOW_HOURS} hours. Draws a hero in nine ` +
-    "poses as a mascot asset, from character_reference or character_details, else invented for the meaning of script (or voice_run_id's " +
+    "poses as a mascot asset, from character_reference or character_details, else invented for script (or voice_run_id's " +
     "text). With mascot_id alone, completes that saved mascot: only the poses it lacks, in its look. A person's photo becomes a cartoon " +
     "unless character_details ask for photoreal (a still face). A run that publishes no pose charges nothing. Returns at once; call " +
-    "get_film_run until succeeded: it shows the poses as one picture, look at it before any stills. Then pass hero.mascot_id to create_film_draft: later " +
-    "films reuse it with no pose made or charged."],
+    "get_film_run until succeeded: it shows the poses as one picture, look at it before any stills. Pass hero.mascot_id to create_film_draft: later " +
+    "films reuse it, no pose made or charged."],
   MAKE_VOICE_DESCRIPTION: [MAKE_VOICE_DESCRIPTION, `Paid per second delivered, ${OWN_VOICE_CREDITS_PER_SECOND} credit` +
     `${OWN_VOICE_CREDITS_PER_SECOND === 1 ? "" : "s"} a second, after quote_voice. One take: up to ${OWN_VOICE_MAX_CHARS} ` +
     `characters; tempo ${OWN_VOICE_MIN_TEMPO} to ${OWN_VOICE_MAX_TEMPO}, 1 as read. render_film and make_ugc take up to ` +
@@ -306,28 +306,28 @@ export const LISTED_PARTS: Record<string, readonly [string, string]> = {
     "of the record cut_id: each beat's picture, held frame or take window on its words with its camera move and punch-ins, cards, " +
     "outlines and accented captions; the voice centred in stereo over the bed, hits and effects, a take's own sound where take_sound " +
     `lists it, and music if asked. One 9:16 720p MP4 at 25 fps, ${OWN_CUT_MIN_SECONDS} to ${OWN_CUT_MAX_SECONDS} s, with up to ` +
-    `${OWN_CUT_MAX_NEW_SOUNDS} described sounds made. A part that could not be made is left out, not charged; a cut that fails costs ` +
-    "nothing. A take's check is optional; warnings name a verdict on its file. Returns at once; call get_film_run until succeeded " +
-    "(video_url) or failed; get_cut lists the render too."],
+    `${OWN_CUT_MAX_NEW_SOUNDS} described sounds made. A part that could not be made is left out, not charged; a failed cut costs ` +
+    "nothing. A take's check is optional; warnings name its verdict. Returns at once; call get_film_run until succeeded " +
+    "(video_url) or failed; get_cut lists it too."],
   PREVIEW_CUT_DESCRIPTION: [PREVIEW_CUT_DESCRIPTION, `Free for an account's first ${OWN_FREE_STILLS} stills in any ` +
     `${OWN_FREE_STILLS_WINDOW_HOURS} h across its cut records, then paid per still drawn, after quote_cut_preview and a clean check_cut. ` +
     `Draws up to ${CUT_PREVIEW_MAX_STILLS} stills of the sheet of cut_id, each just after an asked word starts (at: the voice's word ` +
-    "indexes), as render_cut draws them, and returns them as pictures. Look at every still and fix the sheet before quote_cut. A preview " +
+    "indexes), as render_cut draws them, and returns them as pictures. Look at each and fix the sheet before quote_cut. A preview " +
     "that draws nothing costs nothing. Waits up to 45 s; an unfinished run names get_film_run. Mistakes to avoid: previewing before " +
     "check_cut has no refusals; asking every word instead of the accents, the events and each beat's first word."],
   CHECK_CUT_DESCRIPTION: [CHECK_CUT_DESCRIPTION, "Free and instant. Checks a faceless cut sheet (story, list, own_pictures or cartoon) " +
     "against your make_voice words, pictures, held frames and generate_video takes: every source yours, delivered and within 15% of 9:16; " +
-    "beats covering the words in order; nothing still for over half a second; each take long enough for its beat. Answers ok, refusals " +
-    `by field path, advice (keep a choice with overrides and its why), warnings and the planned shots with each take's window. Over ${CUT_MAX_QUIET_SEC} s of pictures, held frames ` +
+    "beats covering the words in order; nothing still over half a second; each take long enough for its beat. Answers ok, refusals " +
+    `by field path, advice (keep a choice with overrides and its why), warnings and the planned shots with take windows. Over ${CUT_MAX_QUIET_SEC} s of pictures, held frames ` +
     "or cards with nothing landing is refused unless each beat names its hold. cut_id: the sheet's record; a passed sheet answers next: " +
-    "quote_cut_preview (without cut_id: create_cut). Run it after every change until ok is true. Mistakes to avoid: pairing pictures by " +
-    "arrival instead of what they show; playing a take past the second it leaves its picture; holding a frame still where a picture with " +
+    "quote_cut_preview (without cut_id: create_cut). Run it after each change until ok. Mistakes to avoid: pairing pictures by " +
+    "arrival, not by what they show; playing a take past the second it leaves its picture; a still frame where a picture with " +
     "a camera move is meant."],
   CREATE_CUT_DESCRIPTION: [CREATE_CUT_DESCRIPTION, "Free. Starts a faceless video's cut record once the script is approved: brief " +
     "(format, topic, look, language, script, voice_run_id, notes) and slots, the shot plan in order, one per shot ({ id: \"lamp\", needs: take, picture, " +
     "card or footage, shot: \"what it shows and the words it plays on\" }). take: a generate_video clip from its picture; footage: the " +
-    "user's own video. Pass cut_id to make_voice, the take checks (take slots), the previews and the render; the record answers next: the " +
-    "call to make now. Mistakes to avoid: a picture or card slot for a take; a footage slot for a generated clip; a new record per take."],
+    "user's own video. Pass cut_id to make_voice, the take checks (take slots), the previews and the render; the record answers next, the " +
+    "call to make. Mistakes to avoid: a picture or card slot for a take; a footage slot for a generated clip; a new record per take."],
 };
 
 export const LISTED_FIELDS: Record<string, Record<string, string>> = {

@@ -41,10 +41,12 @@ tested, and neither was the phone app.
 - **Claude.ai and Claude Desktop:** Customize → Connectors → + Add → Add custom
   connector, paste the URL, press Add and sign in. In a chat, turn it on from
   + → Connectors.
-- **ChatGPT**, on the web: chatgpt.com/plugins → + Add → Add custom
-  MCP server, paste `https://chatgpt.clipwright.io/mcp` (ChatGPT's own address,
-  where each paid step is confirmed in the card ChatGPT shows), choose OAuth,
-  then Create as a plugin and install it. In a chat, type `@` and pick it.
+- **ChatGPT**, on the web: chatgpt.com/plugins → Add → Add custom
+  MCP server. Name it Clipwright, paste `https://chatgpt.clipwright.io/mcp` as
+  the Server URL (ChatGPT's own address, where each paid step is confirmed in the
+  card ChatGPT shows) and leave Authentication on OAuth. Scroll down, tick
+  "I understand and want to continue" and press Create as a plugin. Install it
+  and sign in to Clipwright when ChatGPT asks. In a chat, type `@` and pick it.
 - **Cursor:** in `~/.cursor/mcp.json`,
   `{"mcpServers": {"clipwright": {"url": "https://mcp.clipwright.io/mcp"}}}`.
 - **VS Code:** in `.mcp.json` at the workspace root,

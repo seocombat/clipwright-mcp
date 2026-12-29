@@ -1,7 +1,7 @@
 # Clipwright™ clients
 
 Open-source clients for [Clipwright](https://clipwright.io/?ref=github): an API that turns a
-script into a short video of an actor speaking it, or a script or a short brief
+product into a short ad that looks filmed on a phone, or a script or a short brief
 into a faceless video without an on-camera presenter: narration over an opening
 animated clip and image scenes, ending with the narration (select 15–90 seconds, or let a script set its length;
 it runs 9 seconds or more, usually at most a quarter past the selection and 90; a longer narration runs to its end). Your agent quotes the price for free,
@@ -32,10 +32,10 @@ Recipe skills start from what you have:
 
 | Skill | You bring | You get |
 |---|---|---|
-| `article-to-video` | an article, blog post, newsletter or PDF | a faceless video of it, or a presenter saying it |
+| `article-to-video` | an article, blog post, newsletter or PDF | a faceless video of it, or a presenter saying it when you ask for one |
 | `news-to-video` | a topic, for today's news on it | a faceless video from two or three fresh articles |
 | `product-page-to-ad` | a product page or the product's details | an ad that looks filmed on a phone, or a presenter when you ask for one |
-| `post-to-video` | a post or thread from X, Threads or LinkedIn | a presenter saying the take, or narration over pictures |
+| `post-to-video` | a post or thread from X, Threads or LinkedIn | narration over pictures, or a presenter saying the take when you ask for one |
 | `topic-to-video` | a topic, an idea or your own script | a faceless story, list, cartoon or explainer, on your own pictures if you have them |
 | `reel-remake` | a reel you liked | a new video on its hook and beats, in your own words |
 | `content-factory` | a niche | reels that took off in it, then your first video |
@@ -64,7 +64,7 @@ gemini extensions install https://github.com/seocombat/clipwright-mcp
 
 n8n's built-in MCP Client node reaches the hosted server with a key; no community
 node is needed. [`n8n/clipwright-ugc.json`](n8n/clipwright-ugc.json) is a workflow
-to import: it quotes a script, stops if the quote is above `max_credits`, starts
+to import for a presenter reading your script to camera: it quotes the script, stops if the quote is above `max_credits`, starts
 the render and polls `get_run` every 15 seconds until the run ends. Setup:
 [`packages/mcp-server/README.md`](packages/mcp-server/README.md#n8n).
 
@@ -80,8 +80,8 @@ the environment variables: [`packages/mcp-server/README.md`](packages/mcp-server
 
 Quotes, voices, actors and the balance are free. Renders spend credits: an
 account opened by signing up starts with 500 free credits, no card needed. That
-covers one short phone-style ad of up to 12 seconds, one presenter video or one
-faceless video. You also get 10 free trend searches a month. Buy more credits at
+covers one short phone-style ad of up to 12 seconds, one faceless video or one
+presenter video. You also get 10 free trend searches a month. Buy more credits at
 [clipwright.io/pricing](https://clipwright.io/pricing?ref=github).
 
 ## Build from source

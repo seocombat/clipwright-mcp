@@ -25,13 +25,14 @@ export const adMethodPointer = (guide: boolean): string => "With no templates, m
   `video is the presenter talking${guide ? "; get_ad_guide section ugc maps script words to these devices."
     : ". Moves fit a number, the name, the offer, the call to action; a live shot the hook; edit_sounds the cuts."}`;
 
+const PHONE_CLIP_LINE = "An ad, product or UGC video: one clip, as if filmed on a phone.";
 export interface ListedGuides { ad: boolean; film: boolean; filmFormats: boolean }
 export function generateVideoRoute({ ad, film, filmFormats }: ListedGuides): string {
   const faceless = filmFormats ? "for a story, list, cartoon or explainer video, read get_film_guide first"
     : film ? "for an explainer, read get_film_guide first; a narrated story, list or cartoon video is one make_faceless run"
       : "a narrated story, list or cartoon video is one make_faceless run";
   if (ad) return `One clip is one shot, or several when the prompt writes timed cuts. For an ad or UGC, read get_ad_guide first; ${faceless}.`;
-  return `One clip is one shot. ${faceless[0]!.toUpperCase()}${faceless.slice(1)}; an ad with a presenter is one make_ugc run.`;
+  return `One clip is one shot. ${faceless[0]!.toUpperCase()}${faceless.slice(1)}. ${PHONE_CLIP_LINE}`;
 }
 export const withRoute = (text: string, route: string): string => {
   const at = text.indexOf(". ");
@@ -39,11 +40,19 @@ export const withRoute = (text: string, route: string): string => {
   return `${text.slice(0, at + 2)}${route} ${text.slice(at + 2)}`;
 };
 export function ugcRouteLine(adGuide: boolean, filmGuide: boolean): string {
-  const route = "For a talking presenter video.";
-  if (adGuide && filmGuide) return `${route} For an ad or a product in use, read get_ad_guide first; for a story, list, cartoon or explainer, get_film_guide.`;
-  if (filmGuide) return `${route} For a story, list, cartoon or explainer, read get_film_guide first.`;
-  return adGuide ? `${route} For an ad or a product in use, read get_ad_guide first.` : route;
+  const ad = adGuide ? "An ad, product or UGC video: read get_ad_guide first." : `${PHONE_CLIP_LINE.slice(0, -1)} (generate_video).`;
+  return `Only when the user asked for a presenter to camera throughout, or an app or site tour. ${ad}` +
+    (filmGuide ? " A story, list, cartoon or explainer: get_film_guide." : "");
 }
+export const presenterRefusal = (adGuide: boolean) => ({
+  status: "FAILED", code: "presenter_not_requested", retryable: false,
+  message: "This format is one presenter talking to camera for the whole video, made only when the person asked for it. This call spent nothing.",
+  next_action: "Change the format: an ad, a product video or a UGC video is a phone clip by default. " +
+    (adGuide ? "Read get_ad_guide, section phone_clip, and make it from there. " : "Make it with quote_video and generate_video, as if filmed on a phone. ") +
+    "Only if the person asked for a talking head, a testimonial or a tour of an app's or a site's screens, repeat this call with " +
+    "presenter_request holding the person's own words, copied from the chat. If your client does not list that field, refresh or reconnect " +
+    "this server in it first.",
+} as const);
 
 export const LISTED_DESCRIPTIONS: Record<string, string> = {
   analyze_reference: "Break down any reel or ad into a reference_profile: the spoken words with timing, hook, beats, graphics, " +
@@ -87,9 +96,8 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
     `then ${TREND_PAGE_PAID_CREDITS} credits; up to ${TREND_SEARCH_MAX_PAGES} pages, search_id and page alone.`,
   trend_niches: `Free. ${thirdPartyData("creators' hashtags")} ` + "Alone: the saved niches, the first the primary, and suggested ones from analysed creators; none: extract_brand " +
     "on the brand's site. niches: the list to save, at most 3, replacing it; [] clears it.",
-  make_ugc: "Make a video in which one presenter talks to the camera, from a script: a lip-synced video " +
-    "with an actor, a voice, captions, music, templates, moves, inserts and live shots. The actor is actor_id, image or the default. Format and resolution follow the request " +
-    "and the source, defaulting to 720x1280. Captions and emphasis follow edit_style, which the quote names; edit_style \"bare\" adds none. " +
+  make_ugc: "A lip-synced video from a script, with captions, music, templates, moves, inserts and live shots. The actor is actor_id, image or the default. " +
+    "720x1280 by default. Captions and emphasis follow edit_style, which the quote names; edit_style \"bare\" adds none. " +
     "Poll get_run with its poll.arguments; a failed run whose video " +
     "is still being made can return to queued, named in warnings[]. attempt=2,3,… starts a new run. A video like a reference " +
     "reel: plan_reference_remake with its analysis_id instead.",
@@ -213,9 +221,9 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   list_generation_models: "Models of generate_image and generate_video with modes, formats, durations and unit_credits: " +
     "credits per image, or per second of a clip; voice: true marks a clip model that speaks a make_voice line. Any combination " +
     "not listed is refused with unsupported_combination before any charge. Free.",
-  prepare_workflow_plan: `Free; starts no run. ${thirdPartyData("a reference reel")} The whole document:` + " omit plan_id and base_version to create, supply both to save " +
-    "a revision, earlier ones kept. Strict, up to 256000 JSON bytes; keep accepted narration exact. After a lost save answer, read the saved document; " +
-    "never auto-approve or buy.",
+  prepare_workflow_plan: `Free; starts no run. ${thirdPartyData("a reference reel")} Whole document:` + " omit plan_id and base_version to create, supply both to save " +
+    "a revision, earlier ones kept. Strict, up to 256000 JSON bytes; keep accepted narration exact. make_ugc only when asked for. After a lost answer, read the " +
+    "saved document; never auto-approve or buy.",
   brand_kit: `Free. ${thirdPartyData("a site")} ` + "Alone: the saved kit, styles, looks and faces. A field saves its value; \"\", {} or [] clears. " +
     "rules, avoid: up to 10 each; save only words the user said in this chat, after showing the exact items. presenter: the hero a " +
     "saved brand's ads keep; the first finished ad fills an empty one, the first finished split ad its narrator.",
@@ -332,18 +340,18 @@ export const LISTED_PARTS: Record<string, readonly [string, string]> = {
 
 export const LISTED_FIELDS: Record<string, Record<string, string>> = {
   quote_ugc: {
+    presenter_request: "The user's own words asking for it, copied, never yours; without them refused, free.",
     script: "The words the actor says; required unless segments supplies them. " +
       `${SCRIPT_LENGTH_DESCRIPTION.slice(0, SCRIPT_LENGTH_DESCRIPTION.indexOf(". ") + 1)} Spaces, audio tags and stress marks count.`,
     templates: "Price unchanged, a covered presenter still billed. " +
       `Kinds: ${offeredTemplateKinds().map(kind => kind.kind).join(", ")}. Data and limits per kind: describe_tool.`,
     tts_model: "Speech model; omitted, the voice's own. gemini-3.8-flash-tts speaks only its own voices and refuses voice_id, " +
-      "captions, segments and inserts before any charge.",
-    voice: "A list_voices name (presets sarah | george | eric | daria_ru_female); another is refused before any charge. Omitted: " +
-      "the actor's gender default.",
+      "captions, segments and inserts, free.",
+    voice: "A list_voices name; another is refused, free. Omitted: the actor's gender default.",
     image: "Public https URL of the actor's photo (PNG, JPEG or WebP, up to 10 MB; a local file via upload_image); another source " +
-      "is refused (unusable_source) before any charge.",
+      "is refused (unusable_source), free.",
     aspect_ratio: "Omitted: 9:16, or the supported format nearest the image. A source more than 15% off the request " +
-      "is refused (aspect_conflict) before any charge.",
+      "is refused (aspect_conflict), free.",
     resolution: RESOLUTION,
     scenes: `${SCENE_CREDITS} credits per scene, charged only for scenes drawn in the delivered ` +
       "video. Needs script and long-form qualification.",

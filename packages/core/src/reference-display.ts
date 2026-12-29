@@ -61,7 +61,7 @@ function cardLines(profile: NonNullable<ReferenceAnalysis["reference_profile"]>,
 }
 
 const NO_SCRIPT_MAKES: Readonly<Record<string, string>> = { get_ad_guide: "an ad or a UGC video", get_film_guide: "a faceless or cartoon video",
-  make_faceless: "a faceless video made for you", make_ugc: "a presenter video made for you" };
+  make_faceless: "a faceless video made for you", make_ugc: "one presenter to camera throughout, only when asked for" };
 export const NO_SCRIPT_LINE_HEAD = "**No script or product of your own?**";
 export const noScriptLine = ({ tools, credits_from }: NonNullable<ReferenceAnalysis["next_no_script"]>): string =>
   `${NO_SCRIPT_LINE_HEAD} Make a video on this reel's topic anyway; you write the script on its mechanic. Start with ` +
@@ -175,7 +175,8 @@ export function referenceAnalysisMarkdown(analysis: ReferenceAnalysis): string {
   if (analysis.warnings.length) lines.push("", `Warnings: ${analysis.warnings.length} in warnings[].`);
   if (analysis.repeat_note) lines.push("", analysis.repeat_note);
   if (analysis.next?.action === "plan_reference_remake") lines.push("", `**Next:** a video like this one: plan_reference_remake with analysis_id ` +
-    `\`${analysis.analysis_id}\`, a script on its mechanic (the user's, or yours) and an actor_id.`);
+    `\`${analysis.analysis_id}\`, a script on its mechanic (the user's, or yours) and an actor_id. For an ad or a product video, unless the user asked ` +
+    "for a presenter or for a remake of this reel: a phone clip on its mechanic instead, with generate_video.");
   if (analysis.next?.action === "quote_faceless") lines.push("", "**Next:** a faceless video like this one, which has no presenter: quote_faceless " +
     "with a script on its mechanic (the user's, or yours) and duration_seconds shows the ways and their prices" +
     `${analysis.next.note === REFERENCE_FACELESS_FILM_NEXT_NOTE ? ", then get_film_guide for the way the user picks" : ""}.`);

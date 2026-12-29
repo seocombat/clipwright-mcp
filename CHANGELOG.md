@@ -18,6 +18,20 @@ listed under.
 
 ## [Unreleased]
 
+## [0.107.0] - 2026-12-29
+
+### Added
+
+- *Dashboard:* You can now choose the kind of video: an ad that looks filmed on a phone, pictures with a voice, or a presenter who talks to the camera. The MCP page shows its price before you sign up, and your ready message in the dashboard asks for it.
+- *Dashboard:* For Muse and other apps not on our list, the MCP page and the quickstart now give you a message that asks the app to connect Clipwright.
+
+### Changed
+
+- **Breaking:** *Server-side:* Your AI now makes a presenter video only when you ask for one. Ask for an ad, and it suggests a clip that looks filmed on a phone. If your own automation prices or starts a presenter video directly through our MCP server, it now has to include your own words asking for a presenter. If you use our n8n template, import it again.
+- If you run our MCP server on your own computer, update to 0.107.0 to get this change. If you connect by web address, you already have it.
+- *Server-side:* The API and the SDK take the same requests as before. A price quote for a presenter video now also suggests a phone-style clip.
+- *Dashboard:* The ready messages, the examples and the welcome email now suggest a phone-style ad first. A presenter appears in your message only if you pick one.
+
 ## [0.106.0] - 2026-12-29
 
 ### Added

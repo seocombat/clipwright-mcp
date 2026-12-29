@@ -1,6 +1,6 @@
 ---
 name: clipwright
-description: Use when the user asks for a UGC ad, a talking-presenter video for a product, TikTok, Reels or Shorts hooks, a faceless explainer, a single AI image or clip, or a remake of an ad they liked, made through Clipwright. Covers signing in, the three choices the user makes, a quote before every paid step, and the closing report with the bill.
+description: Use when the user asks for a UGC ad or a product video that looks filmed on a phone, TikTok, Reels or Shorts hooks, a faceless explainer, a single AI image or clip, a remake of an ad they liked, or a person talking to camera, made through Clipwright. Covers signing in, picking the format, a quote before every paid step, and the closing report with the bill.
 ---
 
 # Clipwright
@@ -39,12 +39,12 @@ prices from the quote or from `list_prices`, never from memory: they change.
 
 | What | Free quote | Paid call |
 |---|---|---|
-| Short UGC video with a presenter | `quote_ugc` | `make_ugc` |
-| An ad or a UGC video that looks filmed on a phone, a skit, a street interview or a podcast clip (read `get_ad_guide` first) | `quote_image`, `quote_video`, `quote_edit` | `generate_image`, `generate_video`, `render_edit` |
+| An ad, a product or a UGC video, by default: one clip that looks filmed on a phone, or a skit, a street interview or a podcast clip (read `get_ad_guide` first) | `quote_image`, `quote_video`, `quote_edit` | `generate_image`, `generate_video`, `render_edit` |
 | A multi-shot ad from generated clips (read `get_ad_guide` first) | `quote_image`, `quote_video`, `quote_voice`, `quote_edit` | `generate_image`, `generate_video`, `make_voice`, `render_edit` |
 | Faceless video (narration over still pictures) | `quote_faceless` | `make_faceless` |
 | One image | `quote_image` | `generate_image` |
 | One clip | `quote_video` | `generate_video` |
+| One presenter talking to camera throughout, only when the user asked for it | `quote_ugc` | `make_ugc` |
 | A custom presenter | `quote_actor` | `create_actor` |
 | A reading of a reference ad | `quote_analysis` | `analyze_reference` |
 | A creator's latest 12 videos with x to their median | `quote_creator_profile` | `analyze_creator` |
@@ -67,9 +67,15 @@ estimate is not a go-ahead: each part is quoted before it is made. For a
 cartoon or an explainer, follow the `get_film_guide` workflow of that format and
 keep the look the user picked.
 
-## Three choices the user makes
+## A presenter video, only on request
 
-Before a paid presenter video, stop three times and let the user choose. Offer
+Make one presenter talking to camera throughout only when the user asked for
+it (a talking head, a testimonial), or for a tour of an app's or a site's
+screens. Never propose it: an ad, a product or a UGC video is a phone clip. Pass
+the user's own words, copied from the chat, as `presenter_request` in
+`quote_ugc` and `make_ugc`; without them both refuse, free.
+
+Before the paid call, stop three times and let the user choose. Offer
 a few options, mark the one you recommend, and do not pick for them. Skip a stop
 only when the brief already answers it.
 

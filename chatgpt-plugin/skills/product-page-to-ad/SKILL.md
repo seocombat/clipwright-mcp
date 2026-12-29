@@ -8,8 +8,8 @@ description: Use when the user shares a product page (a store link, a listing or
 You turn a product page into a short vertical video ad, made by Clipwright on
 its servers. By default it is a phone clip: it looks filmed on a phone by the
 person in it, who uses the product and talks, all in one generated clip with
-several cuts. A presenter talking to camera is the second way: for when the
-user asks for one, for an ad over 45 seconds, or one not in English. The
+several cuts. A presenter talking to camera is the second way, only for when
+the user asked for one or for a tour of an app's or a site's screens. The
 result is an MP4 link. You don't post, schedule or upload it anywhere, and
 you don't offer to.
 
@@ -92,8 +92,9 @@ Skip this only when the user declines, and say you skipped it.
 
 ## Step 4: the phone clip
 
-Go to step 5 instead when the user asked for a presenter talking to camera,
-or the ad runs over 45 seconds or is not in English.
+Go to step 5 instead only when the user asked for a presenter talking to
+camera or for a tour of an app's or a site's screens. A longer ad, or one not
+in English, stays a phone clip: the guide says how.
 
 **The method.** Call `get_ad_guide` with no arguments. It's free, and it
 holds the kinds of video, the script, the prompt and the check of the clip:
@@ -144,7 +145,10 @@ After the first ad, offer the other version once, in one line with its price
 from the guide: a direct sale, or the moment from life. If the balance does
 not cover it, say so and don't quote it.
 
-## Step 5: or a presenter talking to camera
+## Step 5: or a presenter talking to camera, only on request
+
+Never propose this way yourself. Pass the user's own words asking for it,
+copied from the chat, to `quote_ugc` as `presenter_request`.
 
 Decide whom this product's viewer trusts and where: the maker in the
 workshop, a seller in a shop, an expert at the customer's home, or a user at

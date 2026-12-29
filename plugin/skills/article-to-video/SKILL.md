@@ -1,6 +1,6 @@
 ---
 name: article-to-video
-description: Use when the user shares an article, blog post, newsletter or PDF (a link or pasted text) and wants a short vertical video of it, narrated over pictures or said by a presenter.
+description: Use when the user shares an article, blog post, newsletter or PDF (a link or pasted text) and wants a short vertical video of it, narrated over pictures, or said by a presenter when they ask for one.
 ---
 
 # Article to video
@@ -106,8 +106,10 @@ When its quotes mention trial credits in `warnings[]`, even to say a picture is 
 offer still pictures or point to https://clipwright.io/pricing before anything
 is paid for.
 
-If the user wants a person talking to camera instead, read `get_ad_guide`
-with `section: "workflow"`, part "Presenter video", and follow it.
+Only when the user asked for a person talking to camera, read `get_ad_guide`
+with `section: "workflow"`, part "Presenter video", and follow it. The user's
+own words asking for it go to `quote_ugc` as `presenter_request`. Never propose
+such a video yourself.
 
 ## Step 4: the script
 

@@ -310,7 +310,9 @@ export const REFERENCE_REPEAT_NOTE = "Asking again for the same asset_id, or the
 
 export const REFERENCE_NEXT_NOTE = "To make a video like this reference, write the script on its hook, structure and pacing, never its words " +
   "(the user's own, or yours from a few words of topic), " +
-  "then call plan_reference_remake with this body plus script and actor_id; the plan reads the profile itself.";
+  "then call plan_reference_remake with this body plus script and actor_id; the plan reads the profile itself. " +
+  "For an ad or a product video, unless the user asked for a presenter or for a remake of this reel, make a phone clip on its mechanic instead, " +
+  "with generate_video.";
 const nextAdd = z.array(z.string()).describe("The fields you write before the call.");
 export const referenceAnalysisNext = z.discriminatedUnion("action", [
   z.strictObject({

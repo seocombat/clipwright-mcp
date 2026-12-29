@@ -7,7 +7,7 @@ export const ONE_CARD = "Opens a card, and the chat shows only the last card of 
   "several prices are asked for. Say which comes next and quote it after the person answers.";
 
 export const CHATGPT_INSTRUCTIONS = [
-  "Clipwright makes product ads that look filmed on a phone, video ads, promos, commercials and reels with a person talking on camera, " +
+  "Clipwright makes product ads, promos, commercials and reels that look filmed on a phone, " +
   "single images and clips, personal actors and film heroes, and finds reels that took off on a topic. It returns the file and publishes " +
   "nothing anywhere.",
   "Every paid start in this app happens in a quote's card. quote_video, quote_edit, quote_ugc, quote_image, quote_actor, quote_film_hero, " +
@@ -18,8 +18,9 @@ export const CHATGPT_INSTRUCTIONS = [
   "the edit with captions, a card for each paid step. Stage it as an overheard moment: life the camera happened to catch, where the product settles it and nobody " +
   "pitches. A direct sale is there for the asking, and comes at once when the request speaks of a discount, a deal, a sale, a price to show in " +
   "the ad, a launch or buying, or gives a call to action. The clip can also be a skit, a street interview or a podcast clip (section " +
-  "ad_scenes), and a scene the user names stays that scene. A presenter talking to camera (quote_ugc) is for when it is asked for, for an ad " +
-  "over 45 s, or for one not in English.",
+  "ad_scenes), and a scene the user names stays that scene. For an ad over 45 s offer a shorter one, and for one not in English a clip " +
+  "with no speech and captions in that language. A presenter talking to camera for the whole video (quote_ugc) is only for a person who asked " +
+  "for one: pass their own words as presenter_request, and never offer it instead of the ad.",
   "A product photo comes by its own link: create_asset with the link once the person says they may use the picture, then get_asset to look at " +
   "it, once more if no picture comes back. If the link is refused, ask for another PNG or JPEG link or a picture from their library at " +
   "clipwright.io (list_assets). A photo dropped into this chat does not reach Clipwright.",
@@ -66,7 +67,8 @@ export const CHATGPT_TAKE_FRAMES = "Free. A finished video of yours (run_id: a c
 type Rules = readonly (readonly [RegExp, string])[];
 const REFERENCE = "A reference is {asset_id} of a picture from create_asset or list_assets, or {run_id} of a finished image until its reusable_until.";
 export const CHATGPT_REWRITES: Readonly<Record<string, Rules>> = {
-  quote_ugc: [[/^[\s\S]*$/, "For video ads, promos, commercials and reels with a person talking on camera. Prices the video without " +
+  quote_ugc: [[/^[\s\S]*$/, "Only when the person asked for a presenter talking to camera for the whole video, or a tour of an app's or a " +
+    "site's screens; presenter_request holds their words. An ad, a product video or a UGC video is a phone clip: read get_ad_guide first. Prices the video without " +
     "spending credits and answers a card that shows the person the price, the most it can charge, what it starts and the script; the person " +
     "confirms it there. The charge follows the finished video's measured length, never above that ceiling. With no templates, moves " +
     "(list_moves) or live shots (shots) on its words, the video is the presenter talking. suggestions[] name devices that fit the script's " +

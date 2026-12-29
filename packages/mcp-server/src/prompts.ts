@@ -54,8 +54,8 @@ const PROMPTS: readonly PathPrompt[] = [
       "If product is empty, ask the user for the product's name or a link to its page.",
       steps([
         trendsStep(listed, "the product's topic", AD_REEL),
-        "Read `get_ad_guide` (section workflow) and follow it: by default a phone clip (section phone_clip); `make_ugc` only for a " +
-          "person talking to camera, or for a tour of several screens of an app or a site, and then `quote_ugc` and `make_ugc` take the place of the quotes and calls below. " +
+        "Read `get_ad_guide` (section workflow) and follow it: by default a phone clip (section phone_clip); `make_ugc` only when " +
+          "the user asked for one person talking to camera throughout, or for a tour of several screens of an app or a site, and then `quote_ugc` and `make_ugc` take the place of the quotes and calls below. " +
           `Ask its questions and take its defaults for the rest. ${THIRD_PARTY}`,
         listed("upload_image") && listed("create_upload") && "Get the product photo with `upload_image` from a public link, or with " +
           "`create_upload` for a page where the user drops it: a photo attached in the chat does not reach Clipwright. Its upload_id is " +
@@ -146,7 +146,8 @@ const PROMPTS: readonly PathPrompt[] = [
           "`render_edit`" + (listed("take_frames") ? "; look at the new edit with `take_frames` on its run_id before the report" : ""),
         listed("render_cut") && "a faceless cut with `render_cut`: the changed sheet through `check_cut` until it is ok, then `quote_cut`, " +
           "then, after the user's yes, `render_cut`",
-        "a `make_ugc` video: make it again, `quote_ugc` with the change, then, after the user's yes, `make_ugc`",
+        "a `make_ugc` video: make it again, `quote_ugc` with the change and the user's words in presenter_request, then, after the user's yes, " +
+          "`make_ugc` with the same",
       ].filter((route): route is string => route !== false);
       return [
         "Change a video.",

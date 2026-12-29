@@ -1,9 +1,10 @@
 # @clipwright/mcp-server
 
 Your coding agent writes the script; [Clipwright™](https://clipwright.io/?ref=npm) renders
-a short vertical video of an actor speaking it, 720×1280 by default and 1080×1920 on request. It also
+a short vertical ad that looks filmed on a phone: a person uses the product and talks. It also
 makes faceless videos of a length you pick, 15 to 90 seconds, from a script or a short brief: narration
-over an opening animated clip and image scenes, with no on-camera presenter. The agent
+over an opening animated clip and image scenes, with no on-camera presenter. A video of one
+presenter talking to camera throughout is there when you ask for one. The agent
 asks for a free quote before it spends anything, and whatever the API cannot
 honor comes back in `warnings[]` instead of being dropped silently.
 
@@ -11,7 +12,7 @@ The agent gets a `run_id` at once and polls until the video URL is ready.
 Clipwright returns the file; it does not publish anywhere. Quotes, voices,
 actors and the account balance are free. Renders spend credits: an account opened
 by signing up starts with 500 free credits, no card needed. That covers one short
-phone-style ad of up to 12 seconds, one presenter video or one faceless video. You
+phone-style ad of up to 12 seconds, one faceless video or one presenter video. You
 also get 10 free trend searches a month. Buy more credits at
 [clipwright.io/pricing](https://clipwright.io/pricing?ref=npm).
 
@@ -109,13 +110,14 @@ n8n's built-in **MCP Client** node calls one tool per node:
 
 - **Server Transport:** HTTP Streamable; **MCP Endpoint URL:** `https://mcp.clipwright.io/mcp`.
 - **Authentication:** Bearer Auth, with a credential whose token is your `cw_...` key.
-- **Tool:** pick from the list, for example `quote_ugc`; **Input Mode:** JSON.
+- **Tool:** pick from the list, for example `quote_video`; **Input Mode:** JSON.
 
 Verified live on 2026-10-20 with self-hosted n8n 2.43.8: `get_account`,
 `quote_ugc` and `get_run` returned through the node. A workflow to import,
 `n8n/clipwright-ugc.json` in [seocombat/clipwright-mcp](https://github.com/seocombat/clipwright-mcp),
-quotes a script, stops when the quote is above `max_credits`, starts `make_ugc`
-and polls `get_run` every 15 seconds. The whole workflow ran on n8n Cloud on
+is for a presenter reading your script to camera: put what you want in your own
+words in `presenter_request`. It quotes the script, stops when the quote is above
+`max_credits`, starts `make_ugc` and polls `get_run` every 15 seconds. The whole workflow ran on n8n Cloud on
 2026-10-20 and returned a 1080×1920 MP4 in about three minutes. n8n's OAuth
 credential has not been run against Clipwright yet.
 
@@ -144,30 +146,23 @@ These variables configure the local server.
 
 ## Recipes
 
-Each recipe is a prompt we gave an agent with this server connected, the call the
+Each recipe is a prompt we gave an agent with this server connected, the calls the
 agent sent, and what the video cost. The videos play at
 [clipwright.io/mcp](https://clipwright.io/mcp#examples).
 
-### 1. A creator reel with on-screen graphics
+### 1. A product ad that looks filmed on a phone
 
-One presenter on camera, with graphics over her that react to what she says: the format of talking-head reels that sell a product. One prompt, no editor.
+A 12-second ad for a milk frother, with a made-up brand and an AI person.
 
-The prompt, given verbatim, with our actor id, screenshot link and site named
-alongside it:
+The prompt:
 
-> Make a 30-second vertical reel for my AI receptionist with my presenter actor and the voice Hope. Script: "Every missed call is a lost deal. Your receptionist sleeps, takes breaks, and sometimes gets annoyed. This one doesn't. It answers calls all day, works around the clock, and never gets annoyed. Here's a real one: a customer calls at two in the morning to book a cleaning, and it handles everything, the time, the price, the confirmation text. Small businesses miss a third of their calls. Not anymore. Set it up in ten minutes and stop losing deals while you sleep."
->
-> While she lists what it does, show a checklist with three switches ("answers calls" and "works 24/7" off, "gets annoyed" on) and have a cursor flip each one as she says it. When she gets to the 2 a.m. customer, show an incoming call from +1 (305) 555-0147 on the right and answer it on "handles". Put my dashboard screenshot in the top right corner while she says "Small businesses miss a third of their calls." End on a card with my site and "create your assistant". Caption only the key lines, in the highlighter style, and zoom in a little on "Not anymore." Quote it before you render.
+> Make me a video of my frother. Cold foam for an iced latte, in four steps.
 
-What the agent sent: one `make_ugc` quote with `templates` (checklist, phone_call,
-end_card), one `overlays` picture, `caption_mode: "highlights"`,
-`caption_style: "highlighter"` and a `punch_in` on one emphasis line. Click,
-switch and ring sounds come with the templates by default. We checked the prompt
-with a fresh agent on this server on 2026-10-24; the video was rendered from the
-same call.
+What the agent sent: `generate_image` for the pictures, one `generate_video` call
+for every shot and the voice, then `render_edit` for the captions.
 
-The quote named the price before anything was spent; list_prices names every
-rate. [Watch it](https://clipwright.io/mcp#examples).
+The finished ad used 130 credits; list_prices names every rate.
+[Watch it](https://clipwright.io/mcp#examples).
 
 ## Prompts
 
@@ -206,7 +201,8 @@ A prompt is listed only when the server offers the tools it needs.
   a script as `moves` of `make_ugc`, `make_faceless` and `plan_reference_remake`:
   what each does for the viewer, the lines it suits and its credits. Free.
 - `list_actors` — ready-made faces with stable ids and verified formats. Free.
-- `quote_ugc` — estimated duration and price, plus a warning when `make_ugc`
+- `quote_ugc` — estimated duration and price of a presenter video, only when you
+  asked for one, plus a warning when `make_ugc`
   with the same input would be refused for money or access. Free.
 - `get_account` — balance, debt and holds of the account. Free.
 - `list_prices` — what every tool costs in credits: a number per unit, or a
@@ -216,7 +212,10 @@ A prompt is listed only when the server offers the tools it needs.
   optionally about a run; we read every one. Free.
 - `describe_tool` — the full guidance of a tool, or of one of its fields, which
   the tool list gives in short. Free.
-- `make_ugc` — **renders a clip; this is the call that costs money.** Returns a
+- `make_ugc` — one presenter talking to camera throughout, or a tour of an app's
+  screens, only when you asked for it: the agent passes your words as
+  `presenter_request`, and without them the call is refused, free. An ad is a
+  phone clip instead (`get_ad_guide`). **This call costs money.** Returns a
   `run_id` immediately instead of blocking, because a render takes minutes.
 - `get_run` — status of a run. Free; poll it every few seconds.
 - `list_runs` — the account's runs, newest first: the tool that started each, its state,
@@ -355,7 +354,7 @@ A prompt is listed only when the server offers the tools it needs.
   and faces to pick from; with `design`, saves it so a series keeps one look.
   A video that names no `design` or `template_theme` draws in the kit. Free.
 
-Call `quote_ugc` before `make_ugc`: the quote is where the contract tells you
+Call the quote tool before every paid call: the quote is where the contract tells you
 what it will and will not honor. Anything the API cannot deliver comes back in
 `warnings[]` rather than being dropped silently, and unsupported fields are
 rejected up front instead of being accepted and ignored.

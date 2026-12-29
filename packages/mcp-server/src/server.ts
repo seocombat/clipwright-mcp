@@ -11,6 +11,8 @@ import {
   MCP_SERVER_ICONS,
   MCP_SERVER_TITLE,
   mcpUgcInputShape,
+  presenterRequestShape,
+  PHONE_CLIP_ADVICE,
   type MakeUgcInputArgs,
   actorDefaultsInput,
   type BrandKitInput,
@@ -123,7 +125,7 @@ import { registerRunListTool } from "./run-list-tool.js";
 import { BASE_PRICES } from "./offer.js";
 import { fetchImage } from "./images.js";
 import { advertiseSlimTools, describeTool } from "./advertised-schema.js";
-import { adMethodPointer, generateVideoRoute, SMALL_MODELS, ugcRouteLine, withRoute } from "./listed-texts.js";
+import { adMethodPointer, generateVideoRoute, presenterRefusal, SMALL_MODELS, ugcRouteLine, withRoute } from "./listed-texts.js";
 import { answerInvalidArguments, answerUnknownTools } from "./invalid-arguments.js";
 import { registerPrompts } from "./prompts.js";
 import { cardMeta, cardQuoteAnswer, declaresUi, registerCard, type CardOptions } from "./card.js";
@@ -136,9 +138,10 @@ function ugcKeyRefusal(key: string): string {
   const suggestion = unknownFields({ [key]: true }, ACCEPTED_UGC_FIELDS)[0]?.suggestion;
   return `"${key}" is not a field of this tool${suggestion ? ` (did you mean "${suggestion}"?)` : ""}`;
 }
-const ugcTool = z.strictObject(mcpUgcInputShape, {
+const ugcTool = z.strictObject({ ...presenterRequestShape, ...mcpUgcInputShape }, {
   error: (issue) => issue.code === "unrecognized_keys" ? issue.keys.map(ugcKeyRefusal).join("; ") : undefined,
 });
+const unasked = (words: string | undefined): boolean => words === undefined || words.trim() === "";
 
 const packageVersion = (): string =>
   (createRequire(import.meta.url)("../package.json") as { version: string }).version;
@@ -158,7 +161,7 @@ export interface CreateServerOptions {
 
 export const GET_AD_GUIDE_DESCRIPTION = "Free. Read this first for an ad, a product video, a UGC video or a testimonial: section workflow " +
   "(also the answer with no section) picks the format, by default a phone clip, else a multi-shot ad, make_ugc for a person talking to " +
-  "camera, and lists its questions with their defaults, then names the other sections. section phone_clip: the default ad whole: seven kinds of " +
+  "camera on request, and lists its questions with their defaults, then names the other sections. section phone_clip: the default ad whole: seven kinds of " +
   "UGC video, the script, the prompt, the check. section ad_scenes: the same clip as a skit, a street interview or a podcast clip. section ugc: the rules of an ad made with make_ugc: the " +
   "word → device catalogue (which list_moves names fit which words), the hook, poses, live shots by action, captions, hands and timeline, " +
   "and density. The other sections are the method for making the multi-shot ad yourself shot by shot: " +
@@ -302,8 +305,8 @@ export async function keyFrameImages(frames: unknown, fetchImpl: typeof fetch = 
 }
 
 function uploadNextAction(upload: { width: number; height: number; expires_at: string }): string {
-  return "Pass `url` as `image` to quote_ugc, then make_ugc, or the upload_id as {upload_id, rights_confirmed: true} in " +
-    "references, first_frame or last_frame of quote_image, generate_image, quote_video and generate_video. Set " +
+  return "Pass the upload_id as {upload_id, rights_confirmed: true} in references, first_frame or last_frame of quote_image, " +
+    "generate_image, quote_video and generate_video, or, for a presenter the user asked for, `url` as `image` to quote_ugc, then make_ugc. Set " +
     `\`aspect_ratio\` explicitly to the picture's shape (${upload.width}x${upload.height}); the url expires at ` +
     `${upload.expires_at} — upload again after that. For workflow assets, use upload_id as asset_id ` +
     "and content_digest directly; it identifies the original uploaded bytes.";
@@ -330,6 +333,7 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
   registerWorkflowTools(server, client, prices);
   if (ownAgent) registerFilmDraftTools(server, client, {}, options.adGuide === true, options.facelessDiy === true, card);
 
+  const notAsked = (): McpToolResponse => ({ content: [{ type: "text", text: JSON.stringify(presenterRefusal(options.adGuide === true)) }], isError: true });
   server.registerTool(
     "make_ugc",
     {
@@ -341,7 +345,8 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     },
     async (args) =>
       withFailureReport(async () => {
-        const { attempt, ...input } = args;
+        const { attempt, presenter_request, ...input } = args;
+        if (unasked(presenter_request)) return notAsked();
         const run = await client.startUgc(input as MakeUgcInputArgs, { attempt });
         return run.state === FAILED_STATE ? failedRepeatNote(formatGetRun(run), attempt) : formatGetRun(run);
       }),
@@ -631,16 +636,18 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
       title: "Quote a video",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
       description:
-        `${ugcRoute} Estimate the credit cost of a make_ugc call without spending credits; show the user the price and wait for their ` +
-        `go-ahead before make_ugc. ${AGENT_RULES.estimate} ` +
+        `${ugcRoute} Price a make_ugc call without spending credits; wait for the user's go-ahead before make_ugc. ${AGENT_RULES.estimate} ` +
         `${adMethodPointer(options.adGuide === true)} For such a request the quote's suggestions[] name devices that fit the script's ` +
-        "words, each with its words, field and why; the quote adds none of them. plan[] lists every device on the words with its credits, " +
+        "words; the quote adds none of them. plan[] lists every device on the words with its credits, " +
         `and edit_style_applied the style and the fields it set. ${AGENT_RULES.openings}`,
       inputSchema: ugcTool,
     },
     async (args) =>
       withFailureReport(async () => {
-        const quote = await client.quoteUgc(args as MakeUgcInputArgs);
+        const { presenter_request, ...input } = args;
+        if (unasked(presenter_request)) return notAsked();
+        const answer = await client.quoteUgc(input as MakeUgcInputArgs);
+        const quote = { ...answer, warnings: answer.warnings.filter(line => line !== PHONE_CLIP_ADVICE) };
         const full = { ...quote, display_markdown: ugcQuoteMarkdown(quote), display_hint: RUN_DISPLAY_HINT };
         if (drawsCard()) return cardQuoteAnswer(full, "Ask the user for the go-ahead to run make_ugc with these arguments, or what to change.");
         return { content: [{ type: "text", text: JSON.stringify(full) }] };

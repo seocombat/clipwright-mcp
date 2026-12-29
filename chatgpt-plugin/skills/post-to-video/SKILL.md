@@ -1,12 +1,14 @@
 ---
 name: post-to-video
-description: Use when the user shares a post or thread from X, Threads or LinkedIn (a link or pasted text) and wants a short video of a presenter saying the take to camera. Writes the script and quotes it in a card.
+description: Use when the user shares a post or thread from X, Threads or LinkedIn (a link or pasted text) and wants a short video of it, by default a clip that looks filmed on a phone. Writes the script and quotes each step in a card.
 ---
 
 # Post to video
 
 You turn a post or a thread into a short vertical video, as long as the post
-takes to say: a presenter says the take to camera. Clipwright makes it on its servers. The
+takes to say. By default it is a phone clip: it looks filmed on a phone by a
+person who says or lives the take. A presenter says it to camera throughout
+only when the user asked for one. Clipwright makes it on its servers. The
 result is an MP4 link. You don't post, schedule or upload it anywhere, and
 you don't offer to.
 
@@ -24,7 +26,7 @@ Instead:
 |---|---|---|
 | The post or thread, pasted or as a link | yes | none |
 | Who wrote it | yes | none; someone else's is a source, named in the video |
-| Presenter and voice | no | you suggest two or three of each |
+| Presenter and voice | only for a presenter video | you suggest two or three of each |
 | Length | no | the user's own post: as long as it takes to say; a take you write: the user's, else start near 30 seconds and let the take move it |
 | Captions | no | you ask |
 
@@ -85,9 +87,15 @@ past its author's usual views. The user picks one or brings their own. Take
 the pick's mechanic, never its words. Skip this only when the user declines,
 and say you skipped it.
 
-## Step 3: the presenter
+## Step 3: the way
 
-Let the user choose; mark the option you recommend:
+**A phone clip, the default.** Call `get_ad_guide` with no arguments. It's
+free, and it holds the kinds of clip, the script, the prompt and the check:
+follow it. A story with no product fits a post; a post too long for one clip
+makes two or three joined ones.
+
+**A presenter, only when the user asked for a person talking to camera.**
+Never propose it. Let the user choose; mark the option you recommend:
 
 1. **Presenter.** Show two or three actors from `list_actors` with their
    previews.
@@ -127,8 +135,13 @@ version.
 
 ## Step 5: the card
 
-Call `quote_ugc` with the approved script and the user's choices. Show the
-card and the quote's `warnings[]`. Its price is an estimate: the charge
+**For a phone clip,** go card by card, one card per reply: `quote_image` for
+the person, `quote_video` for the clip with that picture as a reference, a
+free look at it with `take_frames`, then `quote_edit` for the captions.
+
+**For a presenter,** call `quote_ugc` with the approved script, the user's
+choices and the user's own words asking for a presenter, copied from the
+chat, as `presenter_request`. Show the card and the quote's `warnings[]`. Its price is an estimate: the charge
 follows the finished video's length and never goes above the most the card shows.
 Say so. For a change, call `quote_ugc` again. That opens a new card, and the
 earlier one stays open until it expires: tell the user to confirm only the
@@ -137,7 +150,7 @@ newest card.
 ## Step 6: after the user confirms
 
 The card tells you when the user confirmed and which run started. Read it
-with `get_run` until the state is `succeeded` or `failed`. When a run fails,
+with `get_run`, an edit with `get_film_run`, until the state is `succeeded` or `failed`. When a run fails,
 show its reason as written; `get_run` shows what it charged.
 
 ## Step 7: hand over

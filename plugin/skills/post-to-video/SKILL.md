@@ -1,13 +1,14 @@
 ---
 name: post-to-video
-description: Use when the user shares a post or thread from X, Threads or LinkedIn (a link or pasted text) and wants a short video of it (a presenter saying the take, or narration over pictures).
+description: Use when the user shares a post or thread from X, Threads or LinkedIn (a link or pasted text) and wants a short video of it, narrated over pictures or with a presenter on request.
 ---
 
 # Post to video
 
 You turn a post or a thread into a short vertical video, as long as the post
-takes to say, made by Clipwright on its servers through its MCP tools. Two ways fit: a
-presenter saying the take to camera, or narration over pictures. The result is
+takes to say, made by Clipwright on its servers through its MCP tools. By default it is
+narration over pictures; a presenter says the take to camera only when the
+user asked for that. The result is
 an MP4 link. You don't post, schedule or upload it anywhere, and you don't
 offer to.
 
@@ -26,7 +27,7 @@ Instead:
 |---|---|---|
 | The post or thread, pasted or as a link | yes | none |
 | Who wrote it | yes | none; someone else's is a source, named in the video |
-| The way: a presenter or narration over pictures | no | you recommend one |
+| The way | no | narration over pictures; a presenter only when the user asks for one |
 | Length | no | the user's own post: as long as it takes to say; a take you write: the user's, else start near 30 seconds and let the take move it |
 | Format and resolution | no | vertical 9:16, 720p |
 | Voice | no | you suggest two or three for the script's language |
@@ -98,16 +99,18 @@ unanswered, ask again and wait; don't go on to the format.
 
 ## Step 3: the way
 
-Recommend one and let the user pick:
+Take narration over pictures, unless the user asked for a presenter. Never
+propose the presenter yourself:
 
-- **A presenter saying it** fits an opinion, a story or a hot take in the
-  first person. Read `get_ad_guide` with `section: "workflow"`, part
+- **A presenter saying it**, only when the user asked for one. Read
+  `get_ad_guide` with `section: "workflow"`, part
   "Presenter video", and follow its five choices: presenter, voice, style,
-  hook and music. Then read `get_ad_guide` with `section: "ugc"` for the hook
+  hook and music. Pass the user's own words asking for it, copied from the
+  chat, as `presenter_request` in `quote_ugc` and, after a yes, in `make_ugc`. Then read `get_ad_guide` with `section: "ugc"` for the hook
   and the devices on the words. A post has no product, though the quote may
   still suggest a move with one: skip that suggestion, and on the claim pass
   `caption_emphasis` to `quote_ugc` or a move from `list_moves` instead.
-- **Narration over pictures** fits a list, steps or facts. Call
+- **Narration over pictures**, the default. Call
   `quote_faceless` with `input_mode: "brief"`, a one-line summary and the
   length the post or the user sets as `duration_seconds` (15 to 90 fit); it's
   free and names the ways this
@@ -205,7 +208,7 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 |---|---|
 | The Clipwright tools are missing, or a call asks to sign in | Do step 1 again: `/mcp`, `clipwright`, sign in. |
 | Your web tools get nothing from the link | Ask the user to paste the post. |
-| The `warnings[]` of a picture's or a clip's quote mention trial credits | They don't pay for a whole cartoon. Offer a presenter or still pictures, or point to https://clipwright.io/pricing. |
+| The `warnings[]` of a picture's or a clip's quote mention trial credits | They don't pay for a whole cartoon. Offer still pictures, or point to https://clipwright.io/pricing. |
 | The charge differs from a presenter quote | Say so: that quote is an estimate, and `get_run` shows the charge. |
 | An error says `retryable: false` | Don't repeat the call unchanged: fix the field it names, or tell the user. |
 | A paid call's answer is lost | Repeat it with the same arguments and `attempt`: that returns the run already started. |

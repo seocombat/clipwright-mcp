@@ -82,8 +82,8 @@ can't be retaken on them, and leave the retake out of the total. A clip that
 comes back silent is free and can run once more. A multi-shot ad, a longer
 clip or a second one needs bought credits at https://clipwright.io/pricing.
 Don't swap in a cheaper format on your own; if the user asks for one, show
-its quote and wait for a new yes. For a tour of several screens of an app or
-a site, trial credits cover a presenter video too.
+its quote and wait for a new yes. When the user asked for a tour of several
+screens of an app or a site, trial credits cover that presenter video too.
 
 ## Step 2: read the product
 
@@ -219,7 +219,8 @@ is `succeeded` or `failed`. Send the caption style the user picked to both as
 edit: the clip itself is that version.
 
 A presenter ad, when the user asked for one or for a tour of several screens, follows the guide's "Presenter
-video" part instead: `quote_ugc`, a yes, then `make_ugc`. A `quote_ugc`
+video" part instead: `quote_ugc`, a yes, then `make_ugc`, both with the user's
+own words asking for it, copied from the chat, as `presenter_request`. A `quote_ugc`
 price is an estimate: the charge follows the measured video and can land
 above or below it, so say so before the run.
 

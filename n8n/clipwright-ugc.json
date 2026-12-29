@@ -11,7 +11,7 @@
         "color": 1,
         "width": 440,
         "height": 860,
-        "content": "## Generate a talking-actor UGC video from a script with Clipwright\n\n### Who it's for\nMarketers and agencies who want short vertical ads with an AI actor reading their script, started from n8n.\n\n### How it works\n1. **Script** holds your script and a credit ceiling, `max_credits`.\n2. **Quote UGC** asks Clipwright what the video will cost. Quotes are free.\n3. **Within budget?** stops at **Over budget** when the quote is above `max_credits`; nothing is spent.\n4. **Make UGC** starts the render and returns a `run_id` at once.\n5. **Wait**, **Get run** and **Finished?** check the run every 15 seconds until it ends.\n6. **Result** holds the state and the video URL: a 720×1280 MP4 by default.\n\n### How to set up\n1. Sign up at clipwright.io. A new account gets 500 trial credits.\n2. Create an API key at app.clipwright.io/api-keys.\n3. In n8n, add a **Bearer Auth** credential with that key and select it in **Quote UGC**, **Make UGC** and **Get run**.\n4. Edit the script and `max_credits` in **Script**, then run the workflow.\n\n### Requirements\n- A Clipwright account. **Quote UGC** gives the price of each video; clipwright.io/pricing lists the rates.\n- An n8n version with the built-in MCP Client node. No community node is needed.\n\n### How to customize\n- Replace **Start** with a form, a schedule or a new row in a sheet.\n- Send the video URL on to storage or a teammate: the link expires after 7 days."
+        "content": "## Generate a talking-actor UGC video from a script with Clipwright\n\n### Who it's for\nMarketers and agencies who want short vertical ads with an AI actor reading their script, started from n8n.\n\n### How it works\n1. **Script** holds your script, what you ask for in your own words (`presenter_request`) and a credit ceiling, `max_credits`.\n2. **Quote UGC** asks Clipwright what the video will cost. Quotes are free.\n3. **Within budget?** stops at **Over budget** when the quote is above `max_credits`; nothing is spent.\n4. **Make UGC** starts the render and returns a `run_id` at once.\n5. **Wait**, **Get run** and **Finished?** check the run every 15 seconds until it ends.\n6. **Result** holds the state and the video URL: a 720×1280 MP4 by default.\n\n### How to set up\n1. Sign up at clipwright.io. A new account gets 500 trial credits.\n2. Create an API key at app.clipwright.io/api-keys.\n3. In n8n, add a **Bearer Auth** credential with that key and select it in **Quote UGC**, **Make UGC** and **Get run**.\n4. Edit the script and `max_credits` in **Script**, then run the workflow.\n\n### Requirements\n- A Clipwright account. **Quote UGC** gives the price of each video; clipwright.io/pricing lists the rates.\n- An n8n version with the built-in MCP Client node. No community node is needed.\n\n### How to customize\n- Replace **Start** with a form, a schedule or a new row in a sheet.\n- Send the video URL on to storage or a teammate: the link expires after 7 days."
       }
     },
     {
@@ -24,7 +24,7 @@
         "color": 7,
         "width": 200,
         "height": 320,
-        "content": "## 1. Set the script\nEdit `script` and `max_credits` here. The quote is checked against `max_credits` before any credits are spent."
+        "content": "## 1. Set the script\nEdit `script`, `presenter_request` and `max_credits` here. The quote is checked against `max_credits` before any credits are spent."
       }
     },
     {
@@ -77,6 +77,12 @@
               "value": "This bottle keeps coffee hot for twelve hours. Fill it at seven, drink it hot at lunch."
             },
             {
+              "id": "6f1c2a10-0001-4c3e-9a01-0000000000a3",
+              "name": "presenter_request",
+              "type": "string",
+              "value": "One presenter reads this script to camera."
+            },
+            {
               "id": "6f1c2a10-0001-4c3e-9a01-0000000000a2",
               "name": "max_credits",
               "type": "number",
@@ -99,7 +105,7 @@
         "authentication": "bearerAuth",
         "tool": { "__rl": true, "mode": "id", "value": "quote_ugc" },
         "inputMode": "json",
-        "jsonInput": "={{ JSON.stringify({ script: $('Script').item.json.script }) }}",
+        "jsonInput": "={{ JSON.stringify({ script: $('Script').item.json.script, presenter_request: $('Script').item.json.presenter_request }) }}",
         "options": {}
       },
       "credentials": { "httpBearerAuth": { "id": "clipwright", "name": "Clipwright API key" } }
@@ -154,7 +160,7 @@
         "authentication": "bearerAuth",
         "tool": { "__rl": true, "mode": "id", "value": "make_ugc" },
         "inputMode": "json",
-        "jsonInput": "={{ JSON.stringify({ script: $('Script').item.json.script }) }}",
+        "jsonInput": "={{ JSON.stringify({ script: $('Script').item.json.script, presenter_request: $('Script').item.json.presenter_request }) }}",
         "options": {}
       },
       "credentials": { "httpBearerAuth": { "id": "clipwright", "name": "Clipwright API key" } }

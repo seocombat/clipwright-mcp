@@ -254,7 +254,7 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 | The analysis fails on the link (a private or removed reel) | Ask for a public link, or for the MP4 to save for analysis only. |
 | Small on-screen text of a YouTube video is missing from the analysis | Ask for the MP4 and analyze the saved file. |
 | The plan's `warnings[]` name parts it does not reproduce | Show them; change the script or the plan's notes, or go on without them. |
-| `plan_reference_remake` answers with an error about a path inside the analysis itself | The analysis can't be compiled, and the user can't fix it. Say so, offer a faceless or presenter video on the same mechanic, and offer `send_feedback` naming the analysis. |
+| `plan_reference_remake` answers with an error about a path inside the analysis itself | The analysis can't be compiled, and the user can't fix it. Say so, offer a phone clip or a faceless video on the same mechanic, and offer `send_feedback` naming the analysis. |
 | The plan draws a brand, a label or a number from the reel | Compile again with a `line_edits` item for that line (a note alone changes nothing); check again before the quote. |
 | The video runs long or the quote is too high | Cut a line, not the hook, and quote again. |
 | The balance is below the quote | Point to https://clipwright.io/pricing. |

@@ -1,13 +1,13 @@
 ---
 name: clipwright
-description: Use when the user asks Clipwright for a product ad, a video of a person talking to camera (a testimonial, a talking head), a single AI image or clip, reels that took off on a topic, or a remake of a reel they liked. Covers the quote and its card, the presenter choices and the closing report.
+description: Use when the user asks Clipwright for a product ad or a UGC video that looks filmed on a phone, a single AI image or clip, reels that took off on a topic, a remake of a reel they liked, or a person talking to camera. Covers the quote and its card, picking the format and the closing report.
 ---
 
 # Clipwright
 
-Clipwright makes product ads that look filmed on a phone, vertical videos
-with a presenter talking to camera, single images and clips, and personal
-presenters on its servers, and returns the file. It finds reels that took off
+Clipwright makes product ads that look filmed on a phone, single images and
+clips and, when the user asks for one, a video of a presenter talking to
+camera, on its servers, and returns the file. It finds reels that took off
 on a topic and breaks down a reel the user liked. It publishes nothing
 anywhere.
 
@@ -25,11 +25,13 @@ When the user starts from one of these, load its skill instead of this one:
 A product ad with no page goes to `product-page-to-ad` too: by default it is
 one phone clip staged as a moment from life, with no sales pitch, and a
 direct sale is there for the asking. A topic, an idea or the user's own
-script goes through this skill: a presenter says it.
+script goes through this skill: by default a phone clip in which a person
+lives the idea or says the lines. Call `get_ad_guide` first (free) and follow
+it, one card per reply: `quote_image`, `quote_video`, `quote_edit`.
 
 A story, a list or a lesson told over pictures, with no person speaking on
 screen, is not available in this app. When the user asks for one, say so and
-offer a presenter video on the same script.
+offer a phone clip on the same idea.
 
 ## Connect
 
@@ -49,10 +51,10 @@ card starts one run at most.
 
 | What | Quote that answers a card |
 |---|---|
-| A video with a presenter talking to camera | `quote_ugc` |
+| One clip, an ad's phone clip too | `quote_video` |
 | One image | `quote_image` |
-| One clip | `quote_video` |
 | The edit of finished clips, with captions | `quote_edit` |
+| A presenter talking to camera throughout, only when the user asked for one | `quote_ugc` |
 | A personal presenter | `quote_actor` |
 | Reels that took off on a topic | `quote_trends` |
 | A breakdown of a reel | `quote_analysis` |
@@ -76,7 +78,12 @@ card starts one run at most.
 `list_actors`, `list_generation_models`, `list_prices` and `get_account` are
 free too.
 
-## A presenter video
+## A presenter video, only on request
+
+Make it only when the user asked for a person talking to camera throughout (a
+testimonial, a talking head) or for a tour of an app's or a site's screens.
+Never propose it. Pass the user's own words, copied from the chat, to
+`quote_ugc` as `presenter_request`; without them it refuses, free.
 
 Before the quote, let the user make three choices. Offer a few options, mark
 the one you recommend, and don't pick for them. Skip a choice only when the
@@ -97,8 +104,8 @@ on the same video.
 
 A missing script never stops the work. With only a topic, write the script
 and show it. With the user's own script, keep it word for word. Once the
-user approves the script, call `quote_ugc` with it; the card shows the
-script beside the price.
+user approves the script, call `quote_ugc` with it and `presenter_request`;
+the card shows the script beside the price.
 
 ## One image
 

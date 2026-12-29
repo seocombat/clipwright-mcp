@@ -312,6 +312,11 @@ export const mcpUgcInputShape = { ...mcpOfferedShape, ...compactlyDescribed,
   design: mcpDesign.optional().describe("Look of templates, end card, caption highlight; absent: brand kit; not with template_theme. " +
     "look, fonts: from brand_kit; palette #RRGGBB.") };
 
+export const presenterRequestShape = { presenter_request: z.string().max(1000).optional()
+  .describe("The person's own words asking for one presenter talking to camera for the whole video (a talking head, a testimonial) or for a " +
+    "tour of an app's or a site's screens. Copy them from the chat, never write them yourself. Without them the call is refused and spends " +
+    "nothing: an ad, a product video or a UGC video is a phone clip by default.") };
+
 export interface RejectedFieldHit {
   field: ContractField;
   message: string;

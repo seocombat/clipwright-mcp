@@ -200,7 +200,8 @@ export function parseSkill(value: unknown): Skill | null {
 }
 
 export const MAKE_UGC_DESCRIPTION =
-  "Start generation of a lip-synced UGC video. The actor comes from actor_id (a saved actor from list_actors) or image, " +
+  "Start a lip-synced video of one presenter talking to camera throughout, for when a presenter was asked for; an ad, a product video or a UGC " +
+  "video is a phone clip by default. The actor comes from actor_id (a saved actor from list_actors) or image, " +
   "otherwise the default actor is used. Format and resolution follow the request and the source, defaulting to 720x1280. " +
   "Captions and emphasis follow edit_style, a named set of fields the quote names (edit_style_applied); a field you pass wins, " +
   "and edit_style \"bare\" adds none.";
@@ -261,11 +262,12 @@ export interface InstructionModes { ownAgent: boolean; explainer: boolean; adGui
 export const ROUTER_HEAD = "Pick the format first, then follow its workflow:";
 export const AD_ROUTE = "- An ad, product or UGC video: by default a phone clip, every shot and the voice in one generate_video call (generate_image, " +
   "generate_video, render_edit); read get_ad_guide section workflow first. Over 45 s or not in English: a multi-shot ad.";
-export const PRESENTER_ROUTE = "- An ad, a product video or a person talking to camera: make_ugc, with the five choices below.";
+export const PHONE_CLIP_ROUTE = "- An ad, product or UGC video: a generate_video clip as if filmed on a phone.";
+export const PRESENTER_ROUTE = "- One person talking to camera throughout, only when asked for: make_ugc, the five choices below.";
 export function formatRouter(modes: InstructionModes): string {
   return [ROUTER_HEAD,
-    ...modes.adGuide ? [AD_ROUTE, "- One person talking to camera throughout (a testimonial, a talking head), when asked for one: make_ugc, with the five " +
-      "choices of get_ad_guide section workflow."] : [PRESENTER_ROUTE],
+    ...modes.adGuide ? [AD_ROUTE, "- One person talking to camera throughout (a testimonial, a talking head), only when asked for: make_ugc, with the five " +
+      "choices of get_ad_guide section workflow."] : [PHONE_CLIP_ROUTE, PRESENTER_ROUTE],
     facelessRoute(modes),
     "- One image or one clip: generate_image or generate_video directly.",
     "- Like a reel the user brings: analyze_reference (quote_analysis first), then its format.",
@@ -282,10 +284,10 @@ export const mcpServerInstructions = ({ ownAgent, explainer, adGuide, facelessDi
   serverInstructions(explainerOffer(ownAgent, explainer === true),
     { ownAgent, explainer: explainer === true, adGuide: adGuide === true, facelessDiy: facelessDiy === true });
 const serverInstructions = (offer: string, modes: InstructionModes): string =>
-  "Clipwright makes presenter (UGC) and faceless videos, images and clips on its servers and returns the file; it publishes " +
+  "Clipwright makes phone-style ads, faceless videos, images and clips on its servers and returns the file; it publishes " +
   "nothing anywhere.\n\n" +
-  "describe_tool gives a tool's or field's full guidance, free: read it before first use, as for quote_ugc templates.\n\n" +
-  "Quote first. Call the matching quote tool before every paid tool: quote_ugc before make_ugc, quote_faceless before " +
+  "describe_tool gives a tool's or field's full guidance, free: read it before first use.\n\n" +
+  "Quote first. Call the matching quote tool before every paid tool: quote_video before generate_video, quote_faceless before " +
   "make_faceless. Show the credits and wait for the user's go-ahead before the paid call (\"up to you\" is not one); a go-ahead for " +
   "this order with unchanged terms needs no second ask. A quote_ugc price is an estimate: the charge follows the " +
   "measured video and can land above or below it; say so first. Take prices from the quote or list_prices, " +
@@ -306,8 +308,7 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
   "send_feedback (free; pass run_id). Send it once the user agrees.\n\n" +
   `Start from what works. Only a topic, no product: ${facelessQuoteStep(modes.ownAgent)} first. ` +
   (modes.adGuide ? "For an ad, take steps 1 and 2 first, then follow get_ad_guide's workflow, not steps 3 and 4; if the user declines, go on with the ad. " : "") +
-  "Given only a product, a link or a plain script, don't go " +
-  "straight to one talking-head make_ugc; lead this brief. 1. Ask the topic in a few words and quote_trends it; at 0 credits run " +
+  "Given only a product, link or script, lead this brief. 1. Ask the topic in a few words and quote_trends it; at 0 credits run " +
   "find_trends with max_credits: 0 at once, once a brief, else wait for a yes. Recommend one reel that took off, with views, " +
   "x_median and why it fits; others on request. Ask before another wording or window. " +
   "2. Pick by its audience and whether its mechanic carries to the product, not x_median alone; x_at_age and takeoff say how it grew; call " +
@@ -329,11 +330,12 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
   "the script's words it shows on; in a direct make_ugc, as inserts, each with its own id and media_type \"image\", with broll_policy \"anyone\", a plain script whose " +
   "words their anchor quotes, and an asset_id or a public https media_url. With no picture, use scenes, captions " +
   "and caption_emphasis instead, never a bare presenter. " +
-  "3. Compile it with plan_reference_remake, passing the analysis_id (the analysis's next), not the profile, and show the script for approval. " +
+  (modes.adGuide ? "3. Compile" : "3. For an ad, make that phone clip with generate_video on the reel's mechanic, unless the user asked to remake " +
+    "the reel; otherwise compile") + " it with plan_reference_remake, passing the analysis_id (the analysis's next), not the profile, and show the script for approval. " +
   "A user who brings a reel and asks for a video like it starts at step 2. Turn the user's notes into a revised script " +
   "and compile it again with plan_id, base_version and review_notes; a note about a picture or graphic on a line goes in " +
   "assets[].anchor or line_edits. 4. Only the revision the user accepted is approved " +
-  "with approve_workflow_plan, then quoted and run. For an ad made with make_ugc directly, pass pause_trim " +
+  "with approve_workflow_plan, then quoted and run. For an ad with a presenter the user asked for (make_ugc), pass pause_trim " +
   "{sentence_end_s: 0.15, comma_s: 0.08} and offer a live shot of the actor on its hook (shots: acting, framed wide or full) with its price " +
   `from quote_ugc.${modes.adGuide ? AD_GUIDE_INSTRUCTION : ""} ` +
   "plan_reference_remake adds live shots where the reference presenter moves; show them on the quote, and drop them if the " +
@@ -1425,6 +1427,9 @@ export const placesNoDevice = (input: MakeUgcInput): boolean => input.script !==
   (Object.keys(DRAWS_BESIDE_PRESENTER) as (keyof typeof DRAWS_BESIDE_PRESENTER)[])
     .every(field => !DRAWS_BESIDE_PRESENTER[field] || !given((input as Record<string, unknown>)[field]));
 export const PRESENTER_ONLY_WARNING = "The video is the presenter talking: no templates, moves or live shots on its words.";
+export const PHONE_CLIP_ADVICE = "This prices one presenter talking to camera for the whole video. For an ad, a product video or a UGC video, make " +
+  "a phone clip instead: one generate_video clip that looks filmed on a phone (the ad guide's section phone_clip). Keep the presenter only when " +
+  "a talking head, a testimonial or a tour of an app's screens was asked for.";
 
 export const quoteResponse = z.object({
   long_form_pricing: longFormQuoteSchema.optional(),

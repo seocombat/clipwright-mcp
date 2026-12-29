@@ -54,9 +54,8 @@ in the step is enough.
    Give the buy link the server's answer carries; when it carries none, give
    https://clipwright.io/pricing. Don't swap in a cheaper format yourself. If
    the user asks for something cheaper, quote it as a new order and wait for
-   a new yes. For an ad they don't cover, offer a presenter video on the same
-   idea and the same reel, which trial credits can pay for when the balance
-   covers its quote.
+   a new yes. Never offer a presenter video in place of an ad they don't
+   cover: a presenter is made only when the user asked for one.
 
 ## Step 1: connect Clipwright
 
@@ -130,7 +129,7 @@ one; make a faceless video when the user asks for one.
   `generate_video` call holds every shot, the voice and the room's sound. The
   kinds are: uses it, product only, unboxing, try-on, steps, a story with no
   product, and an app or a site, which needs one real screenshot of its phone
-  view. It can also be a skit, a street interview or a podcast clip. A tour of several screens is a presenter video instead. Do steps 3 and 4, then "An ad or a person on
+  view. It can also be a skit, a street interview or a podcast clip. When the user asks for a tour of several screens, that is a presenter video. Do steps 3 and 4, then "An ad or a person on
   camera". The `product-page-to-ad` skill, when it is installed, takes the
   same path from a product page. Before any paid step, say what it costs: a
   12-second ad with one retake needs a cap of about 220 credits, and the
@@ -154,11 +153,10 @@ pictures, one clip of up to 12 seconds and the edit, about 120 credits. Say
 now that a delivered clip can't be retaken on them. A multi-shot ad, a longer
 or second phone clip, a list cut from clips and a cartoon need bought credits.
 When the pick is one of
-them, say so now, before the brief, as rule 7 says. A presenter video or a
-still-picture faceless video built on a reel that took off can be made on
-trial credits when the balance covers its quotes; for an ad they don't cover,
-offer the presenter video on the same idea ("The first video on trial credits"
-below).
+them, say so now, before the brief, as rule 7 says. A still-picture faceless
+video built on a reel that took off, or a presenter video the user asked for
+("The first video on trial credits" below), can be made on trial credits when
+the balance covers its quotes.
 
 ### When faceless fits
 
@@ -346,16 +344,18 @@ rights to them.
   (`render_edit`).
 - **A person on camera** is one run: `quote_ugc`, then `make_ugc`. Its price
   is an estimate: the charge follows the measured video and can land above
-  or below it, so say so before the run.
+  or below it, so say so before the run. Both take the user's own words asking
+  for it, copied from the chat, as `presenter_request`; without them they
+  refuse, free.
 
 **The first video on trial credits.** For an ad, make the phone clip above:
 two `flare` pictures, one clip of up to 12 seconds, and no retake once it is
 delivered. A clip that comes back silent is free: run it once more. If that
-one fails too, or the user wants a person talking to camera, offer a presenter
-video, not a multi-shot ad. Trial credits pay for no other pictures or clips
-made on their own (`generate_image`, `generate_video`), so build a presenter
-video as one `make_ugc` run that shows what the reel did, not a bare
-talking head:
+one fails too, say so, that it cost nothing, and offer to try again later.
+Trial credits pay for no other pictures or clips
+made on their own (`generate_image`, `generate_video`). When the user asked
+for a person talking to camera, build it as one `make_ugc` run that shows what
+the reel did, not a bare talking head:
 
 - its hook in the first 2 seconds, its order of beats and its pace;
 - on-screen text and caption emphasis on the key words, with punch-ins

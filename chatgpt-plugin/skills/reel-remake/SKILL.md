@@ -91,7 +91,7 @@ seconds, who speaks and, when the breakdown has them, how far the reel went
 past its author's usual views.
 
 Read who speaks. When nobody talks on camera in the reel, this app has no
-remake of it: say so, and offer a presenter video on the same mechanic
+remake of it: say so, and offer a phone clip on the same mechanic
 through the `clipwright` skill.
 
 ## Step 4: whom the viewer trusts
@@ -157,7 +157,7 @@ Follow the breakdown's `next`.
   with no photo of the user's product in the plan, no shot may have the
   presenter hold or show an object; compile again with live shots off.
 - **`next` names another action, or there is none:** this app has no remake
-  for this reel. Say so, offer a presenter video on the same mechanic, and
+  for this reel. Say so, offer a phone clip on the same mechanic, and
   offer `send_feedback`.
 
 ## Step 7: the card
@@ -204,7 +204,7 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 | The Clipwright tools are missing, or a call asks to sign in | Do step 1 again. |
 | The breakdown fails on the link (a private or removed reel) | Ask for a public link. |
 | The plan's `warnings[]` name parts it does not reproduce | Show them; change the script or the plan's notes, or go on without them. |
-| `plan_reference_remake` answers with an error about a path inside the breakdown itself | The breakdown can't be compiled, and the user can't fix it. Say so, offer a presenter video on the same mechanic, and offer `send_feedback` naming the breakdown. |
+| `plan_reference_remake` answers with an error about a path inside the breakdown itself | The breakdown can't be compiled, and the user can't fix it. Say so, offer a phone clip on the same mechanic, and offer `send_feedback` naming the breakdown. |
 | The plan draws a brand, a label or a number from the reel | Compile again with a `line_edits` item for that line (a note alone changes nothing); check again before the card. |
 | The video runs long or the price is too high | Cut a line, not the hook, and quote again. |
 | An error says `retryable: false` | Don't repeat the call unchanged: fix the field it names, or tell the user. |

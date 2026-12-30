@@ -61,8 +61,8 @@ site, or the product's name and details pasted in. Instead:
    `succeeded` (`get_film_run` for the voice and the edit) and returns its
    link. Repeat `warnings[]` word for word: they
    name what Clipwright could not honor.
-5. Talk in the user's language. Write the script in the language the ad will
-   be narrated in.
+5. Talk in the user's language. The ad speaks it too, unless the user names
+   another: never switch the script to English unasked.
 
 ## Step 1: connect Clipwright
 
@@ -78,8 +78,8 @@ Never ask for an API key.
 Trial credits cover one phone clip, the default ad: two flare pictures, one
 muse-video-2 clip of up to 12 seconds, all at 9:16, and the edit. On an
 account with only trial credits, say before the plan that a delivered clip
-can't be retaken on them, and leave the retake out of the total. A clip that
-comes back silent is free and can run once more. A multi-shot ad, a longer
+can't be retaken on them, and leave the retake out of the total. A clip made
+with sound that comes back silent is free and can run once more. A multi-shot ad, a longer
 clip or a second one needs bought credits at https://clipwright.io/pricing.
 Don't swap in a cheaper format on your own; if the user asks for one, show
 its quote and wait for a new yes. When the user asked for a tour of several

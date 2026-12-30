@@ -22,17 +22,19 @@ const PATHS: Record<GuidePath, PathEntry> = {
     when: "The user brings a reel or a link to make one like it.",
     cues: [/https?:\/\/\S*(instagram|tiktok|youtu|reel)/, /\b(like|similar to|same as|remake|recreate|copy) (this|that|the) (reel|video|tiktok|short)/,
       /\bremake\b/, /как (в )?(этом|этот|том|тот) (рилс|ролик|видео)/, /ремейк|повтори(ть)? (этот|такой) ролик/],
-    steps: () => [
+    steps: (goal) => [
       paid("Break the reel down: its hook, beats, shots and words.", ["quote-analysis", "--set", "source_url=<link>"],
         ["analyze-reference", "--set", "source_url=<link>", "--max-credits", "<credits>", "--wait"]),
-      free("Pick the format the breakdown shows, then run guided again with that path.", ["guided", "--goal", "<goal>", "--path", "<path>"]),
+      ...(asksForPresenter(goal) ? PATHS.talking_head.steps(goal) : [free("Make a clip that looks filmed on a phone, on the reel's mechanic and in the user's own words: read this guide and follow it. " +
+        "For a drawn reel with no presenter, or a topic with no product, run guided with --path faceless instead.",
+      ["get-ad-guide", "--set", "section=phone_clip"])]),
     ],
   },
   talking_head: {
     title: "A person talking to camera",
     when: "The user asks for a presenter, a testimonial or someone speaking to camera.",
-    cues: [/\b(talking head|talks? (to|into) (the )?camera|speak(s|ing)? (to|into) (the )?camera|to camera|testimonial|presenter|spokesperson|ugc|avatar)\b/,
-      /в камеру|говорящ|ведущ(ий|ая|его|ей)|отзыв|блогер (говорит|рассказывает)|аватар/],
+    cues: [/\b(talking head|talks? (to|into) (the )?camera|speak(s|ing)? (to|into) (the )?camera|to camera|testimonial|presenter|spokesperson|avatar)\b/,
+      /в камеру|говорящ|ведущ(ий|ая|его|ему|ей|ую|им)(?![а-яё])|отзыв|блогер (говорит|рассказывает)|аватар/],
     steps: () => [
       free("Write the spoken script from the goal, show it to the user, and pick a voice from this list.", ["voices"]),
       paid("Price the video for that script, then start it.", ["quote", "--script", "<script>"],
@@ -51,16 +53,17 @@ const PATHS: Record<GuidePath, PathEntry> = {
     ],
   },
   ad: {
-    title: "An ad made of several shots",
+    title: "An ad that looks filmed on a phone",
     when: "The user wants an ad or a product video and has not asked for a person talking to camera.",
-    cues: [/\b(ad|ads|advert|advertisement|commercial|promo|product video|launch video)\b/, /реклам|промо|продающ/],
+    cues: [/\b(ad|ads|advert|advertisement|commercial|promo|ugc|product video|launch video)\b/, /реклам|промо|продающ/],
     steps: () => [
-      free("Read the ad workflow: shots, voice and edit, in order.", ["get-ad-guide", "--set", "section=workflow"]),
-      free("List the image and clip models to choose from.", ["list-generation-models"]),
-      paid("Make each shot's picture.", ["quote-image", "--file", "<shot picture.json>"], ["generate-image", "--file", "<shot picture.json>", "--wait"]),
-      paid("Make each shot's clip from its picture.", ["quote-video", "--file", "<shot clip.json>"], ["generate-video", "--file", "<shot clip.json>", "--wait"]),
-      paid("Record the voice-over.", ["quote-voice", "--set", "text=<script>"], ["make-voice", "--set", "text=<script>", "--wait"]),
-      paid("Cut the clips, voice and captions into the ad.", ["quote-edit", "--file", "<edit.json>"],
+      free("Read the ad workflow; it says when another kind of ad fits better.", ["get-ad-guide", "--set", "section=workflow"]),
+      free("Read how the phone clip is made: every shot in one clip.", ["get-ad-guide", "--set", "section=phone_clip"]),
+      paid("Make each picture the clip needs.", ["quote-image", "--file", "<shot picture.json>"], ["generate-image", "--file", "<shot picture.json>", "--wait"]),
+      paid("Make the clip, all its shots in one call.", ["quote-video", "--file", "<shot clip.json>"], ["generate-video", "--file", "<shot clip.json>", "--wait"]),
+      paid("Only when nobody speaks in the clip: record the narrator.", ["quote-voice", "--set", "text=<script>"],
+        ["make-voice", "--set", "text=<script>", "--wait"]),
+      paid("Cut the clip, with its captions, into the ad.", ["quote-edit", "--file", "<edit.json>"],
         ["render-edit", "--file", "<edit.json>", "--max-credits", "<credits>", "--output", "ad.mp4"]),
     ],
   },
@@ -106,8 +109,19 @@ const PATHS: Record<GuidePath, PathEntry> = {
   },
 };
 
+const PRESENTER_REFUSED = new RegExp([
+  String.raw`\b(without|no|not|never|(don't|do not|doesn't|does not)( \w+)?)( an?| any| the)?( talking| ai)? ?(presenter|spokesperson|avatar|talking head|testimonial)s?\b`,
+  String.raw`\b(no one|nobody|no person|without anyone|without a person) ?(is )?(talk|speak)(s|ing)? (to|into) (the )?camera\b`,
+  String.raw`(без|не (нужен|нужна|нужны|нужно|надо|хочу|хотим)) (говорящ\S* )?(ведущ|аватар|говорящ|отзыв)\S*( голов\S*)?`,
+  String.raw`(ведущ|аватар)\S* не (нуж|над)\S*`,
+].join("|"), "g");
+
+const wishOf = (goal: string): string => goal.toLowerCase().replaceAll("’", "'").replace(PRESENTER_REFUSED, " ");
+const asksForPresenter = (goal: string): boolean => PATHS.talking_head.cues.some((cue) => cue.test(wishOf(goal)));
+
 const NOT_RECOMMENDED: Partial<Record<GuidePath, { path: GuidePath; why: string }[]>> = {
   ad: [{ path: "talking_head", why: "Only when the user asks for a person talking to camera." }],
+  remake: [{ path: "talking_head", why: "Only when the user asks for a presenter, even if the reel has one." }],
   faceless: [{ path: "talking_head", why: "The goal names no presenter." }],
   talking_head: [{ path: "faceless", why: "The user asked for a person on screen." }],
   image: [{ path: "faceless", why: "The user asked for one picture, not a video." }],
@@ -117,7 +131,7 @@ const NOT_RECOMMENDED: Partial<Record<GuidePath, { path: GuidePath; why: string 
 const PRODUCT = /\b(product|brand|shop|store|app|business|service|cafe|restaurant|salon|startup)\b|продукт|бренд|магазин|кафе|приложени|бизнес|сервис|салон/;
 
 export function guidedPlan(goal: string, chosen?: GuidePath): Record<string, unknown> {
-  const text = goal.toLowerCase();
+  const text = wishOf(goal);
   const scores = GUIDE_PATHS.map((path) => ({ path, score: PATHS[path].cues.filter((cue) => cue.test(text)).length }))
     .filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score);
   const matched = new Set(scores.map((entry) => entry.path));
@@ -140,7 +154,7 @@ export function guidedPlan(goal: string, chosen?: GuidePath): Record<string, unk
     recommended: { ...describe(pick), why: chosen === undefined ? `Picked from the words of the goal. ${PATHS[pick].when}` : "Chosen with --path.",
       steps: PATHS[pick].steps(goal) },
     alternatives: GUIDE_PATHS.filter((path) => path !== pick && matched.has(path)).map(describe),
-    not_recommended: NOT_RECOMMENDED[pick] ?? [],
+    not_recommended: pick === "remake" && asksForPresenter(goal) ? [] : NOT_RECOMMENDED[pick] ?? [],
     rule: "Run each quote_command first and show its credits; run a start_command marked requires_approval only after the user agrees. " +
       "Fill each <blank>; <credits> is the number the quote shows. A step with pick applies only to the way the user picked.",
   };

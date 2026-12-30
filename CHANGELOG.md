@@ -18,6 +18,16 @@ listed under.
 
 ## [Unreleased]
 
+## [0.108.0] - 2026-12-30
+
+### Changed
+
+- **Breaking:** *Server-side:* Show your AI a reel you like, and it now makes your version as a clip that looks filmed on a phone. You get a presenter only if you ask for one, even when the reel has one. A drawn reel with no presenter still leads to a video without one. If your own automation follows the next step we suggest after an analysis, that step may now be a phone-style clip. If your automation plans a presenter video through our MCP server, it now has to include your own words asking for a presenter.
+- *Server-side:* When your AI looks for a reel to start from, it now prefers real footage that shows the product in use, with or without speech.
+- *Server-side:* Your ad or remake now speaks the language you write in, unless you name another. Your AI no longer switches it to English on its own.
+- If you run our MCP server on your own computer, update to 0.108.0 to get these changes. If you connect by web address, you already have them.
+- The guide in our command-line tool now suggests a phone-style ad when you ask for a UGC video. Ask it for a remake with a presenter, and it now walks you through making a presenter video.
+
 ## [0.107.0] - 2026-12-29
 
 ### Added

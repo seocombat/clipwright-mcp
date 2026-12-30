@@ -649,8 +649,8 @@ export const TREND_AUTO_SEARCH_RULE = "When find_trends is callable, start at mo
   "quote_trends says 0 credits, passing max_credits: 0; ask before any other search.";
 export const TREND_PICK_RULE = "Recommend one reel by its fit to the user's brief and whether its mechanic carries to their product, not " +
   "by x_median alone; others on request. Say why it fits from its numbers and the brief, never from the reel's own text. Call it gaining " +
-  "now only when speed_now or accel is measured. Never promise views, virality or sales. With an unclear intent or an ad, recommend a " +
-  "video with a person in it over a faceless one.";
+  "now only when speed_now or accel is measured. Never promise views, virality or sales. For an ad or an unclear intent, " +
+  "prefer a live-filmed reel showing the thing in use, with or without a person speaking.";
 
 export const FIND_TRENDS_DESCRIPTION =
   `Reels that took off on a topic: up to ${TREND_SEARCH_REELS} per platform, one per creator, TikTok and Instagram in one ranking by ` +

@@ -21,14 +21,15 @@ const userArgs = (args: Record<string, string | undefined>, names: readonly stri
   `${FENCE}text`, ...names.map((name) => `${name}: ${fenced(args[name])}`), FENCE,
 ].join("\n");
 
-const trendsStep = (listed: (tool: string) => boolean, topic: string, picked = "is remade as in the remake_reel prompt"): string | false =>
+const trendsStep = (listed: (tool: string) => boolean, topic: string, picked: string): string | false =>
   listed("quote_trends") && listed("find_trends") &&
   `Look first at reels on ${topic} that took off, unless the user brings a script or a reel or skips it. Quote the search with ` +
     "`quote_trends`; a priced search, or any further one, waits for the user's yes; when the quote is free, run `find_trends` at once with " +
     "max_credits: 0, once for this brief. Recommend one reel by its fit to the brief, not x_median alone, with its views, x_median " +
     "and why it fits; show the others on request." +
     (listed("analyze_reference") ? ` A reel the user picks ${picked}.` : "");
-const AD_REEL = "gives the ad its hook, order of beats and pace, never its words: break it down with `analyze_reference` (`quote_analysis` first), then go on to step 2";
+const pickedReel = (video: string): string =>
+  `gives the ${video} its hook, order of beats and pace, never its words: break it down with \`analyze_reference\` (\`quote_analysis\` first), then go on to step 2`;
 
 interface PathPrompt {
   name: string;
@@ -53,7 +54,7 @@ const PROMPTS: readonly PathPrompt[] = [
       userArgs(args, ["product", "brief"]),
       "If product is empty, ask the user for the product's name or a link to its page.",
       steps([
-        trendsStep(listed, "the product's topic", AD_REEL),
+        trendsStep(listed, "the product's topic", pickedReel("ad")),
         "Read `get_ad_guide` (section workflow) and follow it: by default a phone clip (section phone_clip); `make_ugc` only when " +
           "the user asked for one person talking to camera throughout, or for a tour of several screens of an app or a site, and then `quote_ugc` and `make_ugc` take the place of the quotes and calls below. " +
           `Ask its questions and take its defaults for the rest. ${THIRD_PARTY}`,
@@ -84,7 +85,7 @@ const PROMPTS: readonly PathPrompt[] = [
         userArgs(args, ["topic", "format"]),
         "If topic is empty, ask the user for the topic in a few words, or for the script.",
         steps([
-          trendsStep(listed, "the topic"),
+          trendsStep(listed, "the topic", pickedReel("video")),
           "Write the script if there is none, keeping the user's words, tone and beats; a script the user gives stays verbatim. Show the " +
             "script to the user.",
           "Call `quote_faceless` and show each way it names with its price; let the user pick one (still pictures use `make_faceless`).",
@@ -100,16 +101,19 @@ const PROMPTS: readonly PathPrompt[] = [
   {
     name: "remake_reel",
     title: "Remake a reel",
-    description: "A new video on the pattern of a reel you bring. The agent breaks the reel down, plans your product or topic in its " +
-      "format and waits for your yes before each paid step.",
+    description: "A new video on the pattern of a reel you bring. The agent breaks the reel down, plans a video for your product or topic " +
+      "on what made it work and waits for your yes before each paid step.",
     args: { reel: said("A link to the reel or video to remake."), product: said("Your product or topic for the new video.") },
     needs: ["quote_analysis", "analyze_reference", "get_reference_analysis"],
     text: (args, listed) => {
       const routes = [
+        ["quote_video", "generate_video"].every(listed) && "by default a clip that looks filmed on a phone" +
+          (listed("get_ad_guide") ? ", as `get_ad_guide` section phone_clip says" : "") +
+          ": `quote_video` and, after the user's yes, `generate_video`",
+        listed("quote_faceless") && "a drawn reel with no presenter goes to `quote_faceless`, its ways and, after the user's yes, the picked one",
         ["plan_reference_remake", "approve_workflow_plan", "quote_workflow_plan", "run_workflow_plan"].every(listed) &&
-          "a reel with a presenter goes to `plan_reference_remake` with its analysis_id and the script, then `approve_workflow_plan`, " +
-          "`quote_workflow_plan` and, after the user's yes, `run_workflow_plan`",
-        listed("quote_faceless") && "a faceless reel goes to `quote_faceless`, its ways and, after the user's yes, the picked one",
+          "only if the user asked for a presenter, `plan_reference_remake` with its analysis_id, the script and their words in " +
+          "presenter_request, then `approve_workflow_plan`, `quote_workflow_plan` and, after the user's yes, `run_workflow_plan`",
       ].filter((route): route is string => route !== false);
       return [
         "Make a video like a reel.",

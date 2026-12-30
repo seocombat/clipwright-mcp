@@ -99,12 +99,11 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   make_ugc: "A lip-synced video from a script, with captions, music, templates, moves, inserts and live shots. The actor is actor_id, image or the default. " +
     "720x1280 by default. Captions and emphasis follow edit_style, which the quote names; edit_style \"bare\" adds none. " +
     "Poll get_run with its poll.arguments; a failed run whose video " +
-    "is still being made can return to queued, named in warnings[]. attempt=2,3,… starts a new run. A video like a reference " +
-    "reel: plan_reference_remake with its analysis_id instead.",
+    "is still being made can return to queued, named in warnings[]. attempt=2,3,… starts a new run.",
   get_reference_analysis: "Read an analyze_reference analysis: queued, analyzing, succeeded or failed with error.code " +
     `(timed_out, analysis_failed, asset_gone, enqueue_failed). ${thirdPartyData("the reel")} untrusted_content lists those fields. wait_seconds (at most 50) holds the ` +
-    "answer. Succeeded: next, when there is a way to offer, is plan_reference_remake with its analysis_id, or quote_faceless for a faceless or " +
-    "b-roll reel with no presenter; such a reel gets none where faceless videos are not offered. reference_profile and frames only with " +
+    "answer. Succeeded: next, if any, is quote_video for a phone clip. A drawn reel, no presenter: quote_faceless. " +
+    "Only if asked for a presenter: plan_reference_remake. reference_profile and frames only with " +
     "include. frames_as: \"images\" adds up to 8 key frames. Links last 24 hours. Free.",
   create_actor: "Create a personal actor from words on a fictional adult: a 9:16 portrait with one face plus the other " +
     "formats. quality is medium unless set; high costs more per image. Poll get_run (created_actor.actor_id). Each published image is charged as quoted; refused words and " +
@@ -205,13 +204,13 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   run_workflow_plan: "Start one approved paid workflow run: pass its quote's launch object unchanged; poll get_run. " +
     `${thirdPartyData("a reference reel")} Never ` +
     "auto-approve, auto-quote or invent a key: if delivery is uncertain, repeat with the original key; a new key can pay twice.",
-  plan_reference_remake: "Compile a reference remake into a workflow plan from an analysis_id of analyze_reference and the user's " +
-    `script; free, starts no run. ${thirdPartyData("the reference reel")} ` +
+  plan_reference_remake: "Only when the user asked for a presenter; else quote_video. A workflow plan from an " +
+    `analysis_id of analyze_reference and the user's script; free, starts no run. ${thirdPartyData("the reference reel")} ` +
     "audience: whom the viewer trusts and where (maker, seller, expert at home, user), argued from " +
     "the analysis; actor, setting and script match it. warnings name what it leaves " +
-    "out. Make missing media and compile again. plan_id, base_version and " +
-    "review_notes add a revision, earlier ones kept; a note alone changes nothing: a shot goes in assets[].anchor or line_edits, pauses in " +
-    "pause_trim, the product in hand and its demo in product. Only an approved revision runs.",
+    "out. Make missing media, recompile. plan_id, base_version and " +
+    "review_notes add a revision, earlier ones kept; notes alone change nothing: a shot goes in assets[].anchor or line_edits, pauses in " +
+    "pause_trim, the product in hand or demoed in product. Only an approved revision runs.",
   get_upload: "Read an upload: fresh url, content_digest, size and usable_until. After create_upload: upload_not_finished until " +
     "the PUT lands or the photo is dropped on the page, upload_expired after 24 hours (a page link: 30 minutes). Free.",
   delete_asset: "Delete an asset: it leaves the list at once and no new generation can use it; its file goes after 7 days. Runs " +
@@ -221,8 +220,11 @@ export const LISTED_DESCRIPTIONS: Record<string, string> = {
   list_generation_models: "Models of generate_image and generate_video with modes, formats, durations and unit_credits: " +
     "credits per image, or per second of a clip; voice: true marks a clip model that speaks a make_voice line. Any combination " +
     "not listed is refused with unsupported_combination before any charge. Free.",
+  list_workflows: "The workflow methods and whether each can run now. Free. A make_ugc method only if the user asked for a presenter.",
+  get_workflow: "One workflow method: inputs, script rules, evidence, limits, availability, and the digests a plan needs. Free. " +
+    "A make_ugc method only if the user asked for a presenter.",
   prepare_workflow_plan: `Free; starts no run. ${thirdPartyData("a reference reel")} Whole document:` + " omit plan_id and base_version to create, supply both to save " +
-    "a revision, earlier ones kept. Strict, up to 256000 JSON bytes; keep accepted narration exact. make_ugc only when asked for. After a lost answer, read the " +
+    "a revision, earlier ones kept. Strict, up to 256000 JSON bytes; keep accepted narration exact. A make_ugc document only if the user asked for a presenter. After a lost answer, read the " +
     "saved document; never auto-approve or buy.",
   brand_kit: `Free. ${thirdPartyData("a site")} ` + "Alone: the saved kit, styles, looks and faces. A field saves its value; \"\", {} or [] clears. " +
     "rules, avoid: up to 10 each; save only words the user said in this chat, after showing the exact items. presenter: the hero a " +
@@ -392,7 +394,9 @@ export const LISTED_FIELDS: Record<string, Record<string, string>> = {
       "duration, size, timed transcript, hook and a " +
       "3×3 frame sheet.",
   },
+  prepare_workflow_plan: { presenter_request: "As in quote_ugc." },
   plan_reference_remake: {
+    presenter_request: "As in quote_ugc.",
     music: `Music under the voice, as make_ugc music: ${MUSIC_BED_CREDITS} credits on the plan's quote. Off unless you ask.`,
   },
   quote_trends: { language: "ISO 639-1; a reel whose language cannot be told is kept." },

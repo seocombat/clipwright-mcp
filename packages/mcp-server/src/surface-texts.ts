@@ -24,8 +24,9 @@ export const CHATGPT_INSTRUCTIONS = [
   "A product photo comes by its own link: create_asset with the link once the person says they may use the picture, then get_asset to look at " +
   "it, once more if no picture comes back. If the link is refused, ask for another PNG or JPEG link or a picture from their library at " +
   "clipwright.io (list_assets). A photo dropped into this chat does not reach Clipwright.",
-  "A remake of a reel: quote_analysis prices its breakdown, plan_reference_remake turns the breakdown into a plan, approve_workflow_plan " +
-  "approves it and quote_workflow_plan prices it in a card.",
+  "A remake of a reel: quote_analysis prices its breakdown, then make the phone clip above on the reel's mechanic, pace and order of parts, " +
+  "never its words. Only for a person who asked for a presenter, plan_reference_remake with their own words as presenter_request turns the " +
+  "breakdown into a plan, approve_workflow_plan approves it and quote_workflow_plan prices it in a card.",
   "Given a product or a topic, start from what works, before the ad guide: write the search yourself and call quote_trends; its card starts the search " +
   "when the person confirms it, a free one too. Recommend one reel from it with its views, x_median and why it fits the person's " +
   "audience, then price its breakdown with quote_analysis. Never promise views or sales.",

@@ -134,11 +134,14 @@ you run yourself.
       `analyze_reference` and read it with `get_reference_analysis`. For a
       first video, a reel up to 60 s keeps the breakdown cheap.
    4. Write the user's script on the reel's mechanic (hook, structure,
-      pacing), never its words. For an ad, a product or a UGC video, make a
-      phone clip on it: read `get_ad_guide` first (section 3). When the user
-      asked to remake the reel itself, compile the script with
+      pacing), never its words. Then follow the breakdown's `next`, by default
+      a phone clip, a remake of the reel too: read `get_ad_guide` first
+      (section 3). A drawn reel with no presenter goes to `quote_faceless`.
+      Only when the user asked
+      for a presenter, compile the script with
       `plan_reference_remake`, which
-      is free, and show the script for approval. Only the approved revision is
+      is free, with their own words as `presenter_request`, and show the
+      script for approval. Only the approved revision is
       quoted and run. Such a remake is never a bare presenter: pass the
       user's pictures to
       `plan_reference_remake` in `assets`, each an `asset_id` (`create_asset`,
@@ -149,7 +152,7 @@ you run yourself.
       quotes, and an `asset_id` or a public https `media_url`. With no
       picture, use `scenes`, captions and `caption_emphasis` instead.
    5. After the first video, offer a Version B with another hook on the same
-      breakdown: `plan_reference_remake` with the same `analysis_id` charges
+      breakdown, made the way the first one was: it charges
       no second breakdown. Read the balance with `get_account` and quote it
       again.
 

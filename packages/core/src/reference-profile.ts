@@ -18,6 +18,16 @@ export function referenceHasNoPresenter(profile: { format: string;
   const away = profile.beats.reduce((sum, beat) => sum + (beat.presenter_behaviour === "absent" ? beat.end_frac - beat.start_frac : 0), 0);
   return profile.format === "faceless" || away >= REFERENCE_NO_PRESENTER_SHARE - 1e-9;
 }
+export function referenceIsMadeOfClips(profile: { shots?: readonly { start_s: number; end_s: number;
+  source?: { kind: ReferenceShotSource } | undefined }[] | undefined }): boolean {
+  let read = 0, clips = 0;
+  for (const { start_s, end_s, source } of profile.shots ?? []) {
+    if (source === undefined) continue;
+    read += end_s - start_s;
+    if (source.kind === "live" || source.kind === "real_footage" || source.kind === "ai_video") clips += end_s - start_s;
+  }
+  return read > 0 && clips >= read / 2 - 1e-9;
+}
 export const REFERENCE_BEAT_ROLES = ["hook", "problem", "agitation", "solution", "demo", "proof", "before_after", "social_proof", "offer", "cta",
   "other"] as const;
 export const REFERENCE_POSITIONS = ["full_screen", "top", "center", "bottom", "top_left", "top_right", "bottom_left", "bottom_right", "split_top",

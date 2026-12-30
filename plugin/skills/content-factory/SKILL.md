@@ -37,8 +37,8 @@ in the step is enough.
 4. **Report only what you saw.** A video is ready when its poll (`get_run`,
    or `get_film_run` for the tools that name it) says `succeeded` and returns
    a `video_url`. Repeat `warnings[]` word for word.
-5. Talk in the user's language. Write the script in the language the video
-   will be narrated in.
+5. Talk in the user's language. The video speaks it too, unless the user names
+   another: never switch the script to English unasked.
 6. **Your own shell, only if you have one.** When you run commands on the
    user's computer (Claude Code and other coding agents), you may save files
    into a folder and send the user's own pictures to Clipwright with `curl`. Install nothing. Ask before
@@ -121,8 +121,9 @@ no menu to choose from:
 about a product the user sells? Skip it when the request already answers it.
 The answer picks the format before any script is written. Say the pick and
 its reason in one line; the user may change it. When the intent is unclear,
-or the video is an ad, recommend a video with a person in it over a faceless
-one; make a faceless video when the user asks for one.
+or the video is an ad, recommend a phone clip over a faceless video, and in
+the search prefer a live-filmed reel showing the thing in use, with or
+without a person speaking; make a faceless video when the user asks for one.
 
 - **An ad, a product video or a UGC video:** by default a phone clip: it looks
   filmed on a phone by the person in it, who uses the product and talks. One
@@ -136,8 +137,10 @@ one; make a faceless video when the user asks for one.
   reel's breakdown in step 3 has its own quote on top. If that is more than
   the user wants to spend, let them choose now; don't swap the format
   yourself.
-- **An ad over 45 seconds, in another language, or made shot by shot on
-  request:** a multi-shot ad cut from generated clips (`get_ad_guide`, section
+  The clip speaks English only. For any other language nobody speaks in it,
+  and a `make_voice` narrator of that language tells the story over it, for
+  about the same price; `get_ad_guide` says how.
+- **An ad over 45 seconds, or made shot by shot on request:** a multi-shot ad cut from generated clips (`get_ad_guide`, section
   `multi_shot`). It costs more: a 15-second one on its cheapest tier
   needs a cap of about 500 credits. That is the floor, not the tier to use: the plan
   recommends the tier the guide's rules point to for the ad's shots and
@@ -350,7 +353,8 @@ rights to them.
 
 **The first video on trial credits.** For an ad, make the phone clip above:
 two `flare` pictures, one clip of up to 12 seconds, and no retake once it is
-delivered. A clip that comes back silent is free: run it once more. If that
+delivered. A clip made with sound that comes back silent is free: run it
+once more. If that
 one fails too, say so, that it cost nothing, and offer to try again later.
 Trial credits pay for no other pictures or clips
 made on their own (`generate_image`, `generate_video`). When the user asked
@@ -670,7 +674,7 @@ a Version B on the same reel. It reuses the reel's breakdown, so the
 breakdown is not charged again: write the new hook on the same breakdown
 and make the video the way the first one was made (the same `make_ugc`
 layers, or `plan_reference_remake` with the same `analysis_id` when the
-first video came from it). It is a new video: steps 6 and 7 again,
+first video came from it, either with the same `presenter_request`). It is a new video: steps 6 and 7 again,
 or the ad's or the person's quotes, quoted first and made only after a yes.
 Call `get_account` first and offer it only when the balance covers the new
 quote; never promise a second video in advance.

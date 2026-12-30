@@ -214,7 +214,7 @@ export function withPoll<T extends { analysis_id: string; state: string; retry_a
 
 export const REFERENCE_INCLUDES = ["profile", "frames"] as const;
 export const REFERENCE_OMITTED_NOTE = "Left out to keep this answer small: get_reference_analysis with include: [\"profile\", \"frames\"] " +
-  "returns them. plan_reference_remake reads the profile by analysis_id.";
+  "returns them.";
 export function lightAnalysis<T extends { reference_profile?: unknown; frames?: unknown }>(analysis: T, include: readonly string[] = []):
   T | (Omit<T, "reference_profile" | "frames"> & { omitted: { fields: string[]; note: string } }) {
   const fields = [...(include.includes("profile") || analysis.reference_profile == null ? [] : ["reference_profile"]),
@@ -330,10 +330,10 @@ export function createServer(client: ClipwrightClient, options: CreateServerOpti
     const declared = server.server.getClientCapabilities();
     return declared === undefined ? options.cards.uiClient === true : declaresUi(declared);
   };
-  registerWorkflowTools(server, client, prices);
+  const notAsked = (): McpToolResponse => ({ content: [{ type: "text", text: JSON.stringify(presenterRefusal(options.adGuide === true)) }], isError: true });
+  registerWorkflowTools(server, client, prices, words => unasked(words) ? notAsked() : undefined);
   if (ownAgent) registerFilmDraftTools(server, client, {}, options.adGuide === true, options.facelessDiy === true, card);
 
-  const notAsked = (): McpToolResponse => ({ content: [{ type: "text", text: JSON.stringify(presenterRefusal(options.adGuide === true)) }], isError: true });
   server.registerTool(
     "make_ugc",
     {

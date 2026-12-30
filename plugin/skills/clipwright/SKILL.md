@@ -106,9 +106,15 @@ graphics, captions and pacing. Pass an Instagram, TikTok or YouTube video link
 as `source_url`. A YouTube video is read at reduced resolution, so small
 on-screen text and graphics may be missed; for a full read, save its MP4 as an asset with
 `create_asset` and `kind: "video"` and pass its `asset_id`. It costs credits,
-so quote it with `quote_analysis` first, and poll `get_reference_analysis`. `plan_reference_remake` then lays the
-accepted script on the reference beats as a workflow plan, free; its warnings
-name what the plan does not reproduce.
+so quote it with `quote_analysis` first, and poll `get_reference_analysis`.
+
+Then make a clip that looks filmed on a phone, on the reel's mechanic, pace
+and order of parts, never its words: read `get_ad_guide` with
+`section: "phone_clip"`, then quote it with `quote_video`. A drawn reel with
+no presenter goes to `quote_faceless`. Only when the user asked for a
+presenter, `plan_reference_remake`, with their own words as
+`presenter_request`, lays the accepted script on the reference beats as a
+workflow plan, free; its warnings name what the plan does not reproduce.
 
 ## Captions
 

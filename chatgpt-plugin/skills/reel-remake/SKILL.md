@@ -1,14 +1,13 @@
 ---
 name: reel-remake
-description: Use when the user shares an Instagram, TikTok or YouTube reel and wants a video like it for their own product or topic, with a presenter. Breaks the reel down, plans the remake on its beats and quotes it in a card.
+description: Use when the user shares an Instagram, TikTok or YouTube reel and wants a video like it for their own product or topic. Breaks the reel down and quotes the new video in a card, by default a clip that looks filmed on a phone.
 ---
 
 # Reel remake
 
 You make a new video on the mechanics of a reel the user liked: its hook, the
 order of its beats, its pacing and its graphics, with the user's own product
-or topic, their own words and a presenter. Clipwright does the work on its
-servers. The result is an MP4 link. You don't post, schedule or upload it
+or topic and their own words. Clipwright does the work on its servers. The result is an MP4 link. You don't post, schedule or upload it
 anywhere, and you don't offer to.
 
 ## When to use
@@ -28,9 +27,11 @@ structure for their own video. Instead:
 | The user's product or topic | yes | none |
 | A script | no | you write one on the reel's beats and say which lines are yours |
 | Whom the viewer trusts | no | you argue it from the breakdown |
-| Presenter and voice | no | you suggest two or three of each |
+| The kind of video | no | a clip that looks filmed on a phone; a presenter talking to camera only when the user asked for one |
+| A product photo the user may use | for a product | ask for its link |
+| Presenter and voice | no | for a presenter video: you suggest two or three of each |
 | Length | no | ask; start from the reel's own and let the user's platform and product move it (a long reel often wants a shorter remake) |
-| Live shots of the presenter | no | the user picks, from the price with and without them |
+| Live shots of the presenter | no | for a presenter video: the user picks, from the price with and without them |
 
 ## Rules
 
@@ -51,8 +52,9 @@ structure for their own video. Instead:
 5. **Report only what you saw.** A video is ready when `get_run` says
    `succeeded` and returns its link. Quote `warnings[]` word for word: they
    name what Clipwright could not honor.
-6. Talk in the user's language. Write the script in the language the video
-   will be spoken in.
+6. Talk in the user's language. The video speaks it too, unless the user names
+   another: never switch the script to English unasked, even when the reel is
+   in English.
 
 ## Step 1: connect Clipwright
 
@@ -90,9 +92,10 @@ Show the user, in a few lines: the hook, the beats in order with their
 seconds, who speaks and, when the breakdown has them, how far the reel went
 past its author's usual views.
 
-Read who speaks. When nobody talks on camera in the reel, this app has no
-remake of it: say so, and offer a phone clip on the same mechanic
-through the `clipwright` skill.
+The remake is by default a clip that looks filmed on a phone, whether or not
+a person speaks in the reel. A presenter talking to camera for the whole
+video is only for a user who asked for one: never propose it because the
+reel has one.
 
 ## Step 4: whom the viewer trusts
 
@@ -104,8 +107,9 @@ questions in its comments), show the choice and its reason, and let the user
 change it.
 
 Call `brand_kit` with no arguments. When it holds a saved design, tell the
-user now, before the card, that the remake takes it (its colours and fonts
-on cards and captions).
+user now, before the card. A presenter video takes its colours and fonts on
+cards and captions by itself; in a phone clip, you use them on any card you
+add in the edit.
 
 ## Step 5: the script
 
@@ -118,7 +122,11 @@ Write it for the length the user asked for. For a shorter video than the
 reel, keep the beats that carry the user's message and cut words first;
 merge or drop a beat when the length leaves it no room, and say which.
 
-When two people speak in the reel, the remake has one presenter (the plan's
+For a phone clip, call `get_ad_guide` with no arguments (free) before you
+write: it says how many words fit the clip and what changes for a longer
+video or another language.
+
+When two people speak in the reel, a presenter video has one presenter (the plan's
 warnings say so), because a second speaker's lines would be said by the
 same face. Rewrite the exchange as one person's monologue that keeps the
 tension of its turns, in whatever form fits the user's product and voice:
@@ -127,13 +135,23 @@ caption, or quotes a customer. Never write lines for a second speaker.
 
 Show the whole script and wait for approval.
 
-## Step 6: the plan
+## Step 6: the way to make it
 
-Follow the breakdown's `next`.
-
-- **`next.action` is `plan_reference_remake`:** let the user pick a presenter from
+- **By default, the phone clip:** call `get_ad_guide` with
+  no arguments (free) and follow it. Keep the reel's mechanic, pace
+  and order of parts in the clip's cuts, and drop a part rather than rush the
+  hook. Show one line per cut with what it shows and says, the captions and
+  the total from the guide, and wait for the user's approval. Then go card by
+  card, one card per reply: `quote_image` for the person, `quote_video` for
+  the clip with its cuts and their seconds, and `quote_edit` for the
+  captions. Look at the finished clip with `take_frames` before the edit and
+  tell the user each flaw you see. This way replaces step 7. When the reel is
+  drawn and has no presenter, say that this app makes no drawn video, and
+  offer the phone clip on the same mechanic.
+- **Only when the user asked for a presenter:** let the user pick one from
   `list_actors` and a voice from `list_voices` (play two or three of their
-  previews). Call `plan_reference_remake` with the `analysis_id`, the
+  previews). Call `plan_reference_remake` with the user's own words asking
+  for it, copied from the chat, as `presenter_request`, the `analysis_id`, the
   approved `script`, the `actor_id`, the `voice` and the `audience` from
   step 4. It's free and generates nothing. Show the plan and its
   `warnings[]`: they name what the remake does not reproduce. For the user's
@@ -156,11 +174,8 @@ Follow the breakdown's `next`.
   gestures, and they are often most of the price. Read each shot's action:
   with no photo of the user's product in the plan, no shot may have the
   presenter hold or show an object; compile again with live shots off.
-- **`next` names another action, or there is none:** this app has no remake
-  for this reel. Say so, offer a phone clip on the same mechanic, and
-  offer `send_feedback`.
 
-## Step 7: the card
+## Step 7: the card of a presenter plan
 
 Call `quote_workflow_plan` for the approved revision and show the card with
 its `warnings[]`. The card may offer a second form in which the presenter
@@ -178,14 +193,15 @@ A plan quote expires within minutes. If the card says it expired, call
 ## Step 8: after the user confirms
 
 The card tells you when the user confirmed and which run started. Read it
-with `get_run` until the state is `succeeded` or `failed`. When a run fails,
+with `get_run`, or an edit with `get_film_run`, until the state is
+`succeeded` or `failed`. When a run fails,
 show its reason as written; `get_run` shows what it charged.
 
 ## Step 9: hand over
 
 - the video link written out in full, and its length;
-- the credits each run charged (the breakdown and the video), as the reads
-  report them;
+- the credits each run charged (the breakdown, any pictures, the video and
+  its edit), as the reads report them;
 - `warnings[]` from the breakdown, the plan and the run, word for word;
 - a caption of one to three lines and three to five hashtags.
 
@@ -203,6 +219,7 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 |---|---|
 | The Clipwright tools are missing, or a call asks to sign in | Do step 1 again. |
 | The breakdown fails on the link (a private or removed reel) | Ask for a public link. |
+| The plan is refused because nobody asked for a presenter | It spent nothing. Make the phone clip of step 6. Only if the user did ask for a presenter, repeat the call with their words in `presenter_request`. |
 | The plan's `warnings[]` name parts it does not reproduce | Show them; change the script or the plan's notes, or go on without them. |
 | `plan_reference_remake` answers with an error about a path inside the breakdown itself | The breakdown can't be compiled, and the user can't fix it. Say so, offer a phone clip on the same mechanic, and offer `send_feedback` naming the breakdown. |
 | The plan draws a brand, a label or a number from the reel | Compile again with a `line_edits` item for that line (a note alone changes nothing); check again before the card. |

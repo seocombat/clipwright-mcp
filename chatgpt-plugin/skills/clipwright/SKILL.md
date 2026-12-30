@@ -58,7 +58,7 @@ card starts one run at most.
 | A personal presenter | `quote_actor` |
 | Reels that took off on a topic | `quote_trends` |
 | A breakdown of a reel | `quote_analysis` |
-| A remake of a reel, from an approved plan | `quote_workflow_plan` |
+| A remake of a reel with a presenter the user asked for, from an approved plan | `quote_workflow_plan` |
 
 - Never say a run started, or that credits were spent, until the card tells
   you the user confirmed it.
@@ -132,7 +132,10 @@ mechanic, never its words, numbers or brand.
 ## A remake of a reel
 
 Load `reel-remake`. In short: `quote_analysis` prices the breakdown in a
-card, `plan_reference_remake` turns the breakdown into a plan, free,
+card, then the remake is a phone clip on the reel's mechanic, quoted with
+`quote_video` as `get_ad_guide` says. Only when the user asked for a
+presenter, `plan_reference_remake`, with their own words as
+`presenter_request`, turns the breakdown into a plan, free,
 `approve_workflow_plan` approves the revision the user accepts, and
 `quote_workflow_plan` prices it in a card.
 

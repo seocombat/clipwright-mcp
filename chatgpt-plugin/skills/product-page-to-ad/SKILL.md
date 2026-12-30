@@ -47,8 +47,8 @@ site, or the product's name and details pasted in. Instead:
 4. **Report only what you saw.** A video is ready when `get_run`
    (`get_film_run` for the edit) says `succeeded` and returns its link. Quote
    `warnings[]` word for word: they name what Clipwright could not honor.
-5. Talk in the user's language. Write the script in the language the ad will
-   be spoken in.
+5. Talk in the user's language. The ad speaks it too, unless the user names
+   another: never switch the script to English unasked.
 
 ## Step 1: connect Clipwright
 
@@ -227,7 +227,7 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 | The quote answers that it can't start in this app | Tell the user what it says; don't look for another way to start it. |
 | The balance is below the card's price | Say so; quote a shorter clip or script. |
 | An error says `retryable: false` | Don't repeat the call unchanged: fix the field it names, or tell the user. |
-| The clip came back without sound | It failed and cost nothing: call the room and the voice louder in the prompt and quote it once more. |
+| A clip quoted with sound came back without it | It failed and cost nothing: call the room and the voice louder in the prompt and quote it once more. |
 | The product in the clip doesn't match the real one | Name its concrete parts in the prompt and quote again. |
 | The captions cover the product | Move them in the edit you quote. |
 | The brand or a term is misread in the voice | Spell it the way it is said ("I P X five") and quote again. |

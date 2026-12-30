@@ -1,6 +1,6 @@
 ---
 name: reel-remake
-description: Use when the user shares an Instagram, TikTok or YouTube reel and wants a video like it for their own product or topic. Breaks the reel down, plans the remake on its beats and makes the MP4.
+description: Use when the user shares an Instagram, TikTok or YouTube reel and wants a video like it for their own product or topic. Makes the MP4 on its mechanic, by default a clip as if filmed on a phone.
 ---
 
 # Reel remake
@@ -29,10 +29,11 @@ structure for their own video. Instead:
 | The user's product or topic | yes | none |
 | A script | no | you write one on the reel's beats and say which lines are yours |
 | Whom the viewer trusts | no | you argue it from the analysis |
-| Presenter and voice | no | you suggest two or three of each |
-| A product photo the user may use | no | none; then no live shot shows the presenter holding an object |
+| The kind of video | no | a clip that looks filmed on a phone; a presenter talking to camera only when the user asked for one |
+| Presenter and voice | no | for a presenter video: you suggest two or three of each |
+| A product photo the user may use | for a product | ask for one; without it no shot shows anyone holding the product |
 | Length | no | ask; start from the reel's own and let the user's platform and product move it (a long reel often wants a shorter remake) |
-| Live shots of the presenter | no | the user picks, from the price with and without them |
+| Live shots of the presenter | no | for a presenter video: the user picks, from the price with and without them |
 | Format and resolution | no | vertical 9:16, 720p |
 | Music | no | off; only on request |
 
@@ -53,8 +54,9 @@ structure for their own video. Instead:
 5. **Report only what you saw.** A video is ready when `get_run` says
    `succeeded` and returns its link. Repeat `warnings[]` word for word: they
    name what Clipwright could not honor.
-6. Talk in the user's language. Write the script in the language the video
-   will be narrated in.
+6. Talk in the user's language. The video speaks it too, unless the user names
+   another: never switch the script to English unasked, even when the reel is
+   in English.
 
 ## Step 1: connect Clipwright
 
@@ -104,11 +106,10 @@ Show the user, in a few lines: the hook, the beats in order with their
 seconds, who speaks and, when the analysis has them, how far the reel went
 past its author's usual views.
 
-Before you follow `next`, read who speaks in the analysis. A reel whose
-presenter says no words while a narrator speaks off screen is a faceless
-reel: offer `quote_faceless` and its ways (for a list or a walkthrough, the
-explainer), even when `next` names `plan_reference_remake`. Step 6 then takes
-the `quote_faceless` branch, not the presenter one.
+The remake is by default a clip that looks filmed on a phone, whether or not
+a person speaks in the reel. A drawn reel with no presenter leads to the
+faceless ways. A presenter talking to camera for the whole video is only for
+a user who asked for one: never propose it because the reel has one.
 
 ## Step 4: whom the viewer trusts
 
@@ -121,8 +122,9 @@ change it.
 
 Ask whether the user has a photo of their product they may use. Call
 `brand_kit` with no arguments (free): when it holds a saved design, tell the
-user now, before the quote, that the remake takes it (its colours and fonts
-on cards and captions).
+user now, before the quote. A presenter video takes its colours and fonts on
+cards and captions by itself; in a phone clip, you use them on any card you
+add in the edit.
 
 ## Step 5: the script
 
@@ -135,7 +137,14 @@ Write it for the length the user asked for. For a shorter video than the
 reel, keep the beats that carry the user's message and cut words first;
 merge or drop a beat when the length leaves it no room, and say which.
 
-When two people speak in the reel, the remake has one presenter (the plan's
+A phone clip speaks English and runs up to 45 s, about 20 to 28 spoken words
+in 12 s. For another language, make the same clip with nobody speaking and
+put a narrator of that language over it, or captions when no voice speaks
+it: `get_ad_guide` (free) says how. For a longer video,
+read `get_ad_guide` with `section: "multi_shot"`: several shots and a
+separate voice, at a higher price.
+
+When two people speak in the reel, a presenter video has one presenter (the plan's
 warnings say so), because a second speaker's lines would be said by the
 same face. Rewrite the exchange as one person's monologue that keeps the
 tension of its turns, in whatever form fits the user's product and voice:
@@ -145,12 +154,49 @@ caption, or quotes a customer. Never write lines for a second speaker. A second 
 
 Show the whole script and wait for approval.
 
-## Step 6: the plan
+## Step 6: the way to make it
 
-Follow the analysis's `next`, unless step 3 sent this reel to a faceless way:
-then take the `quote_faceless` branch below.
+Follow the analysis's `next`, unless the user asked for a presenter: then
+take the last branch.
 
-- **`next` is `plan_reference_remake`:** call `plan_reference_remake` with
+- **`next` is `quote_video`, the default:** read `get_ad_guide` with
+  `section: "phone_clip"` (free), or `"multi_shot"` as step 5 says, and
+  follow it from the pictures to the edit.
+  If the tool isn't there, go on with the calls below. Keep the reel's
+  mechanic, pace and order of parts in the clip's cuts, and drop a part
+  rather than rush the hook.
+
+  Quote the pictures with `quote_image` and the clip with `quote_video`, its
+  cuts written with their seconds, as in "Cut 1 (0-1.5s)". Show one line per
+  cut with what it shows and says, the total (the pictures, the clip, one
+  retake unless the user is on trial credits, and the edit's price from
+  `list_prices`) and each quote's `warnings[]`, and wait for one yes. Compare
+  the total with `get_account` first.
+
+  After the yes, make the pictures with `generate_image`, let the user pick,
+  then make the clip with `generate_video`, each with its quote's total as
+  `max_credits`. Read each with `get_run`, look at the clip with
+  `take_frames` and tell the user what you see. For captions, call
+  `quote_edit`. When its price is inside that total, the edit runs on that
+  yes: call `render_edit`, then `get_film_run`. This
+  branch replaces steps 7 and 8. For a topic with no product, take the
+  `quote_faceless` branch instead.
+- **`next` is `quote_faceless`:** call `quote_faceless` with
+  `input_mode: "script"` and the approved script, leaving out
+  `duration_seconds` so the quote takes the length the script reads and
+  names it, and show the faceless ways it names with their prices. After a
+  yes, make still pictures with `make_faceless`, sending the quote's
+  `duration_seconds` and its total as `max_credits`, or follow `get_film_guide` for a
+  cartoon or an explainer. Its quote replaces steps 7 and 8. Trial credits
+  cover the pictures and clip of one short phone-style ad, not a cartoon. When
+  its quotes mention trial credits in `warnings[]`, even to say a picture is covered,
+  offer still pictures or point to https://clipwright.io/pricing before
+  anything is paid for.
+- **No `next`:** this account has no remake for this reel. Say so, and offer
+  `send_feedback`.
+- **The user asked for a presenter, whatever `next` says:** call
+  `plan_reference_remake` with the user's own words asking for it, copied
+  from the chat, as `presenter_request`,
   the `analysis_id`, the approved `script`, an `actor_id` from `list_actors`,
   a `voice` from `list_voices` and the `audience` from step 4. It's free and
   nothing is generated. Show the plan and its `warnings[]`: they name what
@@ -176,23 +222,10 @@ then take the `quote_faceless` branch below.
   presenter hold or show an object; pass the user's photo in `product`, or
   compile again with `live_shots: false`. For an ad, pass `pause_trim` as
   the ad guide sets it, or the reel's own pauses carry over.
-- **`next` is `quote_faceless`:** call `quote_faceless` with
-  `input_mode: "script"` and the approved script, leaving out
-  `duration_seconds` so the quote takes the length the script reads and
-  names it, and show the faceless ways it names with their prices. After a
-  yes, make still pictures with `make_faceless`, sending the quote's
-  `duration_seconds` and its total as `max_credits`, or follow `get_film_guide` for a
-  cartoon or an explainer. Its quote replaces steps 6 and 7. Trial credits
-  cover the pictures and clip of one short phone-style ad, not a cartoon. When
-  its quotes mention trial credits in `warnings[]`, even to say a picture is covered,
-  offer still pictures or point to https://clipwright.io/pricing before
-  anything is paid for.
-- **No `next`:** this account has no remake for this reel. Say so, and offer
-  `send_feedback`.
 
 ## Step 7: the quote
 
-Call `quote_workflow_plan` for the approved revision and show the quote as it
+This step and the next are for a presenter plan. Call `quote_workflow_plan` for the approved revision and show the quote as it
 came, with its `warnings[]`, live shots and music included. When the plan
 has live shots, show the price without them too: compile a revision with
 `plan_reference_remake` and `live_shots: false`, approve it, quote it and show both prices side by side.
@@ -233,8 +266,8 @@ before you hand over:
 Then give the user:
 
 - the video link written out in full, and its length;
-- one line per paid call (the analysis and the video) with its quote and its
-  charge, and the total;
+- one line per paid call (the analysis, any pictures, the video and its edit)
+  with its quote and its charge, and the total;
 - `warnings[]` from the analysis, the plan and the run, word for word;
 - a caption of one to three lines and three to five hashtags.
 
@@ -253,6 +286,7 @@ If a result disappoints or no tool fits, offer to tell Clipwright with
 | The Clipwright tools are missing, or a call asks to sign in | Do step 1 again: `/mcp`, `clipwright`, sign in. |
 | The analysis fails on the link (a private or removed reel) | Ask for a public link, or for the MP4 to save for analysis only. |
 | Small on-screen text of a YouTube video is missing from the analysis | Ask for the MP4 and analyze the saved file. |
+| The plan is refused because nobody asked for a presenter | It spent nothing. Make the phone clip of step 6. Only if the user did ask for a presenter, repeat the call with their words in `presenter_request`. |
 | The plan's `warnings[]` name parts it does not reproduce | Show them; change the script or the plan's notes, or go on without them. |
 | `plan_reference_remake` answers with an error about a path inside the analysis itself | The analysis can't be compiled, and the user can't fix it. Say so, offer a phone clip or a faceless video on the same mechanic, and offer `send_feedback` naming the analysis. |
 | The plan draws a brand, a label or a number from the reel | Compile again with a `line_edits` item for that line (a note alone changes nothing); check again before the quote. |

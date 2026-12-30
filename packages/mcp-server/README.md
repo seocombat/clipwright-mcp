@@ -183,8 +183,8 @@ A prompt is listed only when the server offers the tools it needs.
 
 - `list_workflows` — read workflow methods and current availability. Free.
 - `get_workflow` — read one method's required inputs, script rules, evidence and limitations. Free.
-- `prepare_workflow_plan` — create with a complete document, or save with both `plan_id` and `base_version`. Free; starts no run.
-- `plan_reference_remake` — the server compiles a reference ad's analysis (`analysis_id`, or the profile itself) and your exact script into a new plan; its warnings name what the plan does not reproduce. Free; starts no run and generates nothing.
+- `prepare_workflow_plan` — create with a complete document, or save with both `plan_id` and `base_version`. A `make_ugc` document needs `presenter_request`, the person's words asking for a presenter; without them the call is refused. Free; starts no run.
+- `plan_reference_remake` — the server compiles a reference ad's analysis (`analysis_id`, or the profile itself) and your exact script into a new plan; its warnings name what the plan does not reproduce. Only for a presenter the person asked for: `presenter_request` holds their words, and without them the call is refused. Free; starts no run and generates nothing.
 - `get_workflow_plan` — read the current owned plan, revision and readiness. Free.
 - `approve_workflow_plan` — explicitly approve a chosen revision and content digest. Free; starts no run.
 - `quote_workflow_plan` — quote the approved revision without spending credits.
@@ -291,8 +291,9 @@ A prompt is listed only when the server offers the tools it needs.
 - `get_reference_analysis` — the state of an analysis, with its breakdown and
   warnings once it succeeded; `why`: the reel's genre, its parts and what may
   stand behind its views, with measured facts, possible reasons and unknowns
-  kept apart; and `next`: `plan_reference_remake` with its
-  `analysis_id`, for a video like the reference. The profile and the frame
+  kept apart; and `next`, for a video like the reference: `quote_video` for a
+  clip that looks filmed on a phone, or `quote_faceless` for a drawn reel with
+  no presenter. The profile and the frame
   links come with `include: ["profile", "frames"]`. Free.
 - `quote_creator_profile` — price of a creator profile for a link: 20 credits,
   or 0 when a profile of the same creator from the last hour would answer. Free.

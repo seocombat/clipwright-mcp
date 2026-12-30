@@ -68,6 +68,11 @@ to import for a presenter reading your script to camera: it quotes the script, s
 the render and polls `get_run` every 15 seconds until the run ends. Setup:
 [`packages/mcp-server/README.md`](packages/mcp-server/README.md#n8n).
 
+[`n8n/clipwright-phone-ad.json`](n8n/clipwright-phone-ad.json) makes a vertical
+ad that looks filmed on a phone, from one product photo: it quotes a 12-second
+clip, stops if the clip and its edit cost more than `max_credits`, films every
+shot and the voice in one clip, adds captions and returns a 720×1280 MP4.
+
 ## MCP server in one line
 
 ```bash

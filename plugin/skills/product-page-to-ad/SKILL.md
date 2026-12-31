@@ -8,9 +8,10 @@ description: Use when the user shares a product page (a store link, a listing or
 You turn a product page into a short vertical video ad, made by Clipwright on
 its servers through its MCP tools. By default it is a phone clip: it looks
 filmed on a phone by the person in it, who uses the product and talks, all in
-one generated clip with several cuts. An ad over 45 seconds, in another
-language or made shot by shot on request is a multi-shot ad cut from
-generated clips, with a narrator or a speaking hero. A
+one generated clip with several cuts. It speaks English by default; in
+another language the person speaks with a voice recorded before the clip, or
+a narrator does. An ad over 45 seconds or made shot by shot on request is a
+multi-shot ad cut from generated clips, with a narrator or a speaking hero. A
 video that is one presenter from start to end is another format, and a
 person talking to camera is made only when the user asks for one, or wants a
 tour of several screens of an app or a site: then the presenter talks and the
@@ -161,7 +162,11 @@ brought no reel and declined the search, go on with the guide.
 the clip with `quote_video`. Write its cuts with their seconds, as in
 "Cut 1 (0-1.5s)": a prompt without them reads as one long shot. The total is
 the pictures, the clip, one retake of it (none on trial credits) and the edit
-(its price is in `list_prices`). Show the total with the cap, one line per cut with what it
+(its price is in `list_prices`). Not in English, add the voice with
+`quote_voice`: it is made before the clip, and the clip's length follows it,
+so quote the clip again if the length changed. When the person speaks it in
+the clip, add the lift of that clip from 480p to 720p too, from `list_prices`;
+a narrator's clip needs no lift. Show the total with the cap, one line per cut with what it
 shows and says, and each quote's `warnings[]`, then wait for one yes.
 
 **A multi-shot ad.** Make the ad's record first with `create_ad` (free), with
@@ -204,8 +209,10 @@ say so and point to https://clipwright.io/pricing.
 ## Step 5: make it
 
 After that yes, make the parts in the guide's order: `generate_image`, then
-`generate_video`, and `make_voice` for a multi-shot ad only, each with its
-quote's total as `max_credits`. Show the pictures of the person before the
+`generate_video`, each with its quote's total as `max_credits`. For a phone
+clip not in English, `make_voice` comes before `generate_video`. When the person
+speaks it, the clip is made at 480p: show that take, call `quote_upscale`, and after the user's yes call
+`upscale`: it lifts the take to 720p before the edit. A multi-shot ad records its voice where the guide says. Show the pictures of the person before the
 clip, and let the user pick one.
 Each returns a `run_id`: call `get_run` for
 the pictures and clips, and `get_film_run` for the voice, until it is

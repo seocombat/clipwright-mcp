@@ -332,8 +332,8 @@ const serverInstructions = (offer: string, modes: InstructionModes): string =>
   "and caption_emphasis instead, never a bare presenter. " +
   "3. Follow the analysis's next: by default a phone clip on the reel's mechanic, quote_video then generate_video" +
   (modes.adGuide ? ", as get_ad_guide section phone_clip says" : "") + ". " +
-  "The video speaks the language the user writes in unless they name another; a phone clip speaks English, so for any other language " +
-  "make it with nobody speaking and a narrator or captions over it, never switch the video to English unasked. Only if the user asked for a presenter, compile it with plan_reference_remake, " +
+  "The video speaks the language the user writes in unless they name another; the default phone clip speaks English, so in any other language " +
+  "the person speaks with a voice recorded first where that is offered, else nobody speaks and a narrator or captions tell it; never switch the video to English unasked. Only if the user asked for a presenter, compile it with plan_reference_remake, " +
   "passing the analysis_id, not the profile, and their words as presenter_request, and show the script for approval. " +
   "A user who brings a reel and asks for a video like it starts at step 2. Turn the user's notes into a revised script " +
   "and compile it again with plan_id, base_version and review_notes; a note about a picture or graphic on a line goes in " +

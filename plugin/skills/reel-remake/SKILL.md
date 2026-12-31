@@ -137,10 +137,12 @@ Write it for the length the user asked for. For a shorter video than the
 reel, keep the beats that carry the user's message and cut words first;
 merge or drop a beat when the length leaves it no room, and say which.
 
-A phone clip speaks English and runs up to 45 s, about 20 to 28 spoken words
-in 12 s. For another language, make the same clip with nobody speaking and
-put a narrator of that language over it, or captions when no voice speaks
-it: `get_ad_guide` (free) says how. For a longer video,
+A phone clip speaks English by default and runs up to 45 s, about 20 to 28
+spoken words in 12 s. In another language the person speaks with a
+voice recorded before the clip, at a higher price. On trial
+credits, or when no voice speaks that language, nobody speaks in the clip:
+a narrator or captions tell it. `get_ad_guide` (free) says how. For a longer
+video,
 read `get_ad_guide` with `section: "multi_shot"`: several shots and a
 separate voice, at a higher price.
 
@@ -171,13 +173,19 @@ take the last branch.
   cut with what it shows and says, the total (the pictures, the clip, one
   retake unless the user is on trial credits, and the edit's price from
   `list_prices`) and each quote's `warnings[]`, and wait for one yes. Compare
-  the total with `get_account` first.
+  the total with `get_account` first. Not in English, the total includes
+  the voice, from `quote_voice`, and, when the person speaks it in the clip,
+  the lift of that clip from 480p to 720p, from `list_prices`. A narrator's clip
+  needs no lift.
 
   After the yes, make the pictures with `generate_image`, let the user pick,
-  then make the clip with `generate_video`, each with its quote's total as
+  and, not in English, record the lines with `make_voice`. The clip's length
+  follows that recording: when it differs from the quoted one, quote the clip
+  again. Then make the clip with `generate_video`, each with its quote's total as
   `max_credits`. Read each with `get_run`, look at the clip with
-  `take_frames` and tell the user what you see. For captions, call
-  `quote_edit`. When its price is inside that total, the edit runs on that
+  `take_frames` and tell the user what you see. When the clip speaks that recording at 480p, once the user
+  likes it, call `quote_upscale`, and after the user's yes call `upscale` and go
+  on with that run. For captions, call `quote_edit`. When its price is inside that total, the edit runs on that
   yes: call `render_edit`, then `get_film_run`. This
   branch replaces steps 7 and 8. For a topic with no product, take the
   `quote_faceless` branch instead.

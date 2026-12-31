@@ -112,7 +112,7 @@ export const CHATGPT_TEXT_REWRITES: Rules = [
   [/^The look of the captions render_edit makes itself from its clips' speech: none turns them all off, a name draws them in that make_ugc caption_style \([^)]*\)\./,
     "The look of the captions the edit makes itself from its clips' speech: none turns them all off, a name draws them in that style: " +
     `${SPEECH_CAPTION_STYLES.join(", ")} (they play at https://clipwright.io/captions).`],
-  [/Where render_edit's own captions of the window's English speech sit/, "Where the edit's own captions of the window's English speech sit"],
+  [/Where render_edit's own captions of the window's speech sit, English or the language of the make_voice line its clip speaks/,"Where the edit's own captions of the window's English speech sit"],
   [/^A delivered generate_video run of this account(?=$| made with audio: true)/, "A finished clip of this account"],
   [/downloading by url is switched off; pass base64 or put, or an upload_id from create_upload/g,
     "saving a picture by its link is switched off right now; pick one from the library with list_assets"],

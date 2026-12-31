@@ -137,9 +137,11 @@ without a person speaking; make a faceless video when the user asks for one.
   reel's breakdown in step 3 has its own quote on top. If that is more than
   the user wants to spend, let them choose now; don't swap the format
   yourself.
-  The clip speaks English only. For any other language nobody speaks in it,
-  and a `make_voice` narrator of that language tells the story over it, for
-  about the same price; `get_ad_guide` says how.
+  The default clip speaks English only. In another language the person speaks
+  with a `make_voice` recording, in a 480p clip lifted to 720p with `upscale`
+  once the user likes it, for about twice the clip's credits, so show that
+  quote. Or nobody speaks and a narrator of that language tells
+  the story, for about the same price; `get_ad_guide` says how.
 - **An ad over 45 seconds, or made shot by shot on request:** a multi-shot ad cut from generated clips (`get_ad_guide`, section
   `multi_shot`). It costs more: a 15-second one on its cheapest tier
   needs a cap of about 500 credits. That is the floor, not the tier to use: the plan
@@ -327,8 +329,9 @@ rights to them.
   `section: "phone_clip"`: it holds the whole method. Make a picture of the
   person (`generate_image`), then one `generate_video` clip from that picture
   and the product photo, look at it with `take_frames`, and add the captions
-  with `render_edit`. It needs no `make_voice`, sheets or storyboard: the
-  people in it speak. By default the ad is a moment from life that the product
+  with `render_edit`. It needs no sheets or storyboard. In English it needs no
+  `make_voice`: the people in it speak. In another language record the voice
+  first, before the clip, as the guide says. By default the ad is a moment from life that the product
   settles, with no sales pitch. Say so in one line with the plan, and add that
   a direct sale is there for the asking. When the user speaks of a discount, a
   deal, a sale, a price to show in the ad, a launch or buying, or gives a call
@@ -387,7 +390,9 @@ For the ad, before any paid call, show the plan: one line per shot with what
 it shows and says, what the first second shows, and the total of every part's
 quote against a credit cap the user agrees to. For a phone clip the parts are
 the pictures (`quote_image`), the clip with one retake (`quote_video`; no
-retake on trial credits) and the edit (`list_prices`). For a multi-shot ad, the total follows the guide's `spend` section: the
+retake on trial credits) and the edit (`list_prices`). When the person speaks
+with a `make_voice` recording, add the voice (`quote_voice`) and the upscale's
+seconds (`list_prices`). For a multi-shot ad, the total follows the guide's `spend` section: the
 pictures and the voice (`quote_image`, `quote_voice`), every take
 (`quote_video`, in the mode you'll make it, with or without its first
 frame), the takes' checks, the planned repairs, the upscaling and the edit

@@ -18,6 +18,20 @@ listed under.
 
 ## [Unreleased]
 
+## [0.109.0] - 2026-12-31
+
+### Changed
+
+- *Server-side:* In an ad that isn't in English, the person on screen can now say the lines. Your AI records the voice first, then films the person speaking with it. A narrator is still there if you prefer one. In the ChatGPT app, these ads still use captions and music, with nobody speaking.
+- *Server-side:* That kind of ad is filmed small first, so you can check it before paying for the larger size. A 12-second ad, with its voice, pictures and edit, comes to about 216 credits, or about 336 if it is filmed large from the start. Your AI asks you before it makes the clip larger. Trial credits don't cover this kind of clip; with them, a narrator tells the story.
+- *Server-side:* Captions on these clips are now in the language the person speaks.
+- *Dashboard:* Pages open faster, Runs and Trends most of all.
+- If you run our MCP server on your own computer, update to 0.109.0 to get the new instructions for your AI. If you connect by web address, you already have them.
+
+### Fixed
+
+- *Server-side:* When a clip is filmed to a voice recorded first, you now hear that recording. Before, the voice could come out with a metallic ring. If we can't match the recording to the lips exactly, the clip keeps its own sound.
+
 ## [0.108.0] - 2026-12-30
 
 ### Changed

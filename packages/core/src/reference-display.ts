@@ -21,7 +21,8 @@ export const referenceClipNextNote = ({ guide, faceless }: { guide: boolean; fac
   "A video like this one: a clip that looks filmed on a phone, or in the reel's own look when its picture is generated, on this reel's " +
     "mechanic, pace and order of parts, never its words.",
   "The video speaks the language the person writes in, unless they name another; never switch it to English unasked.",
-  "The clip speaks English only: for any other language nobody speaks in it, and a narrator or captions over it do.",
+  "The default clip speaks English only: in any other language the person speaks with a make_voice recording where that is offered, else nobody " +
+    "speaks in it, and a narrator or captions over it do.",
   ...guide ? ["Read get_ad_guide sections workflow and phone_clip first."] : [],
   "Then show the price: quote_video with a prompt, a model, a mode and duration_s, vertical, audio: true when someone speaks in it, audio: false when nobody does.",
   ...faceless ? ["For a topic with no product, use quote_faceless instead."] : [],
